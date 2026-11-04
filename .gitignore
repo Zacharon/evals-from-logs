@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Output of `mine` and `run` on any input, including real logs. Never commit.
+runs/
+# Put real logs here. Never commit.
+data/private/
+.env
