@@ -88,7 +88,7 @@ Run these from the repository root after `pip install -r requirements.txt`.
 | Sibling logs hold no PII-shaped strings | `python -m pytest tests/test_privacy.py -k sibling` | Pattern scan. All lines were also read before copying |
 | No private names | `python -m pytest tests/test_privacy.py -k private` | Scans all tracked files |
 
-**Local results.** At commit `275b501`, on Windows, a fresh `git clone` with a new venv and `pip install -r requirements.txt`, then `python demo.py` and `python -m pytest`:
+**Local results.** At commit `1215d21`, on Windows, a fresh `git clone` with a new venv and `pip install -r requirements.txt`, then `python demo.py` and `python -m pytest`:
 
 | Python | Demo exit | Tests | `git status` afterwards |
 |---|---|---|---|
