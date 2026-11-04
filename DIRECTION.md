@@ -88,7 +88,16 @@ Run these from the repository root after `pip install -r requirements.txt`.
 | Sibling logs hold no PII-shaped strings | `python -m pytest tests/test_privacy.py -k sibling` | Pattern scan. All lines were also read before copying |
 | No private names | `python -m pytest tests/test_privacy.py -k private` | Scans all tracked files |
 
-**Local results.** FRESHCLONE_PLACEHOLDER
+**Local results.** At commit `275b501`, on Windows, a fresh `git clone` with a new venv and `pip install -r requirements.txt`, then `python demo.py` and `python -m pytest`:
+
+| Python | Demo exit | Tests | `git status` afterwards |
+|---|---|---|---|
+| 3.11.15 | 0 | 150 passed | clean |
+| 3.13.15 | 0 | 150 passed | clean |
+
+So the demo reproduces every committed report byte for byte on both versions on this machine. The only later commit changes this file.
+
+Control for the determinism test (section 4, item 13): with the tie-break removed, `python -m pytest tests/test_cli.py -k hash_seeds` gave 1 failed, 1 passed. With it restored, 2 passed.
 
 **Live LLM check.** `LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=gemma2:2b python scripts/live_smoke.py`, run once on Windows against Ollama:
 
