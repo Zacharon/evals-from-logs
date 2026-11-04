@@ -112,6 +112,8 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Random logs, same count as hand-written: intent coverage | 43.6% |
 | Held-out intent coverage, mined (mean of splits) | 74.8% |
 | Held-out intent coverage, hand-written (mean of splits) | 72.0% |
+| Held-out traffic coverage, mined (mean of splits) | 85.7% |
+| Held-out traffic coverage, hand-written (mean of splits) | 89.0% |
 | mock-good / mock-bad / mock-echo pass rate, mined suite | 78.0% / 0.0% / 17.0% |
 | Tests with no content terms | 13 of 59 |
 | Fake PII removed | 15 of 17 |
@@ -124,7 +126,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 
 **Coverage** is the share of true intents with at least one test. **Traffic coverage** is the share of log records whose true intent has at least one test. Hand-written tests were committed before the logs or the pipeline existed.
 
-**The comparison is an illustration, not a measurement.** The hand-written set was authored by the same AI to play the role of a typical hand-written set, and that AI then wrote the generator. A real team may do better or worse. Every intent the hand-written set misses is in the generator's rare tier, which is partly built into how the data was written. The gap is smaller by traffic than by intent count. On the held-out check, mined and hand-written are close.
+**The comparison is an illustration, not a measurement.** The hand-written set was authored by the same AI to play the role of a typical hand-written set, and that AI then wrote the generator. A real team may do better or worse. Every intent the hand-written set misses is in the generator's rare tier, which is partly built into how the data was written. The gap is smaller by traffic than by intent count. On the held-out check the two are close, and by traffic the hand-written set is slightly ahead, because a suite mined from less data misses some mid-tier intents that the hand-written set has. That is the least flattering result here, and it is the closest to how a mined suite would meet future traffic.
 
 **The planned mapping failed.** The plan was to map every test to an intent with one mechanical rule, nearest labelled log prompt. On that measure the mined set scored *below* the hand-written set. The mapper turned out to be unreliable, above all on mined tests, as the agreement row shows. So the label rows use each mined test's source record and a documented map for hand-written tests, written after that first result. Both views stay in the report. You should weigh the fact that the rule changed after the first result.
 

@@ -237,6 +237,8 @@ def readme_block(summary: dict) -> str:
         ("Random logs, same count as hand-written: intent coverage", pct(cov["random_logs_equal_to_handwritten_size"]["intent_coverage_mean"])),
         ("Held-out intent coverage, mined (mean of splits)", pct(hold["mined_intent_coverage"]["mean"])),
         ("Held-out intent coverage, hand-written (mean of splits)", pct(hold["handwritten_intent_coverage"]["mean"])),
+        ("Held-out traffic coverage, mined (mean of splits)", pct(hold["mined_traffic_coverage"]["mean"])),
+        ("Held-out traffic coverage, hand-written (mean of splits)", pct(hold["handwritten_traffic_coverage"]["mean"])),
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
         ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
