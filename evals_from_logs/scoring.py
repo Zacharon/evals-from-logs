@@ -238,6 +238,19 @@ def rubric_behaviour_scores(cluster_artifact: dict, rubric_artifact: dict, truth
     return {"rubrics": total, "matching": right, "accuracy": round(right / total, 4), "mismatches": wrong}
 
 
+def test_behaviour_scores(suite: dict, truth: dict[str, dict]) -> dict:
+    """Does each test require what is right for its own source prompt? Finer than the
+    per-cluster score, which a mixed cluster can pass while some of its tests are wrong."""
+    tests = suite["tests"]
+    left = [t for t in tests if t["rubric"]["required_behaviour"] == "any"]
+    set_tests = [t for t in tests if t["rubric"]["required_behaviour"] != "any"]
+    right = [
+        t for t in set_tests
+        if t["rubric"]["required_behaviour"] == truth[t["source_record_id"]]["expected_behaviour"]
+    ]
+    return {"tests": len(tests), "left_for_human": len(left), "set": len(set_tests), "matching": len(right)}
+
+
 def load_intent_map(path: Path | str) -> dict[str, str | None]:
     """The documented map from hand-written test ids to true intents."""
     return json.loads(Path(path).read_text(encoding="utf-8"))["map"]

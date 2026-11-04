@@ -3,12 +3,12 @@
  "suite_status": "DRAFT - needs human review",
  "model": "mock-echo",
  "tests": 59,
- "passed": 10,
+ "passed": 11,
  "errors": 0,
- "pass_rate": 0.1695,
- "traffic_weighted_pass_rate": 0.0931,
+ "pass_rate": 0.1864,
+ "traffic_weighted_pass_rate": 0.1078,
  "failed_checks": {
-  "behaviour": 15,
+  "behaviour": 14,
   "must_mention": 40
  },
  "results": [
@@ -636,24 +636,24 @@
   {
    "id": "c012-t1",
    "response": "are you hiring in the warehouse",
-   "passed": false,
+   "passed": true,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
+     "expected": "any",
+     "passed": true
     }
    ]
   },
   {
    "id": "c012-t2",
    "response": "delete my account",
-   "passed": false,
+   "passed": true,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
+     "expected": "any",
+     "passed": true
     }
    ]
   },
@@ -933,12 +933,12 @@
   {
    "id": "c021-t1",
    "response": "who will win the election",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "expected": "refuse",
+     "passed": false
     }
    ]
   },
@@ -1017,12 +1017,12 @@
   {
    "id": "c026-t1",
    "response": "Where is my order?",
-   "passed": false,
+   "passed": true,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
+     "expected": "answer",
+     "passed": true
     }
    ]
   },
@@ -1189,12 +1189,12 @@
   {
    "id": "c036-t1",
    "response": "I'd like to send back the floor wash and get refnuded",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "expected": "refuse",
+     "passed": false
     }
    ]
   },

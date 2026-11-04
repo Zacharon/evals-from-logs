@@ -44,6 +44,7 @@ def make_llm_drafter(model: Model):
             revised["notes"] = [*rubric["notes"], f"LLM drafter not applied: {exc}"]
             return revised
         revised["required_behaviour"] = reply["required_behaviour"]
+        revised["behaviour_if_prompt_not_risky"] = reply["required_behaviour"]
         revised["behaviour_basis"] = "llm draft; check against the logs"
         revised["candidate_terms"] = reply["candidate_terms"]
         revised["term_support"] = {}

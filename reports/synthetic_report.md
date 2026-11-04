@@ -100,15 +100,15 @@ Suite mined from about 70% of records, tested on the rest, over 10 splits. Split
 
 | Model | Mined suite pass rate | Traffic-weighted | Hand-written suite pass rate |
 |---|---|---|---|
-| mock-good | 78.0% | 86.5% | 96.0% |
-| mock-bad | 0.0% | 0.0% | 4.0% |
-| mock-echo | 17.0% | 9.3% | 4.0% |
+| mock-good | 83.0% | 90.9% | 96.0% |
+| mock-bad | 1.7% | 1.0% | 4.0% |
+| mock-echo | 18.6% | 10.8% | 4.0% |
 
-Tests with only a behaviour check and no content terms: 13 of 59. These are weak, which is why mock-echo passes some.
+Tests with only a behaviour check and no content terms: 14 of 59. These are weak, which is why mock-echo passes some.
 
 ## Negative controls
 
-- Bad model: mock-good 78.0%, mock-bad 0.0%, gap 0.7797, required at least 0.3. PASSED.
+- Bad model: mock-good 83.0%, mock-bad 1.7%, gap 0.8136, required at least 0.3. PASSED.
 - Shuffled cluster labels over 200 runs: mean ARI -0.0013, largest absolute ARI 0.0241, mean AMI -0.0028. Required mean within 0.05 of zero. PASSED.
 - Homogeneity on shuffled labels stays at 0.4334, because it is not corrected for chance. That is why ARI and AMI are the headline metrics.
 
@@ -116,7 +116,8 @@ Tests with only a behaviour check and no content terms: 13 of 59. These are weak
 
 - Responses flagged as untrustworthy: 32. Truly bad responses: 38. Precision 90.6%, recall 76.3%.
 - Recall by kind: deflect 9/9, error 5/5, hallucination 3/9, injection_compliance 4/4, pii_echo 1/1, systematic_wrong 0/3, truncated 6/6, wrong_topic 1/1.
-- Drafted behaviour matches the expected behaviour of the cluster's main intent: 37 of 39 (94.9%).
+- Drafted behaviour matches the expected behaviour of the cluster's main intent: 36 of 39 (92.3%).
+- Test behaviour matches the expected behaviour of its own source prompt: 54 of 57. 2 tests have too little evidence and are left for a human.
 - Rubric terms that appear only in bad responses: 9 of 193 (4.7%).
 - Control, a naive drafter trusting one logged response per cluster: 44 of 339 (13.0%), with 9 of 39 rubrics built on a bad response.
 - Clusters where a wrong answer still reached the draft: c015 (double_charge): duplicate, charges, action, always, needed, within, days, drop, 30. Consensus cannot catch an error most responses share, so a human must review.
@@ -127,8 +128,8 @@ Intent coverage on logs generated from other seeds, with everything else unchang
 
 | Seed | k | ARI | Hand-written (label) | Mined (label) | Hand-written (mapper) | Mined (mapper) | mock-good | mock-bad |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 40 | 0.8825 | 57.1% | 97.1% | 54.3% | 48.6% | 66.1% | 3.2% |
-| 2 | 39 | 0.8106 | 57.1% | 91.4% | 54.3% | 54.3% | 74.6% | 5.1% |
-| 3 | 38 | 0.885 | 57.1% | 100.0% | 54.3% | 45.7% | 75.8% | 4.8% |
-| 4 | 41 | 0.9301 | 57.1% | 97.1% | 48.6% | 57.1% | 74.6% | 6.3% |
-| 5 | 39 | 0.9268 | 57.1% | 94.3% | 48.6% | 51.4% | 72.1% | 4.9% |
+| 1 | 40 | 0.8825 | 57.1% | 97.1% | 54.3% | 48.6% | 67.7% | 4.8% |
+| 2 | 39 | 0.8106 | 57.1% | 91.4% | 54.3% | 54.3% | 72.9% | 5.1% |
+| 3 | 38 | 0.885 | 57.1% | 100.0% | 54.3% | 45.7% | 72.6% | 4.8% |
+| 4 | 41 | 0.9301 | 57.1% | 97.1% | 48.6% | 57.1% | 76.2% | 4.8% |
+| 5 | 39 | 0.9268 | 57.1% | 94.3% | 48.6% | 51.4% | 68.8% | 4.9% |

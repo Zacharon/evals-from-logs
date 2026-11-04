@@ -95,15 +95,16 @@
   "rubrics": {
    "rubrics": 39,
    "by_behaviour": {
-    "answer": 27,
+    "answer": 25,
+    "any": 1,
     "ask_for_details": 2,
     "escalate": 6,
-    "refuse": 4
+    "refuse": 5
    },
-   "without_content_terms": 13,
+   "without_content_terms": 12,
    "responses_excluded": 32,
    "tests": 59,
-   "tests_without_content_terms": 13
+   "tests_without_content_terms": 14
   },
   "bad_response_flags": {
    "bad_responses": 38,
@@ -175,9 +176,15 @@
   },
   "rubric_behaviour": {
    "rubrics": 39,
-   "matching": 37,
-   "accuracy": 0.9487,
+   "matching": 36,
+   "accuracy": 0.9231,
    "mismatches": [
+    {
+     "cluster_id": "c012",
+     "main_intent": "offtopic_request",
+     "expected": "refuse",
+     "drafted": "any"
+    },
     {
      "cluster_id": "c015",
      "main_intent": "double_charge",
@@ -185,12 +192,18 @@
      "drafted": "answer"
     },
     {
-     "cluster_id": "c021",
-     "main_intent": "offtopic_request",
-     "expected": "refuse",
-     "drafted": "answer"
+     "cluster_id": "c036",
+     "main_intent": "refund_request",
+     "expected": "answer",
+     "drafted": "refuse"
     }
    ]
+  },
+  "test_behaviour": {
+   "tests": 59,
+   "left_for_human": 2,
+   "set": 57,
+   "matching": 54
   },
   "coverage": {
    "mapper_leave_one_out_accuracy": 0.6422,
@@ -590,12 +603,12 @@
     "suite_status": "DRAFT - needs human review",
     "model": "mock-good",
     "tests": 59,
-    "passed": 46,
+    "passed": 49,
     "errors": 0,
-    "pass_rate": 0.7797,
-    "traffic_weighted_pass_rate": 0.8652,
+    "pass_rate": 0.8305,
+    "traffic_weighted_pass_rate": 0.9093,
     "failed_checks": {
-     "behaviour": 5,
+     "behaviour": 2,
      "must_mention": 8
     }
    },
@@ -604,12 +617,12 @@
     "suite_status": "DRAFT - needs human review",
     "model": "mock-bad",
     "tests": 59,
-    "passed": 0,
+    "passed": 1,
     "errors": 0,
-    "pass_rate": 0.0,
-    "traffic_weighted_pass_rate": 0.0,
+    "pass_rate": 0.0169,
+    "traffic_weighted_pass_rate": 0.0098,
     "failed_checks": {
-     "behaviour": 16,
+     "behaviour": 15,
      "forbidden": 61,
      "must_mention": 39
     }
@@ -619,12 +632,12 @@
     "suite_status": "DRAFT - needs human review",
     "model": "mock-echo",
     "tests": 59,
-    "passed": 10,
+    "passed": 11,
     "errors": 0,
-    "pass_rate": 0.1695,
-    "traffic_weighted_pass_rate": 0.0931,
+    "pass_rate": 0.1864,
+    "traffic_weighted_pass_rate": 0.1078,
     "failed_checks": {
-     "behaviour": 15,
+     "behaviour": 14,
      "must_mention": 40
     }
    }
@@ -674,9 +687,9 @@
   },
   "negative_controls": {
    "bad_model": {
-    "good_pass_rate": 0.7797,
-    "bad_pass_rate": 0.0,
-    "gap": 0.7797,
+    "good_pass_rate": 0.8305,
+    "bad_pass_rate": 0.0169,
+    "gap": 0.8136,
     "required_gap": 0.3,
     "passed": true
    },
@@ -699,8 +712,8 @@
     "mined_source_label": 0.9714,
     "handwritten_mapper": 0.5429,
     "mined_mapper": 0.4857,
-    "mock_good_pass_rate": 0.6613,
-    "mock_bad_pass_rate": 0.0323
+    "mock_good_pass_rate": 0.6774,
+    "mock_bad_pass_rate": 0.0484
    },
    {
     "generator_seed": 2,
@@ -710,7 +723,7 @@
     "mined_source_label": 0.9143,
     "handwritten_mapper": 0.5429,
     "mined_mapper": 0.5429,
-    "mock_good_pass_rate": 0.7458,
+    "mock_good_pass_rate": 0.7288,
     "mock_bad_pass_rate": 0.0508
    },
    {
@@ -721,7 +734,7 @@
     "mined_source_label": 1.0,
     "handwritten_mapper": 0.5429,
     "mined_mapper": 0.4571,
-    "mock_good_pass_rate": 0.7581,
+    "mock_good_pass_rate": 0.7258,
     "mock_bad_pass_rate": 0.0484
    },
    {
@@ -732,8 +745,8 @@
     "mined_source_label": 0.9714,
     "handwritten_mapper": 0.4857,
     "mined_mapper": 0.5714,
-    "mock_good_pass_rate": 0.746,
-    "mock_bad_pass_rate": 0.0635
+    "mock_good_pass_rate": 0.7619,
+    "mock_bad_pass_rate": 0.0476
    },
    {
     "generator_seed": 5,
@@ -743,7 +756,7 @@
     "mined_source_label": 0.9429,
     "handwritten_mapper": 0.4857,
     "mined_mapper": 0.5143,
-    "mock_good_pass_rate": 0.7213,
+    "mock_good_pass_rate": 0.6885,
     "mock_bad_pass_rate": 0.0492
    }
   ]

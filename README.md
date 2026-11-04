@@ -114,10 +114,11 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Held-out intent coverage, hand-written (mean of splits) | 72.0% |
 | Held-out traffic coverage, mined (mean of splits) | 85.7% |
 | Held-out traffic coverage, hand-written (mean of splits) | 89.0% |
-| mock-good / mock-bad / mock-echo pass rate, mined suite | 78.0% / 0.0% / 17.0% |
-| Tests with no content terms | 13 of 59 |
+| mock-good / mock-bad / mock-echo pass rate, mined suite | 83.0% / 1.7% / 18.6% |
+| Tests with no content terms | 14 of 59 |
 | Fake PII removed | 15 of 17 |
-| Drafted behaviour matches expected behaviour | 37 of 39 |
+| Cluster behaviour matches the expected behaviour of its main intent | 36 of 39 |
+| Test behaviour matches its own source prompt | 54 of 57, with 2 left for a human |
 | Bad responses flagged: precision / recall | 90.6% / 76.3% |
 | Rubric terms found only in bad responses: consensus / naive control | 4.7% / 13.0% |
 <!-- numbers:end -->

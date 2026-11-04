@@ -21,6 +21,7 @@ from .scoring import (
     pii_scores,
     response_flag_scores,
     rubric_behaviour_scores,
+    test_behaviour_scores,
     rubric_poison,
     shuffled_control,
 )
@@ -252,6 +253,7 @@ def evaluate_synthetic(
         "bad_response_flags": response_flag_scores(rubric_a, truth),
         "rubric_poison": rubric_poison(scrub_a, cluster_a, rubric_a, truth),
         "rubric_behaviour": rubric_behaviour_scores(cluster_a, rubric_a, truth),
+        "test_behaviour": test_behaviour_scores(suite, truth),
         "coverage": coverage_comparison(records, truth, suite, baseline, hand_map),
         "holdout": holdout_summary(records, truth, baseline, hand_map),
         "models_on_mined_suite": {k: _strip_results(v) for k, v in mined_runs.items()},

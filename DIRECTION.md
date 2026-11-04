@@ -67,6 +67,15 @@ All of these happened in this run. The historical figures can be reproduced by r
 
 13. **Reports were not deterministic.** The first fresh-clone check passed its tests but changed two committed sibling reports. `sorted(rogue, key=int)` left "05" and "5" tied, so their order followed Python's per-process string hashing. The fix adds a tie-break, and a new test compares output bytes across three hash seeds. To check that the test can fail, I removed the fix and ran it, as recorded in the local results below.
 
+**Independent review, 2026-11-04.** A different vendor's model (Grok 4.7) reviewed this repo, read-only, and returned CHANGES. It is a model review, not an owner review. Findings, each checked against the code and fixed by the orchestrating agent:
+
+- A correct off-topic refusal was thrown out as a generic deflection, and the draft then required an answer. mock-good failed that test and mock-bad passed its behaviour check. Clusters where every reply is a refusal now draft `refuse`, with a note for human review.
+- One risky prompt in a two-record cluster forced `refuse` onto an ordinary "where is my order" test. The risky rule now applies per test, from that test's own prompt.
+- One leftover reply set the behaviour for every prompt in a mixed cluster. With only one usable reply among three or more, the behaviour is now `any` and left for a human. An `any` test passes on any non-empty reply, so it adds no real check, and the report counts these.
+- The "37 of 39" label did not say it was scored per cluster on the main intent. It now does, and a per-test score against each test's own source prompt sits next to it.
+
+These fixes changed the published numbers: mock-good 78.0% to 83.0%, mock-bad 0.0% to 1.7%, mock-echo 17.0% to 18.6%, tests with no content terms 13 to 14, cluster match 37 to 36 of 39. The 1.7% is an `any` test passing a bad reply. The fixes were made with knowledge of the synthetic truth labels, so the improvement in these numbers is not independent evidence.
+
 ## 5. Verification
 
 Run these from the repository root after `pip install -r requirements.txt`.

@@ -9,9 +9,9 @@ from pathlib import Path
 
 from .errors import InputError, ModelError
 from .models import Model
-from .rubrics import DRAFT_STATUS, grade, must_mention_for
+from .rubrics import ANY_BEHAVIOUR, DRAFT_STATUS, behaviour_for_prompt, grade, must_mention_for
 
-BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate"}
+BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
 
 def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: dict, name: str) -> dict:
@@ -25,7 +25,12 @@ def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: 
         rubric = rubrics[cluster_id]
         for number, rep in enumerate(item["representatives"], 1):
             test_rubric = {k: v for k, v in rubric.items() if k not in {"candidate_terms", "term_support"}}
-            test_rubric["must_mention"] = must_mention_for(rubric, rep["prompt"])
+            test_rubric["required_behaviour"] = behaviour_for_prompt(rubric, rep["prompt"])
+            test_rubric["must_mention"] = (
+                {"terms": [], "min_match": 0}
+                if test_rubric["required_behaviour"] == "refuse"
+                else must_mention_for(rubric, rep["prompt"])
+            )
             tests.append({
                 "id": f"{cluster_id}-t{number}",
                 "cluster_id": cluster_id,

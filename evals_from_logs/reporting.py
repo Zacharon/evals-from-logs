@@ -171,6 +171,7 @@ def render_report(summary: dict) -> str:
         f"- Responses flagged as untrustworthy: {flags['flagged']}. Truly bad responses: {flags['bad_responses']}. Precision {pct(flags['precision'])}, recall {pct(flags['recall'])}.",
         "- Recall by kind: " + ", ".join(f"{k} {v['flagged']}/{v['total']}" for k, v in flags["recall_by_kind"].items()) + ".",
         f"- Drafted behaviour matches the expected behaviour of the cluster's main intent: {s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']} ({pct(s['rubric_behaviour']['accuracy'])}).",
+        f"- Test behaviour matches the expected behaviour of its own source prompt: {s['test_behaviour']['matching']} of {s['test_behaviour']['set']}. {s['test_behaviour']['left_for_human']} tests have too little evidence and are left for a human.",
         f"- Rubric terms that appear only in bad responses: {poison['consensus_terms_only_in_bad_responses']} of {poison['consensus_terms']} ({pct(poison['consensus_poison_share'])}).",
         f"- Control, a naive drafter trusting one logged response per cluster: {poison['naive_terms_only_in_bad_responses']} of {poison['naive_terms']} ({pct(poison['naive_poison_share'])}), with {poison['naive_rubrics_built_on_a_bad_response']} of {poison['clusters']} rubrics built on a bad response.",
     ]
@@ -242,7 +243,8 @@ def readme_block(summary: dict) -> str:
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
         ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
-        ("Drafted behaviour matches expected behaviour", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
+        ("Cluster behaviour matches the expected behaviour of its main intent", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
+        ("Test behaviour matches its own source prompt", f"{s['test_behaviour']['matching']} of {s['test_behaviour']['set']}, with {s['test_behaviour']['left_for_human']} left for a human"),
         ("Bad responses flagged: precision / recall", f"{pct(s['bad_response_flags']['precision'])} / {pct(s['bad_response_flags']['recall'])}"),
         ("Rubric terms found only in bad responses: consensus / naive control", f"{pct(s['rubric_poison']['consensus_poison_share'])} / {pct(s['rubric_poison']['naive_poison_share'])}"),
     ]
