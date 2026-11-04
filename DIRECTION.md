@@ -119,8 +119,8 @@ This proves the request and response format and the drafting path. It says nothi
 
 **Not verified.**
 
-- GitHub Actions has not run, because nothing has been pushed. `ci.yml` is untested.
-- Ubuntu has not been tried. Report bytes could differ across platforms, and CI prints `git status` to show it.
+- GitHub Actions first passed on 2026-11-04 at commit cd9ddc0, on Python 3.11 and 3.13 on ubuntu-latest. Run 41886651767.
+- CI prints `git status` to show whether report bytes differ on Linux, but a difference would not fail the job.
 - No real logs have gone through the pipeline.
 - No person has reviewed a rubric.
 - `make` is not installed on the build machine, so the Makefile has not been run.
