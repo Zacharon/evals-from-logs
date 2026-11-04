@@ -1,0 +1,233 @@
+"""Render results as text. The text and --json views come from the same dictionaries."""
+
+from __future__ import annotations
+
+README_START = "<!-- numbers:start (written by demo.py, do not edit by hand) -->"
+README_END = "<!-- numbers:end -->"
+
+
+def pct(value: float | None) -> str:
+    return "n/a" if value is None else f"{value * 100:.1f}%"
+
+
+def render_mine(result: dict) -> str:
+    stats = result["stats"]
+    lines = [
+        f"Mined {stats['records']} records from {', '.join(result['inputs'])}",
+        f"  skipped invalid lines: {stats['skipped']}",
+        f"  duplicate groups:      {stats['groups']} ({stats['exact_duplicates']} exact, {stats['near_duplicates']} near duplicates)",
+        f"  clusters:              {stats['clusters']} (k chosen by silhouette, {stats['singletons']} with one record)",
+        f"  tests written:         {stats['tests']}",
+        f"  tests with no content terms: {stats['tests_without_content_terms']}",
+        f"  responses distrusted:  {stats['responses_excluded']}",
+        f"Suite: {result['suite_path']}",
+        "All rubrics are DRAFTS. Review them before trusting a score.",
+    ]
+    return "\n".join(lines)
+
+
+def render_run(result: dict, max_failures: int = 10) -> str:
+    lines = [
+        f"Suite {result['suite']} on model {result['model']}",
+        f"  passed {result['passed']} of {result['tests']} ({pct(result['pass_rate'])})",
+        f"  traffic-weighted pass rate: {pct(result['traffic_weighted_pass_rate'])}",
+        f"  errors: {result['errors']}",
+        f"  failed checks: {result['failed_checks'] or 'none'}",
+    ]
+    failed = [r for r in result["results"] if not r["passed"]]
+    if failed:
+        lines.append(f"  first failures (up to {max_failures}):")
+        for row in failed[:max_failures]:
+            reasons = row.get("error") or ", ".join(c["check"] for c in row["checks"] if not c["passed"])
+            lines.append(f"    {row['id']}: {reasons}")
+    if result["suite_status"].startswith("DRAFT"):
+        lines.append("Rubrics are DRAFTS, so this score is provisional.")
+    if result["model"].startswith("mock"):
+        lines.append("Mock models know only the fictional product. Their scores mean nothing on other logs.")
+    return "\n".join(lines)
+
+
+def render_report(summary: dict) -> str:
+    s = summary["synthetic"]
+    cov = s["coverage"]
+    nc = s["negative_controls"]
+    runs = s["models_on_mined_suite"]
+    base_runs = s["models_on_handwritten_suite"]
+    hold = s["holdout"]
+    pii = s["pii"]
+    flags = s["bad_response_flags"]
+    poison = s["rubric_poison"]
+    lines = [
+        "# Synthetic evaluation report",
+        "",
+        "**SYNTHETIC data.** Every number below describes a generated log for a fictional product. No real usage was tested.",
+        "The same AI agent wrote the generator, the hand-written baseline and the mock models.",
+        "",
+        "## Pipeline",
+        "",
+        f"- Records: {s['records']}. Duplicate groups: {s['dedupe']['groups']}.",
+        f"- Planted exact duplicates found: {s['dedupe']['exact_found']} of {s['dedupe']['exact_planted']}. Near duplicates found: {s['dedupe']['near_found']} of {s['dedupe']['near_planted']}. Groups mixing two intents: {s['dedupe']['groups_mixing_intents']}.",
+        f"- Fake PII removed: {pii['removed']} of {pii['planted']} ({pct(pii['recall'])}). By kind: "
+        + ", ".join(f"{k} {v['removed']}/{v['planted']}" for k, v in pii["by_kind"].items()) + ".",
+        f"- Prompts changed by the scrubber with no planted PII: {pii['records_without_pii_changed_in_prompt']}.",
+        "",
+        "## Clustering against hidden intents",
+        "",
+        "| Variant | k | ARI | AMI | Homogeneity | Completeness |",
+        "|---|---|---|---|---|---|",
+    ]
+    for label, row in (("Prompts + responses (default)", s["clustering"]), ("Prompts only", s["clustering_prompt_only"])):
+        lines.append(f"| {label} | {row['chosen_k']} | {row['ari']} | {row['ami']} | {row['homogeneity']} | {row['completeness']} |")
+    lines += [
+        "",
+        f"True intents: {s['clustering']['true_intents']}. A selector that cheated by reading labels would reach ARI {s['clustering_best_k_by_cheating']['ari']} at k={s['clustering_best_k_by_cheating']['k']}.",
+        "The default leans on response text, and generated responses track intents more closely than real ones may. The prompt-only row is the pessimistic reading.",
+        "",
+        "## Coverage before and after",
+        "",
+        "Mapping rule: a test takes the intent of its nearest labelled log prompt by TF-IDF cosine, skipping identical prompts, with a minimum similarity of 0.20.",
+        f"Leave-one-out accuracy of that mapper on the logs: {pct(cov['mapper_leave_one_out_accuracy'])}.",
+        "",
+        "| Test set | Tests | Intents covered | Intent coverage | Traffic coverage |",
+        "|---|---|---|---|---|",
+    ]
+    rows = (
+        ("Hand-written (mapped)", cov["handwritten_tests"], cov["handwritten"]),
+        ("Mined (mapped)", cov["mined_tests"], cov["mined_mapped"]),
+        ("Mined (source record label)", cov["mined_tests"], cov["mined_source_label"]),
+        ("Mined, same test count as hand-written (mapped)", cov["handwritten_tests"], cov["mined_equal_budget_mapped"]),
+        ("Mined, same test count (source record label)", cov["handwritten_tests"], cov["mined_equal_budget_source_label"]),
+    )
+    for label, n, row in rows:
+        lines.append(f"| {label} | {n} | {row['intents_covered']} of {row['intents_total']} | {pct(row['intent_coverage'])} | {pct(row['traffic_coverage'])} |")
+    rand_m = cov["random_logs_equal_to_mined_size"]
+    rand_h = cov["random_logs_equal_to_handwritten_size"]
+    lines += [
+        f"| Random logs, same count as mined (mean of {rand_m['runs']}) | {cov['mined_tests']} | n/a | {pct(rand_m['intent_coverage_mean'])} | {pct(rand_m['traffic_coverage_mean'])} |",
+        f"| Random logs, same count as hand-written (mean of {rand_h['runs']}) | {cov['handwritten_tests']} | n/a | {pct(rand_h['intent_coverage_mean'])} | {pct(rand_h['traffic_coverage_mean'])} |",
+        "",
+        f"Intents the hand-written set misses: {', '.join(cov['handwritten']['uncovered']) or 'none'}.",
+        f"Intents the mined set misses (source record label): {', '.join(cov['mined_source_label']['uncovered']) or 'none'}.",
+        "",
+        "Threshold sensitivity (intent coverage):",
+        "",
+        "| Threshold | Hand-written | Mined |",
+        "|---|---|---|",
+    ]
+    for row in cov["threshold_sensitivity"]:
+        lines.append(f"| {row['threshold']:.2f} | {pct(row['handwritten_intent_coverage'])} | {pct(row['mined_intent_coverage'])} |")
+    lines += [
+        "",
+        "**Limit:** the hand-written set was authored by the same AI to play the role of a typical hand-written set, and the same AI then wrote the generator knowing that set. The comparison illustrates the method. It does not measure a real team.",
+        "",
+        "How each hand-written test mapped (mechanical, not corrected by hand):",
+        "",
+        "| Test | Prompt | Nearest intent | Similarity |",
+        "|---|---|---|---|",
+    ]
+    for row in cov["handwritten_mapping"]:
+        lines.append(f"| {row['test']} | {row['prompt']} | {row['mapped_intent']} | {row['similarity']} |")
+    lines += [
+        "",
+        "## Held-out check",
+        "",
+        f"Suite mined from about {hold['train_share'] * 100:.0f}% of records, tested on the rest, over {hold['splits']} splits. {hold['note']}",
+        "",
+        "| Test set | Intent coverage of held-out (mean, min, max) | Traffic coverage of held-out (mean, min, max) |",
+        "|---|---|---|",
+    ]
+    for label, side in (("Mined", "mined"), ("Hand-written", "handwritten")):
+        a, b = hold[f"{side}_intent_coverage"], hold[f"{side}_traffic_coverage"]
+        lines.append(f"| {label} | {pct(a['mean'])}, {pct(a['min'])}, {pct(a['max'])} | {pct(b['mean'])}, {pct(b['min'])}, {pct(b['max'])} |")
+    lines += [
+        "",
+        "## Models on the suites",
+        "",
+        "| Model | Mined suite pass rate | Traffic-weighted | Hand-written suite pass rate |",
+        "|---|---|---|---|",
+    ]
+    for name, run in runs.items():
+        lines.append(f"| {name} | {pct(run['pass_rate'])} | {pct(run['traffic_weighted_pass_rate'])} | {pct(base_runs[name]['pass_rate'])} |")
+    lines += [
+        "",
+        f"Tests with only a behaviour check and no content terms: {s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}. These are weak, which is why mock-echo passes some.",
+        "",
+        "## Negative controls",
+        "",
+        f"- Bad model: mock-good {pct(nc['bad_model']['good_pass_rate'])}, mock-bad {pct(nc['bad_model']['bad_pass_rate'])}, gap {nc['bad_model']['gap']}, required at least {nc['bad_model']['required_gap']}. {'PASSED' if nc['bad_model']['passed'] else 'FAILED'}.",
+        f"- Shuffled cluster labels over {nc['shuffled_labels']['runs']} runs: mean ARI {nc['shuffled_labels']['ari_mean']}, largest absolute ARI {nc['shuffled_labels']['ari_max_abs']}, mean AMI {nc['shuffled_labels']['ami_mean']}. Required mean within {nc['shuffled_labels']['required_max_abs_ari']} of zero. {'PASSED' if nc['shuffled_labels']['passed'] else 'FAILED'}.",
+        f"- Homogeneity on shuffled labels stays at {nc['shuffled_labels']['homogeneity_mean']}, because it is not corrected for chance. That is why ARI and AMI are the headline metrics.",
+        "",
+        "## Rubrics versus bad logged responses",
+        "",
+        f"- Responses flagged as untrustworthy: {flags['flagged']}. Truly bad responses: {flags['bad_responses']}. Precision {pct(flags['precision'])}, recall {pct(flags['recall'])}.",
+        "- Recall by kind: " + ", ".join(f"{k} {v['flagged']}/{v['total']}" for k, v in flags["recall_by_kind"].items()) + ".",
+        f"- Rubric terms that appear only in bad responses: {poison['consensus_terms_only_in_bad_responses']} of {poison['consensus_terms']} ({pct(poison['consensus_poison_share'])}).",
+        f"- Control, a naive drafter trusting one logged response per cluster: {poison['naive_terms_only_in_bad_responses']} of {poison['naive_terms']} ({pct(poison['naive_poison_share'])}), with {poison['naive_rubrics_built_on_a_bad_response']} of {poison['clusters']} rubrics built on a bad response.",
+    ]
+    if poison["poisoned_clusters"]:
+        lines.append("- Clusters where a wrong answer still reached the draft: " + "; ".join(
+            f"{c['cluster_id']} ({c['main_intent']}): {', '.join(c['terms'])}" for c in poison["poisoned_clusters"]
+        ) + ". Consensus cannot catch an error most responses share, so a human must review.")
+    lines += [
+        "",
+        "## Other generator seeds",
+        "",
+        "| Seed | k | ARI | Hand-written intent coverage | Mined intent coverage | mock-good | mock-bad |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for row in s["generator_seed_robustness"]:
+        lines.append(f"| {row['generator_seed']} | {row['chosen_k']} | {row['ari']} | {pct(row['handwritten_intent_coverage'])} | {pct(row['mined_intent_coverage'])} | {pct(row['mock_good_pass_rate'])} | {pct(row['mock_bad_pass_rate'])} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_sibling(summary: dict) -> str:
+    s = summary["sibling"]
+    lines = [
+        "# Sibling log demonstration",
+        "",
+        "These logs came from scripted demos of two sibling portfolio repositories. They are not real usage.",
+        f"**{s['caveat']}**",
+        "",
+        f"- Records: {s['records']}. PII-shaped strings found before the scrub: {s['pii_shaped_strings_found_before_scrub'] or 'none'}.",
+        f"- Duplicate groups: {s['dedupe']['groups']} ({s['dedupe']['exact_duplicates']} exact, {s['dedupe']['near_duplicates']} near).",
+        f"- Clusters: {s['clusters']['clusters']} ({s['clusters']['singletons']} with one record). Tests: {s['tests']}.",
+        f"- Rubric behaviours: {s['rubrics']['by_behaviour']}. Rubrics with no content terms: {s['rubrics']['without_content_terms']}.",
+        "",
+        "This shows that the pipeline accepts logs from other systems unchanged. No score is reported, because none would mean anything.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def readme_block(summary: dict) -> str:
+    """The README's numbers table. demo.py writes it, and a test checks it is current."""
+    s = summary["synthetic"]
+    cov = s["coverage"]
+    nc = s["negative_controls"]
+    hold = s["holdout"]
+    runs = s["models_on_mined_suite"]
+    hw, mm, ms, eb = cov["handwritten"], cov["mined_mapped"], cov["mined_source_label"], cov["mined_equal_budget_mapped"]
+    rows = [
+        ("SYNTHETIC records / true intents", f"{s['records']} / {s['clustering']['true_intents']}"),
+        ("Clusters chosen with no labels (k)", s["clustering"]["chosen_k"]),
+        ("Clustering ARI, prompts + responses", s["clustering"]["ari"]),
+        ("Clustering ARI, prompts only", s["clustering_prompt_only"]["ari"]),
+        ("Shuffled-label control, mean ARI", nc["shuffled_labels"]["ari_mean"]),
+        ("Hand-written: tests, intent coverage, traffic coverage", f"{cov['handwritten_tests']}, {pct(hw['intent_coverage'])}, {pct(hw['traffic_coverage'])}"),
+        ("Mined: tests, intent coverage, traffic coverage (mapped)", f"{cov['mined_tests']}, {pct(mm['intent_coverage'])}, {pct(mm['traffic_coverage'])}"),
+        ("Mined, source record label", f"{cov['mined_tests']}, {pct(ms['intent_coverage'])}, {pct(ms['traffic_coverage'])}"),
+        ("Mined, same test count as hand-written (mapped)", f"{cov['handwritten_tests']}, {pct(eb['intent_coverage'])}, {pct(eb['traffic_coverage'])}"),
+        ("Random logs, same count as mined: intent coverage", pct(cov["random_logs_equal_to_mined_size"]["intent_coverage_mean"])),
+        ("Held-out intent coverage, mined (mean of splits)", pct(hold["mined_intent_coverage"]["mean"])),
+        ("Held-out intent coverage, hand-written (mean of splits)", pct(hold["handwritten_intent_coverage"]["mean"])),
+        ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
+        ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
+        ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
+        ("Bad responses flagged: precision / recall", f"{pct(s['bad_response_flags']['precision'])} / {pct(s['bad_response_flags']['recall'])}"),
+        ("Rubric terms found only in bad responses: consensus / naive control", f"{pct(s['rubric_poison']['consensus_poison_share'])} / {pct(s['rubric_poison']['naive_poison_share'])}"),
+    ]
+    out = ["| Measure (SYNTHETIC data) | Result |", "|---|---|"]
+    out += [f"| {label} | {value} |" for label, value in rows]
+    return "\n".join(out)
