@@ -1,0 +1,88 @@
+"""Load and validate the input log. This is the only code that reads --input.
+
+Expected format: JSONL, UTF-8, one object per line.
+Required string fields: id (unique), prompt (non-empty), response.
+Optional string fields: ts, source. Other fields are ignored.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from .errors import InputError
+
+
+@dataclass(frozen=True)
+class LogRecord:
+    id: str
+    prompt: str
+    response: str
+    ts: str = ""
+    source: str = ""
+
+
+def _parse_line(line: str) -> LogRecord:
+    try:
+        obj = json.loads(line)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"not valid JSON ({exc.msg})") from exc
+    if not isinstance(obj, dict):
+        raise ValueError("expected a JSON object")
+    for field in ("id", "prompt", "response"):
+        if field not in obj:
+            raise ValueError(f"missing required field '{field}'")
+        if not isinstance(obj[field], str):
+            raise ValueError(f"field '{field}' must be a string")
+    if not obj["id"].strip():
+        raise ValueError("field 'id' is empty")
+    if not obj["prompt"].strip():
+        raise ValueError("field 'prompt' is empty")
+    for field in ("ts", "source"):
+        if field in obj and not isinstance(obj[field], str):
+            raise ValueError(f"field '{field}' must be a string when present")
+    return LogRecord(obj["id"], obj["prompt"], obj["response"], obj.get("ts", ""), obj.get("source", ""))
+
+
+def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tuple[list[LogRecord], dict]:
+    """Read one or more JSONL files. Return (records, stats).
+
+    A bad line stops the run with its file and line number, unless skip_invalid is
+    set, in which case it is counted in the stats.
+    """
+    records: list[LogRecord] = []
+    seen: dict[str, str] = {}
+    skipped: list[dict] = []
+    for raw_path in paths:
+        path = Path(raw_path)
+        try:
+            text = path.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            raise InputError(f"input file not found: {path}") from None
+        except IsADirectoryError:
+            raise InputError(f"input path is a directory, expected a JSONL file: {path}") from None
+        except PermissionError:
+            raise InputError(f"cannot read input file: {path}") from None
+        except UnicodeDecodeError as exc:
+            raise InputError(f"input file is not UTF-8: {path} ({exc})") from None
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                record = _parse_line(line)
+                if record.id in seen:
+                    raise ValueError(f"duplicate id '{record.id}' (first seen in {seen[record.id]})")
+            except ValueError as exc:
+                if not skip_invalid:
+                    raise InputError(
+                        f"{path.name} line {number}: {exc}. See 'Input schema' in the README, "
+                        "or pass --skip-invalid to skip bad lines."
+                    ) from None
+                skipped.append({"file": path.name, "line": number, "reason": str(exc)})
+                continue
+            seen[record.id] = path.name
+            records.append(record)
+    if not records:
+        raise InputError("the input has no valid records")
+    return records, {"records": len(records), "skipped": skipped}
