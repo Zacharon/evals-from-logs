@@ -23,7 +23,9 @@ from evals_from_logs.scoring import (
     cluster_scores,
     coverage,
     dedupe_scores,
+    load_intent_map,
     load_truth,
+    rubric_behaviour_scores,
     pii_scores,
     response_flag_scores,
     rubric_poison,
@@ -33,6 +35,7 @@ from evals_from_logs.suite import load_suite, run_suite
 from scripts.generate_synthetic import INTENTS, generate
 
 ROOT = Path(__file__).resolve().parent.parent
+HAND_MAP = load_intent_map(ROOT / "data" / "ground_truth" / "handwritten_intent_map.json")
 # Tests use a seed other than the published one, so tuning a test does not tune the report.
 SEED = 202
 
@@ -157,6 +160,7 @@ def test_dedupe_scores_count_misses_and_mixed_groups():
     assert (out["near_found"], out["near_planted"]) == (2, 2)
     assert (out["exact_found"], out["exact_planted"]) == (0, 1)
     assert out["groups_mixing_intents"] == 1
+    assert out["missed"] == 1 and out["missed_with_pii_on_either_side"] == 0
 
 
 def test_pii_scores_detect_a_leak():
@@ -235,7 +239,7 @@ def test_mapper_returns_nothing_below_threshold():
 def test_hand_written_tests_go_through_the_same_mapper_as_mined(world):
     records, truth, artifacts = world
     baseline = load_suite(ROOT / "baseline" / "handwritten_suite.json")
-    out = coverage_comparison(records, truth, artifacts["suite"], baseline)
+    out = coverage_comparison(records, truth, artifacts["suite"], baseline, HAND_MAP)
     assert {row["test"] for row in out["handwritten_mapping"]} == {t["id"] for t in baseline["tests"]}
     assert out["handwritten"]["intents_total"] == len(INTENTS)
     assert 0 <= out["handwritten"]["intent_coverage"] <= 1
@@ -248,6 +252,35 @@ def test_equal_budget_prefers_medoids_of_big_clusters():
         {"id": "c001-t1", "role": "medoid", "weight": 0.3},
     ]
     assert [t["id"] for t in _budget_tests(tests, 2)] == ["c001-t1", "c002-t1"]
+
+
+def test_documented_map_covers_every_test_and_names_real_intents():
+    baseline = load_suite(ROOT / "baseline" / "handwritten_suite.json")
+    assert set(HAND_MAP) == {t["id"] for t in baseline["tests"]}
+    assert {i for i in HAND_MAP.values() if i} <= set(INTENTS)
+
+
+def test_every_intent_the_handwritten_set_misses_is_in_the_rare_tier():
+    # The README says so. It also means the gap is partly built into the data.
+    missed = set(INTENTS) - {i for i in HAND_MAP.values() if i}
+    assert missed and all(INTENTS[i][1] == "tail" for i in missed)
+
+
+def test_every_pii_kind_is_planted_in_every_seed():
+    for seed in (SEED, 1, 2, 20261104):
+        kinds = {r["planted_pii"]["kind"] for r in generate(seed)[1] if r["planted_pii"]}
+        assert {"name_bare", "email_obfuscated", "phone_bare"} <= kinds
+
+
+def test_rubric_behaviour_scored_on_constructed_case():
+    truth = {"a": {"intent": "i", "expected_behaviour": "refuse"}, "b": {"intent": "j", "expected_behaviour": "answer"}}
+    clusters = {"clusters": [{"cluster_id": "x", "record_ids": ["a"]}, {"cluster_id": "y", "record_ids": ["b"]}]}
+    rubrics = {"clusters": [
+        {"cluster_id": "x", "rubric": {"required_behaviour": "answer"}},
+        {"cluster_id": "y", "rubric": {"required_behaviour": "answer"}},
+    ]}
+    out = rubric_behaviour_scores(clusters, rubrics, truth)
+    assert out["matching"] == 1 and out["mismatches"][0]["expected"] == "refuse"
 
 
 def test_baseline_file_contains_no_mined_fields():
@@ -276,7 +309,7 @@ def test_holdout_mines_from_train_only(world):
     train_ids = {r.id for r in train}
     suite = mine(train)["suite"]
     assert {t["source_record_id"] for t in suite["tests"]} <= train_ids
-    out = holdout_one(records, truth, baseline, seed=1)
+    out = holdout_one(records, truth, baseline, HAND_MAP, seed=1)
     assert out["train_records"] == len(train)
     assert 0 <= out["mined"]["intent_coverage"] <= 1
 

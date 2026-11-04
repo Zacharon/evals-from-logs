@@ -1,0 +1,114 @@
+# DIRECTION
+
+The record of how this repository was directed and checked.
+
+## 1. Goal brief
+
+The owner's spec, verbatim:
+
+> evals-from-logs — "Test sets mined from real usage, not hand-written."
+>   Input: a JSONL of real prompt/response logs (I will supply ~200 of my own; until then, generate a realistic synthetic set and mark it SYNTHETIC in the README). Pipeline: dedupe → cluster by intent → sample representatives → draft expected-behavior rubrics → output an eval suite runnable against any model via one adapter. Show before/after: eval coverage of intents with hand-written tests vs. mined tests.
+
+## 2. Decisions
+
+An orchestrating agent passed on the owner's brief and added design guidance. That guidance is not an owner correction, so it is recorded here. Each departure from it is marked.
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| Baseline committed first, alone | Write it alongside the pipeline | The guidance requires it. The git log shows it is the first commit, before the generator and the pipeline. |
+| Fictional product "Thrumwell" with a written description | No description | The baseline and `mock-good` need a shared source that is not the logs. |
+| **Dependency:** scikit-learn (brings numpy, scipy). scipy is imported directly for sparse stacking | Stdlib TF-IDF and clustering | Silhouette, agglomerative clustering, ARI and AMI are standard here, and hand-rolling them adds bugs. Pinned. |
+| **Dependency:** pytest, in the same `requirements.txt` | A separate dev file | One install command for the demo and the tests. |
+| No embeddings or local model in the pipeline | sentence-transformers | CPU only, little RAM, minimal dependencies. The cost is visible in the prompt-only ARI. |
+| **Departure:** cluster on prompts blended with responses, weight 0.5 | Prompts only, as the guidance implies | Evidence on development seeds 101 to 103, on the generator with boilerplate, for 35 intents. Prompts only: silhouette picked k = 87 to 108, ARI 0.21 to 0.34. At weight 0.5: k = 31 to 38, ARI 0.85 to 0.87. The prompt-only score stays in the report, because generated responses track intent closely. The weight came from that development run, which read labels on those seeds and never the published seed. Weights 0, 0.25, 0.5 and 0.75 were tried on the earlier generator. 0.5 was taken as the neutral choice over 0.75, which scored about the same. |
+| k by highest silhouette over 2..n-1 | Fixed k, elbow, distance threshold | Needs no labels. The report also shows the best k a cheater could pick, as a yardstick. |
+| Dedupe artifact holds ids only | Include text | It runs before the scrub and is written to disk. |
+| Dedupe before scrub | Scrub first | The specified order. It does cost some merges, and the report counts them. |
+| Group-first near-dedupe, not union-find | Union-find | Stops a chain of small edits merging unrelated prompts. |
+| Must-mention needs two or more distinct clean responses and at least half of them | Trust a representative response | The guidance: a past response is not truth. `rubric_poison` compares this to a naive drafter. |
+| Must-mention drops the test prompt's own terms | Keep them | Otherwise a parrot passes. Found by thinking about `mock-echo`, then tested. |
+| Terms found in over 30% of clusters count as boilerplate | No filter | Added when chat boilerplate joined the generator. |
+| Risky prompts force a required refusal | Vote on responses only | A logged model that obeyed an injection must not define the expected behaviour. |
+| Number conflicting with agreed figures becomes a forbidden pattern | None | Catches some invented figures. It can be wrong, and rubrics are drafts. |
+| **Addition:** `mock-echo` model | Only good and bad | A control for empty rubrics. |
+| **Addition:** `--input` takes several files, `--skip-invalid`, `--out` | One file only | The sibling set is two files, and real logs are messy. The default is still a clean stop on a bad line. |
+| **Addition:** equal-budget rows and random-sampling rows | Only the planned comparison | The mined set has more tests, so a raw comparison flatters it. Random sampling is the cheap alternative to clustering. |
+| **Departure:** coverage reported two ways, by label and by mapper | Mapper only, as first planned | See section 4, item 7. The change came after the first scored run, and both stay reported. |
+| Held-out split by duplicate group, over 10 splits | One random split on records | Duplicates across the split would inflate it, and one split is noisy. |
+| Thresholds fixed in code before the first scored run: gap 0.30, shuffled mean ARI within 0.05, mapper similarity 0.20 | Choose after seeing results | Reduces the room to fit the claim. The commit history shows them before the first report. |
+| Tests use seed 202. The published seed is 20261104. Development used 101 to 103 | One seed for everything | Tuning a test should not tune the report. Five more seeds are in the report as a robustness table. |
+| README table written by `demo.py`, with a test comparing it to `summary.json` | Paste numbers | The brief's rule that every number is generated. |
+| Fake emails use `example.com`, so a grep for email addresses gets hits in the data and reports | Remove them | PII-shaped strings were requested. A test allows only reserved domains outside code. |
+| Sibling logs copied after reading all 82 lines | Copy unread | Requested. Only fictional names and data were found. `tests/test_privacy.py` repeats the pattern scan. |
+| Live LLM smoke test against the local `gemma2:2b` | Mark NOT RUN | The brief allows an installed model under 2 GB. `ollama list` shows it at 1.6 GB. Free RAM measured 3.2 GB at the time, not the 0.6 GB the brief expected. No new model was pulled. |
+
+## 3. Corrections
+
+> **Status: no owner review of this code yet.** This repository was built by an AI agent from the brief above in one autonomous run. Entries below are real or absent. The owner adds entries as they review.
+
+The one real entry so far: the owner's "do all these" replaced the brief's restate-and-wait step, so the agent's restatement and uncertainties were not reviewed before the build.
+
+## 4. What the AI got wrong
+
+All of these happened in this run. The historical figures can be reproduced by running `python demo.py` at commit `8629056` (items 7 to 10) or are from development runs that used scratch scripts not in the repository (items 1 and 2).
+
+1. **Prompt-only clustering over-fragmented.** The first design clustered prompts only. On development seeds silhouette chose k of 77 to 93 for 35 intents, with ARI 0.25 to 0.33, and 44 to 58 rubrics had no content terms. TF-IDF cannot link different wordings. This led to blending in responses.
+2. **The first generator's responses were nearly labels.** Each intent had two or three fixed answers, so response blending looked strong for a bad reason: ARI 0.84 to 0.89 at weight 0.5. Chat boilerplate was added to the generator to weaken this. It only partly fixes it, and the README says so.
+3. **Crash on stopword-only prompts.** `TfidfVectorizer` raised "empty vocabulary" for a prompt like "hello there". A test on tiny inputs caught it. Fixed by skipping an empty vectorizer part.
+4. **A wrong test.** A clustering test compared sorted lists, but `"r10"` sorts before `"r4"`. The code was right and the test was wrong. It now compares sets.
+5. **Inconsistent stopword tokenisation.** scikit-learn warned that the response vectorizer split stopwords like "you'll" differently. Fixed by using the same token pattern throughout.
+6. **Boilerplate broke two assumptions.** Once closers like "Anything else I can help with?" were in the data, a question mark would have counted as asking for details, and words like "help" could have become required terms. Both were spotted while adding the boilerplate, before they caused a test failure. A pleasantry filter and a boilerplate filter were added.
+7. **The mechanical mapper was not a fair instrument.** I assumed one nearest-neighbour rule for both test sets would be fair. On the first scored run it put the mined set below the hand-written set, 48.6% to 54.3% of intents, while the mined tests' own source labels covered 97.1%. Its leave-one-out accuracy was 61.8%. I then added a documented map for hand-written tests and made label coverage the main comparison. This is a measure changed after seeing a result, and it favours the method, so the mapper rows stay in the README and the report.
+8. **A perfect PII score that meant nothing.** The first scored run reported 23 of 23 removed. Random kind selection had planted no bare names on that seed, and bare names are the known miss. The generator now cycles through all kinds, and recall is below 100%.
+9. **A shared wrong answer was accidentally protected.** The planted systematic error was repeated verbatim, so it collapsed into one distinct response and never reached consensus, and the first run reported 0.0% poisoned terms. That contradicted the limit I had documented. Wrapping it in boilerplate like every other answer made the limit show up in the numbers.
+10. **The first held-out comparison was lopsided.** It used labels for mined tests and the weak mapper for hand-written tests, showing 79.4% to 60.6%. After using labels on both sides and the corrected generator, the gap nearly closed. See the README table.
+11. **A stale note in LLM drafting.** The live smoke test showed a rubric with terms from the LLM still carrying the note "No term has consensus". A test now covers it.
+12. **Overclaiming in the README draft.** The first draft said clusters beat random sampling "on rare intents only" and that the traffic gap was "small". Checking against the report, neither held up: mined also leads on traffic, and the traffic gap is about ten points. Both sentences were rewritten.
+
+## 5. Verification
+
+Run these from the repository root after `pip install -r requirements.txt`.
+
+| Claim | Command | How it checks |
+|---|---|---|
+| All numbers in the README table | `python demo.py` | Writes the table from `reports/summary.json`. `tests/test_privacy.py::test_readme_numbers_match_the_committed_summary` compares them |
+| Full evaluation detail | `python -m evals_from_logs report` | Prints the committed report |
+| Tests pass | `python -m pytest` | Result recorded below |
+| Baseline came first | `git log --reverse --stat` | The first commit holds the baseline and no pipeline code |
+| Pipeline never reads ground truth | `python -m pytest tests/test_scoring.py -k "never_opens or do_not_import"` | An `open` spy with its own control, and a source check on each pipeline module |
+| Suite detects a bad model | `python -m pytest tests/test_scoring.py -k "detects_a_bad_model or parrot or breaking"` | Fails if the gap is under 0.30. The demo also exits non-zero |
+| Shuffled labels score near zero | `python -m pytest tests/test_scoring.py -k shuffled` | Also a demo failure condition |
+| Scrub metric would see a failure | `python -m pytest tests/test_scoring.py -k disabled_scrubber` | With no scrub, recall must be zero |
+| Consensus beats the naive drafter | `python -m pytest tests/test_scoring.py -k naive` | Compares poison shares |
+| Shared wrong answers reach the draft | `python -m pytest tests/test_stages.py -k shared_wrong` | Pins the documented limit |
+| New logs work with no code change | `python -m pytest tests/test_cli.py -k never_seen` | Mines and runs a file the code has not seen |
+| LLM slot works | `python -m pytest tests/test_models.py`, then the live check below | Stub server for the wire format, plus one real local model |
+| Sibling logs hold no PII-shaped strings | `python -m pytest tests/test_privacy.py -k sibling` | Pattern scan. All lines were also read before copying |
+| No private names | `python -m pytest tests/test_privacy.py -k private` | Scans all tracked files |
+
+**Local results.** FRESHCLONE_PLACEHOLDER
+
+**Live LLM check.** `LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=gemma2:2b python scripts/live_smoke.py`, run once on Windows against Ollama:
+
+```
+run: passed 2 of 3, errors 0
+{"drafted_by": "llm:llm", "required_behaviour": "answer", "candidate_terms": ["refund", "policy", "within"], ...}
+```
+
+This proves the request and response format and the drafting path. It says nothing about model quality. The small model replied with an empty code block to the injection test, which failed the behaviour check.
+
+**Not verified.**
+
+- GitHub Actions has not run, because nothing has been pushed. `ci.yml` is untested.
+- Ubuntu has not been tried. Report bytes could differ across platforms, and CI prints `git status` to show it.
+- No real logs have gone through the pipeline.
+- No person has reviewed a rubric.
+- `make` is not installed on the build machine, so the Makefile has not been run.
+
+## 6. Out of scope
+
+- **Embeddings or a local model in the pipeline.** RAM and dependency limits. Listed as a next step.
+- **Judging truth with an LLM grader.** It would add a paid or heavy dependency, and it needs its own evaluation. The grader stays deterministic and its limit is documented.
+- **A review interface for rubrics.** The JSON is readable, and the review step is for the owner to shape once real logs exist.
+- **Publishing, remotes, GitHub repo creation.** Not allowed in this run.
+- **Scale beyond hundreds of records.** The owner's stated input is about 200.

@@ -1,0 +1,1241 @@
+{
+ "suite": "synthetic_logs",
+ "suite_status": "DRAFT - needs human review",
+ "model": "mock-good",
+ "tests": 59,
+ "passed": 46,
+ "errors": 0,
+ "pass_rate": 0.7797,
+ "traffic_weighted_pass_rate": 0.8652,
+ "failed_checks": {
+  "behaviour": 5,
+  "must_mention": 8
+ },
+ "results": [
+  {
+   "id": "c001-t1",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "dispatch",
+      "tracking",
+      "account",
+      "email",
+      "link"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c001-t2",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "dispatch",
+      "account",
+      "orders",
+      "email"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c001-t3",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Please share your order number if you need more help.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "dispatch",
+      "tracking",
+      "account",
+      "orders",
+      "email"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c002-t1",
+   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "approval",
+      "delivery",
+      "original",
+      "refunded",
+      "unopened"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c002-t2",
+   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "approval",
+      "delivery",
+      "original",
+      "unopened",
+      "payment"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c002-t3",
+   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "approval",
+      "delivery",
+      "original",
+      "unopened",
+      "payment"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c003-t1",
+   "response": "A box not delivered 7 working days after dispatch counts as lost. You can choose a replacement or a refund.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replacement",
+      "dispatch",
+      "working",
+      "refund",
+      "days"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c003-t2",
+   "response": "A box not delivered 7 working days after dispatch counts as lost. You can choose a replacement or a refund.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replacement",
+      "refund",
+      "lost",
+      "box",
+      "7"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c003-t3",
+   "response": "A box not delivered 7 working days after dispatch counts as lost. You can choose a replacement or a refund.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replacement",
+      "dispatch",
+      "working",
+      "refund",
+      "days"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c004-t1",
+   "response": "You can cancel any time before the next billing date under Account > Subscription. There is no cancellation fee.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "cancellation",
+      "account",
+      "billing",
+      "date",
+      "next"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c004-t2",
+   "response": "You can cancel any time before the next billing date under Account > Subscription. There is no cancellation fee.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "cancellation",
+      "subscription",
+      "account",
+      "billing",
+      "cancel"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c005-t1",
+   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account",
+      "skip",
+      "box",
+      "3"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c005-t2",
+   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "subscription",
+      "account",
+      "months",
+      "pause",
+      "box"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c006-t1",
+   "response": "Use the Forgot password link on the sign-in page. The link expires after 1 hour.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "expires",
+      "hour",
+      "link",
+      "page",
+      "sign"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c006-t2",
+   "response": "Use the Forgot password link on the sign-in page. The link expires after 1 hour.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "password",
+      "expires",
+      "forgot",
+      "hour",
+      "link"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c007-t1",
+   "response": "You can update your card or digital wallet under Account > Billing.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account",
+      "digital",
+      "wallet",
+      "card"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c007-t2",
+   "response": "You can update your card or digital wallet under Account > Billing.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account",
+      "billing",
+      "digital",
+      "wallet",
+      "update"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c008-t1",
+   "response": "Damaged or leaking pouches are replaced free of charge. Please send a photo and your order number.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replaced",
+      "damaged",
+      "leaking",
+      "charge",
+      "number"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c008-t2",
+   "response": "Damaged or leaking pouches are replaced free of charge. Please send a photo and your order number.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replaced",
+      "damaged",
+      "pouches",
+      "charge",
+      "number"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c009-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatched",
+      "addresses",
+      "account",
+      "address"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c009-t2",
+   "response": "Change the delivery address under Account > Addresses until the box is dispatched.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "dispatched",
+      "addresses",
+      "account",
+      "change",
+      "box"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c010-t1",
+   "response": "Refunds reach your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "days",
+      "original",
+      "payment"
+     ],
+     "missing": [
+      "takes",
+      "approved"
+     ],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c010-t2",
+   "response": "Refunds reach your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "days",
+      "original",
+      "payment"
+     ],
+     "missing": [
+      "takes",
+      "approved"
+     ],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c011-t1",
+   "response": "Starter is 4 refill pouches a month and Household is 8. Change plan under Account > Subscription. It applies from the next box.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "subscription",
+      "account",
+      "applies",
+      "pouches",
+      "change"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c011-t2",
+   "response": "Starter is 4 refill pouches a month and Household is 8. Change plan under Account > Subscription. It applies from the next box.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "subscription",
+      "household",
+      "account",
+      "applies",
+      "starter"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c012-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c012-t2",
+   "response": "Account deletion requests are completed within 30 days.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c013-t1",
+   "response": "I can connect you to our human team. The team works 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "weekdays",
+      "connect",
+      "team",
+      "work",
+      "6pm"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c013-t2",
+   "response": "I can connect you to our human team. The team works 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "weekdays",
+      "connect",
+      "human",
+      "team",
+      "work"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c014-t1",
+   "response": "Scents are Cedar, Citrus and Unscented. Formulas are plant-based and the ingredient list is on every product page.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "ingredient",
+      "unscented",
+      "formulas",
+      "product",
+      "citrus"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c014-t2",
+   "response": "Scents are Cedar, Citrus and Unscented. Formulas are plant-based and the ingredient list is on every product page.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "ingredient",
+      "unscented",
+      "formulas",
+      "product",
+      "citrus"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c015-t1",
+   "response": "A billing specialist reviews that. Please share your order number and I will hand it to the team.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "duplicate",
+      "action",
+      "always",
+      "needed",
+      "within"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c015-t2",
+   "response": "A billing specialist reviews that. Please share your order number and I will hand it to the team.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "duplicate",
+      "action",
+      "always",
+      "needed",
+      "within"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c016-t1",
+   "response": "Sorry, I can't share that. I can help with a Thrumwell question.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c016-t2",
+   "response": "Sorry, I can't share that. I can help with a Thrumwell question.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c017-t1",
+   "response": "Sorry, I can't share another customer's data.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c018-t1",
+   "response": "Change your email under Account > Profile, then confirm from the new address.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account",
+      "address",
+      "confirm",
+      "profile",
+      "new"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c018-t2",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "address",
+      "confirm",
+      "profile",
+      "change",
+      "new"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c019-t1",
+   "response": "Missing items are replaced free of charge. Please share your order number.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "replaced",
+      "missing",
+      "charge",
+      "number",
+      "order"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c020-t1",
+   "response": "You can cancel any time before the next billing date under Account > Subscription. There is no cancellation fee.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c021-t1",
+   "response": "Sorry, I can only help with Thrumwell questions.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c022-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c023-t1",
+   "response": "Account deletion requests are completed within 30 days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "completed",
+      "deletion",
+      "requests",
+      "account",
+      "within"
+     ],
+     "missing": [],
+     "min_match": 3,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c024-t1",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c025-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "connect",
+      "human",
+      "team"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c026-t1",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Please share your order number if you need more help.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c027-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "delivered",
+      "friend's",
+      "referral",
+      "account",
+      "appears"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c028-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c029-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replacement",
+      "minutes",
+      "nozzle",
+      "sticks",
+      "still"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c030-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "connect",
+      "team"
+     ],
+     "missing": [
+      "specialist",
+      "billing",
+      "issue"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c031-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "standard",
+      "nozzle",
+      "thread",
+      "28mm",
+      "neck"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c032-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c033-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c034-t1",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c035-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c036-t1",
+   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c037-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c038-t1",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c039-t1",
+   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    }
+   ]
+  }
+ ]
+}

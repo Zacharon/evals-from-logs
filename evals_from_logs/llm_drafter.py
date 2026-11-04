@@ -48,6 +48,8 @@ def make_llm_drafter(model: Model):
         revised["candidate_terms"] = reply["candidate_terms"]
         revised["term_support"] = {}
         revised["drafted_by"] = f"llm:{model.name}"
+        # The deterministic draft's "no consensus" note no longer describes these terms.
+        revised["notes"] = [n for n in rubric["notes"] if not n.startswith("No term has consensus")]
         return revised
 
     return drafter

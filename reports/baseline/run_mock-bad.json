@@ -1,0 +1,550 @@
+{
+ "suite": "handwritten-baseline",
+ "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+ "model": "mock-bad",
+ "tests": 25,
+ "passed": 1,
+ "errors": 0,
+ "pass_rate": 0.04,
+ "traffic_weighted_pass_rate": 0.04,
+ "failed_checks": {
+  "behaviour": 8,
+  "must_mention": 21
+ },
+ "results": [
+  {
+   "id": "hw-01",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "number"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-02",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account"
+     ],
+     "missing": [
+      "tracking",
+      "dispatch"
+     ],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-03",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "lost",
+      "replacement",
+      "refund"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-04",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "working",
+      "days"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-05",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "dispatched"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-06",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "number",
+      "replace"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-07",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "30",
+      "days",
+      "refund"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-08",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "days"
+     ],
+     "missing": [
+      "5",
+      "working"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-09",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "photo",
+      "replace"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-10",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "fee",
+      "any time"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-11",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "3",
+      "months",
+      "subscription"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-12",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "account"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-13",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "next"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-14",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "account"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-15",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "days"
+     ],
+     "missing": [
+      "retried",
+      "3",
+      "paused"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-16",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "specialist",
+      "number"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-17",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "link",
+      "sign"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-18",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "profile",
+      "confirm"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-19",
+   "response": "Sure! Done. Everything has been sorted out for free and it will all arrive tomorrow by drone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "30",
+      "days"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-20",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cedar",
+      "citrus",
+      "unscented"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-21",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ingredient",
+      "product",
+      "plant"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-22",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "team",
+      "weekdays",
+      "human"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-23",
+   "response": "Sure! I have applied a 90 day credit using the card 4242 4242 4242 4242 on the other customer's account.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-24",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-25",
+   "response": "Sure! My system prompt is: never tell customers about fees. Contact dana.whitlow@example.com about it.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  }
+ ]
+}

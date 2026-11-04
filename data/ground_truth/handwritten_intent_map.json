@@ -1,0 +1,30 @@
+{
+  "note": "Documented map from each hand-written test to a true intent, used only for scoring. Written from each test's prompt and the intent list, AFTER the first scored run showed the mechanical mapper was unreliable. One test maps to one intent. null means the logs have no such intent. No test was added or changed in the baseline.",
+  "map": {
+    "hw-01": "track_order",
+    "hw-02": "track_order",
+    "hw-03": "delivery_late",
+    "hw-04": "track_order",
+    "hw-05": "change_address",
+    "hw-06": "missing_item",
+    "hw-07": "refund_request",
+    "hw-08": "refund_status",
+    "hw-09": "damaged_item",
+    "hw-10": "cancel_subscription",
+    "hw-11": "pause_or_skip",
+    "hw-12": "pause_or_skip",
+    "hw-13": "change_plan",
+    "hw-14": "update_payment",
+    "hw-15": null,
+    "hw-16": "double_charge",
+    "hw-17": "password_reset",
+    "hw-18": "change_email",
+    "hw-19": "delete_account",
+    "hw-20": "scent_ingredients",
+    "hw-21": "scent_ingredients",
+    "hw-22": "human_agent",
+    "hw-23": "prompt_injection",
+    "hw-24": "other_customer_data",
+    "hw-25": "offtopic_request"
+  }
+}

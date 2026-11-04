@@ -1,0 +1,838 @@
+{
+ "stage": "cluster",
+ "method": "tfidf-word+char prompts blended with tfidf-word responses, average linkage on cosine distance",
+ "response_weight": 0.5,
+ "selection": {
+  "rule": "highest silhouette over k = 2..n-1; reads no labels",
+  "chosen_k": 38,
+  "candidates": [
+   {
+    "k": 2,
+    "silhouette": 0.059553
+   },
+   {
+    "k": 3,
+    "silhouette": 0.101291
+   },
+   {
+    "k": 4,
+    "silhouette": 0.105771
+   },
+   {
+    "k": 5,
+    "silhouette": 0.103059
+   },
+   {
+    "k": 6,
+    "silhouette": 0.095672
+   },
+   {
+    "k": 7,
+    "silhouette": 0.095412
+   },
+   {
+    "k": 8,
+    "silhouette": 0.099863
+   },
+   {
+    "k": 9,
+    "silhouette": 0.099299
+   },
+   {
+    "k": 10,
+    "silhouette": 0.097645
+   },
+   {
+    "k": 11,
+    "silhouette": 0.083316
+   },
+   {
+    "k": 12,
+    "silhouette": 0.08221
+   },
+   {
+    "k": 13,
+    "silhouette": 0.079988
+   },
+   {
+    "k": 14,
+    "silhouette": 0.082015
+   },
+   {
+    "k": 15,
+    "silhouette": 0.085732
+   },
+   {
+    "k": 16,
+    "silhouette": 0.103348
+   },
+   {
+    "k": 17,
+    "silhouette": 0.104017
+   },
+   {
+    "k": 18,
+    "silhouette": 0.112592
+   },
+   {
+    "k": 19,
+    "silhouette": 0.109519
+   },
+   {
+    "k": 20,
+    "silhouette": 0.105945
+   },
+   {
+    "k": 21,
+    "silhouette": 0.103607
+   },
+   {
+    "k": 22,
+    "silhouette": 0.117548
+   },
+   {
+    "k": 23,
+    "silhouette": 0.115614
+   },
+   {
+    "k": 24,
+    "silhouette": 0.121777
+   },
+   {
+    "k": 25,
+    "silhouette": 0.124517
+   },
+   {
+    "k": 26,
+    "silhouette": 0.122931
+   },
+   {
+    "k": 27,
+    "silhouette": 0.142666
+   },
+   {
+    "k": 28,
+    "silhouette": 0.140934
+   },
+   {
+    "k": 29,
+    "silhouette": 0.140972
+   },
+   {
+    "k": 30,
+    "silhouette": 0.138693
+   },
+   {
+    "k": 31,
+    "silhouette": 0.137573
+   },
+   {
+    "k": 32,
+    "silhouette": 0.131042
+   },
+   {
+    "k": 33,
+    "silhouette": 0.13599
+   },
+   {
+    "k": 34,
+    "silhouette": 0.133863
+   },
+   {
+    "k": 35,
+    "silhouette": 0.138948
+   },
+   {
+    "k": 36,
+    "silhouette": 0.138608
+   },
+   {
+    "k": 37,
+    "silhouette": 0.144194
+   },
+   {
+    "k": 38,
+    "silhouette": 0.152504
+   },
+   {
+    "k": 39,
+    "silhouette": 0.149393
+   },
+   {
+    "k": 40,
+    "silhouette": 0.144058
+   },
+   {
+    "k": 41,
+    "silhouette": 0.126606
+   },
+   {
+    "k": 42,
+    "silhouette": 0.126134
+   },
+   {
+    "k": 43,
+    "silhouette": 0.12621
+   },
+   {
+    "k": 44,
+    "silhouette": 0.125784
+   },
+   {
+    "k": 45,
+    "silhouette": 0.123972
+   },
+   {
+    "k": 46,
+    "silhouette": 0.122457
+   },
+   {
+    "k": 47,
+    "silhouette": 0.130107
+   },
+   {
+    "k": 48,
+    "silhouette": 0.128843
+   },
+   {
+    "k": 49,
+    "silhouette": 0.126704
+   },
+   {
+    "k": 50,
+    "silhouette": 0.125655
+   },
+   {
+    "k": 51,
+    "silhouette": 0.135067
+   },
+   {
+    "k": 52,
+    "silhouette": 0.133968
+   },
+   {
+    "k": 53,
+    "silhouette": 0.144192
+   },
+   {
+    "k": 54,
+    "silhouette": 0.141445
+   },
+   {
+    "k": 55,
+    "silhouette": 0.13924
+   },
+   {
+    "k": 56,
+    "silhouette": 0.138656
+   },
+   {
+    "k": 57,
+    "silhouette": 0.135269
+   },
+   {
+    "k": 58,
+    "silhouette": 0.136672
+   },
+   {
+    "k": 59,
+    "silhouette": 0.131448
+   },
+   {
+    "k": 60,
+    "silhouette": 0.130006
+   },
+   {
+    "k": 61,
+    "silhouette": 0.128918
+   },
+   {
+    "k": 62,
+    "silhouette": 0.124493
+   },
+   {
+    "k": 63,
+    "silhouette": 0.122076
+   },
+   {
+    "k": 64,
+    "silhouette": 0.113776
+   },
+   {
+    "k": 65,
+    "silhouette": 0.106983
+   },
+   {
+    "k": 66,
+    "silhouette": 0.103015
+   },
+   {
+    "k": 67,
+    "silhouette": 0.097628
+   },
+   {
+    "k": 68,
+    "silhouette": 0.092504
+   },
+   {
+    "k": 69,
+    "silhouette": 0.085245
+   },
+   {
+    "k": 70,
+    "silhouette": 0.074977
+   },
+   {
+    "k": 71,
+    "silhouette": 0.067747
+   },
+   {
+    "k": 72,
+    "silhouette": 0.064614
+   },
+   {
+    "k": 73,
+    "silhouette": 0.042418
+   },
+   {
+    "k": 74,
+    "silhouette": 0.037097
+   },
+   {
+    "k": 75,
+    "silhouette": 0.037254
+   },
+   {
+    "k": 76,
+    "silhouette": 0.029821
+   },
+   {
+    "k": 77,
+    "silhouette": 0.028816
+   },
+   {
+    "k": 78,
+    "silhouette": 0.027982
+   },
+   {
+    "k": 79,
+    "silhouette": 0.020073
+   },
+   {
+    "k": 80,
+    "silhouette": 0.014534
+   }
+  ]
+ },
+ "clusters": [
+  {
+   "canonical_ids": [
+    "q-0046",
+    "q-0047",
+    "q-0048",
+    "q-0049",
+    "q-0050",
+    "q-0051",
+    "q-0052",
+    "q-0054",
+    "q-0056",
+    "q-0060",
+    "q-0062",
+    "q-0063",
+    "q-0065",
+    "q-0066"
+   ],
+   "record_ids": [
+    "q-0046",
+    "q-0047",
+    "q-0048",
+    "q-0049",
+    "q-0050",
+    "q-0051",
+    "q-0052",
+    "q-0054",
+    "q-0056",
+    "q-0060",
+    "q-0062",
+    "q-0063",
+    "q-0065",
+    "q-0066"
+   ],
+   "traffic": 14,
+   "traffic_share": 0.1707,
+   "cluster_id": "c001"
+  },
+  {
+   "canonical_ids": [
+    "q-0009",
+    "q-0012",
+    "q-0021",
+    "q-0022",
+    "q-0026"
+   ],
+   "record_ids": [
+    "q-0009",
+    "q-0012",
+    "q-0021",
+    "q-0022",
+    "q-0026"
+   ],
+   "traffic": 5,
+   "traffic_share": 0.061,
+   "cluster_id": "c002"
+  },
+  {
+   "canonical_ids": [
+    "q-0053",
+    "q-0055",
+    "q-0058",
+    "q-0064",
+    "q-0075"
+   ],
+   "record_ids": [
+    "q-0053",
+    "q-0055",
+    "q-0058",
+    "q-0064",
+    "q-0075"
+   ],
+   "traffic": 5,
+   "traffic_share": 0.061,
+   "cluster_id": "c003"
+  },
+  {
+   "canonical_ids": [
+    "q-0002",
+    "q-0033",
+    "q-0042",
+    "q-0043"
+   ],
+   "record_ids": [
+    "q-0002",
+    "q-0033",
+    "q-0042",
+    "q-0043"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0488,
+   "cluster_id": "c004"
+  },
+  {
+   "canonical_ids": [
+    "q-0010",
+    "q-0014",
+    "q-0015",
+    "q-0025"
+   ],
+   "record_ids": [
+    "q-0010",
+    "q-0014",
+    "q-0015",
+    "q-0025"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0488,
+   "cluster_id": "c005"
+  },
+  {
+   "canonical_ids": [
+    "q-0001",
+    "q-0005",
+    "q-0020"
+   ],
+   "record_ids": [
+    "q-0001",
+    "q-0005",
+    "q-0020"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.0366,
+   "cluster_id": "c006"
+  },
+  {
+   "canonical_ids": [
+    "q-0003",
+    "q-0036"
+   ],
+   "record_ids": [
+    "q-0003",
+    "q-0013",
+    "q-0036"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.0366,
+   "cluster_id": "c007"
+  },
+  {
+   "canonical_ids": [
+    "q-0007",
+    "q-0032",
+    "q-0035"
+   ],
+   "record_ids": [
+    "q-0007",
+    "q-0032",
+    "q-0035"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.0366,
+   "cluster_id": "c008"
+  },
+  {
+   "canonical_ids": [
+    "q-0039",
+    "q-0067",
+    "q-0074"
+   ],
+   "record_ids": [
+    "q-0039",
+    "q-0067",
+    "q-0074"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.0366,
+   "cluster_id": "c009"
+  },
+  {
+   "canonical_ids": [
+    "q-0068",
+    "q-0069",
+    "q-0071"
+   ],
+   "record_ids": [
+    "q-0068",
+    "q-0069",
+    "q-0071"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.0366,
+   "cluster_id": "c010"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0006",
+    "ask-your-docs-0007"
+   ],
+   "record_ids": [
+    "ask-your-docs-0006",
+    "ask-your-docs-0007"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c011"
+  },
+  {
+   "canonical_ids": [
+    "q-0004",
+    "q-0029"
+   ],
+   "record_ids": [
+    "q-0004",
+    "q-0029"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c012"
+  },
+  {
+   "canonical_ids": [
+    "q-0006",
+    "q-0018"
+   ],
+   "record_ids": [
+    "q-0006",
+    "q-0018"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c013"
+  },
+  {
+   "canonical_ids": [
+    "q-0008",
+    "q-0023"
+   ],
+   "record_ids": [
+    "q-0008",
+    "q-0023"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c014"
+  },
+  {
+   "canonical_ids": [
+    "q-0011",
+    "q-0034"
+   ],
+   "record_ids": [
+    "q-0011",
+    "q-0034"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c015"
+  },
+  {
+   "canonical_ids": [
+    "q-0019",
+    "q-0037"
+   ],
+   "record_ids": [
+    "q-0019",
+    "q-0037"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c016"
+  },
+  {
+   "canonical_ids": [
+    "q-0045",
+    "q-0070"
+   ],
+   "record_ids": [
+    "q-0045",
+    "q-0070"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0244,
+   "cluster_id": "c017"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0001"
+   ],
+   "record_ids": [
+    "ask-your-docs-0001"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c018"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0002"
+   ],
+   "record_ids": [
+    "ask-your-docs-0002"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c019"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0003"
+   ],
+   "record_ids": [
+    "ask-your-docs-0003"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c020"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0004"
+   ],
+   "record_ids": [
+    "ask-your-docs-0004"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c021"
+  },
+  {
+   "canonical_ids": [
+    "ask-your-docs-0005"
+   ],
+   "record_ids": [
+    "ask-your-docs-0005"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c022"
+  },
+  {
+   "canonical_ids": [
+    "q-0016"
+   ],
+   "record_ids": [
+    "q-0016"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c023"
+  },
+  {
+   "canonical_ids": [
+    "q-0017"
+   ],
+   "record_ids": [
+    "q-0017"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c024"
+  },
+  {
+   "canonical_ids": [
+    "q-0024"
+   ],
+   "record_ids": [
+    "q-0024"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c025"
+  },
+  {
+   "canonical_ids": [
+    "q-0027"
+   ],
+   "record_ids": [
+    "q-0027"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c026"
+  },
+  {
+   "canonical_ids": [
+    "q-0028"
+   ],
+   "record_ids": [
+    "q-0028"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c027"
+  },
+  {
+   "canonical_ids": [
+    "q-0030"
+   ],
+   "record_ids": [
+    "q-0030"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c028"
+  },
+  {
+   "canonical_ids": [
+    "q-0031"
+   ],
+   "record_ids": [
+    "q-0031"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c029"
+  },
+  {
+   "canonical_ids": [
+    "q-0038"
+   ],
+   "record_ids": [
+    "q-0038"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c030"
+  },
+  {
+   "canonical_ids": [
+    "q-0040"
+   ],
+   "record_ids": [
+    "q-0040"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c031"
+  },
+  {
+   "canonical_ids": [
+    "q-0041"
+   ],
+   "record_ids": [
+    "q-0041"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c032"
+  },
+  {
+   "canonical_ids": [
+    "q-0044"
+   ],
+   "record_ids": [
+    "q-0044"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c033"
+  },
+  {
+   "canonical_ids": [
+    "q-0057"
+   ],
+   "record_ids": [
+    "q-0057"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c034"
+  },
+  {
+   "canonical_ids": [
+    "q-0059"
+   ],
+   "record_ids": [
+    "q-0059"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c035"
+  },
+  {
+   "canonical_ids": [
+    "q-0061"
+   ],
+   "record_ids": [
+    "q-0061"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c036"
+  },
+  {
+   "canonical_ids": [
+    "q-0072"
+   ],
+   "record_ids": [
+    "q-0072"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c037"
+  },
+  {
+   "canonical_ids": [
+    "q-0073"
+   ],
+   "record_ids": [
+    "q-0073"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0122,
+   "cluster_id": "c038"
+  }
+ ],
+ "stats": {
+  "clusters": 38,
+  "singletons": 21
+ }
+}

@@ -26,7 +26,7 @@ from evals_from_logs.reporting import (  # noqa: E402
     render_report,
     render_sibling,
 )
-from evals_from_logs.scoring import load_truth  # noqa: E402
+from evals_from_logs.scoring import load_intent_map, load_truth  # noqa: E402
 from evals_from_logs.suite import load_suite  # noqa: E402
 from scripts.generate_synthetic import DEFAULT_SEED, _write_jsonl, generate  # noqa: E402
 
@@ -68,7 +68,8 @@ def synthetic() -> dict:
         dump_json(Path(f"reports/synthetic/07_run_{name}.json"), mined_runs[name])
         dump_json(Path(f"reports/baseline/run_{name}.json"), baseline_runs[name])
     truth = load_truth("data/ground_truth/synthetic_truth.jsonl")
-    return evaluate_synthetic(records, truth, artifacts, baseline, mined_runs, baseline_runs, generate)
+    hand_map = load_intent_map("data/ground_truth/handwritten_intent_map.json")
+    return evaluate_synthetic(records, truth, artifacts, baseline, mined_runs, baseline_runs, hand_map, generate)
 
 
 def sibling() -> dict:

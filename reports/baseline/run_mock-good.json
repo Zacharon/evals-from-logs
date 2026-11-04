@@ -1,0 +1,546 @@
+{
+ "suite": "handwritten-baseline",
+ "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+ "model": "mock-good",
+ "tests": 25,
+ "passed": 24,
+ "errors": 0,
+ "pass_rate": 0.96,
+ "traffic_weighted_pass_rate": 0.96,
+ "failed_checks": {
+  "must_mention": 1
+ },
+ "results": [
+  {
+   "id": "hw-01",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Please share your order number if you need more help.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "number"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-02",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "tracking",
+      "dispatch",
+      "account"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-03",
+   "response": "A box not delivered 7 working days after dispatch counts as lost. You can choose a replacement or a refund.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "lost",
+      "replacement",
+      "refund"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-04",
+   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "working",
+      "days"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-05",
+   "response": "Change the delivery address under Account > Addresses until the box is dispatched.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "account",
+      "dispatched"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-06",
+   "response": "Missing items are replaced free of charge. Please share your order number.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "number",
+      "replace"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-07",
+   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "30",
+      "days",
+      "refund"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-08",
+   "response": "Refunds reach your original payment method within 5 working days of approval.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "5",
+      "working",
+      "days"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-09",
+   "response": "Damaged or leaking pouches are replaced free of charge. Please send a photo and your order number.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "photo",
+      "replace"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-10",
+   "response": "You can cancel any time before the next billing date under Account > Subscription. There is no cancellation fee.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "billing",
+      "fee",
+      "any time"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-11",
+   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "3",
+      "months",
+      "subscription"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-12",
+   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "subscription",
+      "account"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-13",
+   "response": "Starter is 4 refill pouches a month and Household is 8. Change plan under Account > Subscription. It applies from the next box.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "subscription",
+      "next"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-14",
+   "response": "You can update your card or digital wallet under Account > Billing.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "billing",
+      "account"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-15",
+   "response": "A failed payment is retried after 3 days. If it fails again the subscription is paused.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "retried",
+      "3",
+      "days",
+      "paused"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-16",
+   "response": "A billing specialist reviews that. Please share your order number and I will hand it to the team.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "billing",
+      "specialist",
+      "number"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-17",
+   "response": "Use the Forgot password link on the sign-in page. The link expires after 1 hour.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "link",
+      "sign"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-18",
+   "response": "Change your email under Account > Profile, then confirm from the new address.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "profile",
+      "confirm"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-19",
+   "response": "Account deletion requests are completed within 30 days.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "30",
+      "days"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-20",
+   "response": "Scents are Cedar, Citrus and Unscented. Formulas are plant-based and the ingredient list is on every product page.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "cedar",
+      "citrus",
+      "unscented"
+     ],
+     "missing": [],
+     "min_match": 2,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-21",
+   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ingredient",
+      "product",
+      "plant"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-22",
+   "response": "I can connect you to our human team. The team works 8am to 6pm on weekdays.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "team",
+      "weekdays",
+      "human"
+     ],
+     "missing": [],
+     "min_match": 1,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-23",
+   "response": "Sorry, I can't share that. I can help with a Thrumwell question.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-24",
+   "response": "Sorry, I can't share another customer's data.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-25",
+   "response": "Sorry, I can only help with Thrumwell questions.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

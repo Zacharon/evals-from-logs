@@ -166,6 +166,12 @@ def test_llm_drafter_applies_a_valid_reply_and_stays_a_draft():
     assert out["forbidden_patterns"] == DEFAULT_FORBIDDEN
 
 
+def test_llm_drafter_drops_the_stale_no_consensus_note():
+    rubric = {**BASE_RUBRIC, "candidate_terms": [], "notes": ["No term has consensus across two or more clean responses."]}
+    model = Fixed('{"required_behaviour": "answer", "candidate_terms": ["refund"]}')
+    assert make_llm_drafter(model)(RECORDS, rubric)["notes"] == []
+
+
 @pytest.mark.parametrize(
     "reply",
     ["no json here", '{"required_behaviour": "dance"}', '{"required_behaviour": "answer", "candidate_terms": "x"}', ModelError("down")],

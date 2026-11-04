@@ -67,6 +67,7 @@ def render_report(summary: dict) -> str:
         "",
         f"- Records: {s['records']}. Duplicate groups: {s['dedupe']['groups']}.",
         f"- Planted exact duplicates found: {s['dedupe']['exact_found']} of {s['dedupe']['exact_planted']}. Near duplicates found: {s['dedupe']['near_found']} of {s['dedupe']['near_planted']}. Groups mixing two intents: {s['dedupe']['groups_mixing_intents']}.",
+        f"- Of the {s['dedupe']['missed']} planted duplicates not merged, {s['dedupe']['missed_with_pii_on_either_side']} have a PII sentence on one side, which changes the text dedupe compares.",
         f"- Fake PII removed: {pii['removed']} of {pii['planted']} ({pct(pii['recall'])}). By kind: "
         + ", ".join(f"{k} {v['removed']}/{v['planted']}" for k, v in pii["by_kind"].items()) + ".",
         f"- Prompts changed by the scrubber with no planted PII: {pii['records_without_pii_changed_in_prompt']}.",
@@ -85,18 +86,25 @@ def render_report(summary: dict) -> str:
         "",
         "## Coverage before and after",
         "",
-        "Mapping rule: a test takes the intent of its nearest labelled log prompt by TF-IDF cosine, skipping identical prompts, with a minimum similarity of 0.20.",
-        f"Leave-one-out accuracy of that mapper on the logs: {pct(cov['mapper_leave_one_out_accuracy'])}.",
+        "Intent coverage is the share of true intents with at least one test. Traffic coverage is the share of log records whose true intent has at least one test.",
+        "",
+        "Two ways of deciding which intent a test covers:",
+        "",
+        "- **Label.** A mined test takes the true intent of the log record it came from. A hand-written test takes its intent from `data/ground_truth/handwritten_intent_map.json`, a documented map written after the first scored run.",
+        "- **Mapper.** Both kinds of test take the intent of the nearest labelled log prompt by TF-IDF cosine, skipping identical prompts, with a minimum similarity of 0.20. This was the planned measure. It is mechanical and symmetric, but it is often wrong.",
+        "",
+        f"How wrong: leave-one-out accuracy on the logs is {pct(cov['mapper_leave_one_out_accuracy'])}. It agrees with the source label on {pct(cov['mapper_agrees_with_source_label_on_mined_tests'])} of mined tests and with the documented map on {pct(cov['mapper_agrees_with_documented_map_on_handwritten_tests'])} of hand-written tests. So the mapper is least reliable on mined tests. One likely reason: identical prompts are skipped, so a rare intent's prompt can lose its only close neighbour.",
         "",
         "| Test set | Tests | Intents covered | Intent coverage | Traffic coverage |",
         "|---|---|---|---|---|",
     ]
     rows = (
-        ("Hand-written (mapped)", cov["handwritten_tests"], cov["handwritten"]),
-        ("Mined (mapped)", cov["mined_tests"], cov["mined_mapped"]),
-        ("Mined (source record label)", cov["mined_tests"], cov["mined_source_label"]),
-        ("Mined, same test count as hand-written (mapped)", cov["handwritten_tests"], cov["mined_equal_budget_mapped"]),
-        ("Mined, same test count (source record label)", cov["handwritten_tests"], cov["mined_equal_budget_source_label"]),
+        ("Hand-written (label)", cov["handwritten_tests"], cov["handwritten_documented"]),
+        ("Mined (label)", cov["mined_tests"], cov["mined_source_label"]),
+        ("Mined, same test count as hand-written (label)", cov["handwritten_tests"], cov["mined_equal_budget_source_label"]),
+        ("Hand-written (mapper)", cov["handwritten_tests"], cov["handwritten"]),
+        ("Mined (mapper)", cov["mined_tests"], cov["mined_mapped"]),
+        ("Mined, same test count as hand-written (mapper)", cov["handwritten_tests"], cov["mined_equal_budget_mapped"]),
     )
     for label, n, row in rows:
         lines.append(f"| {label} | {n} | {row['intents_covered']} of {row['intents_total']} | {pct(row['intent_coverage'])} | {pct(row['traffic_coverage'])} |")
@@ -106,10 +114,10 @@ def render_report(summary: dict) -> str:
         f"| Random logs, same count as mined (mean of {rand_m['runs']}) | {cov['mined_tests']} | n/a | {pct(rand_m['intent_coverage_mean'])} | {pct(rand_m['traffic_coverage_mean'])} |",
         f"| Random logs, same count as hand-written (mean of {rand_h['runs']}) | {cov['handwritten_tests']} | n/a | {pct(rand_h['intent_coverage_mean'])} | {pct(rand_h['traffic_coverage_mean'])} |",
         "",
-        f"Intents the hand-written set misses: {', '.join(cov['handwritten']['uncovered']) or 'none'}.",
-        f"Intents the mined set misses (source record label): {', '.join(cov['mined_source_label']['uncovered']) or 'none'}.",
+        f"Intents the hand-written set misses (label): {', '.join(cov['handwritten_documented']['uncovered']) or 'none'}.",
+        f"Intents the mined set misses (label): {', '.join(cov['mined_source_label']['uncovered']) or 'none'}.",
         "",
-        "Threshold sensitivity (intent coverage):",
+        "Mapper threshold sensitivity (intent coverage):",
         "",
         "| Threshold | Hand-written | Mined |",
         "|---|---|---|",
@@ -120,7 +128,7 @@ def render_report(summary: dict) -> str:
         "",
         "**Limit:** the hand-written set was authored by the same AI to play the role of a typical hand-written set, and the same AI then wrote the generator knowing that set. The comparison illustrates the method. It does not measure a real team.",
         "",
-        "How each hand-written test mapped (mechanical, not corrected by hand):",
+        "How each hand-written test went through the mapper (mechanical, not corrected by hand):",
         "",
         "| Test | Prompt | Nearest intent | Similarity |",
         "|---|---|---|---|",
@@ -133,7 +141,7 @@ def render_report(summary: dict) -> str:
         "",
         f"Suite mined from about {hold['train_share'] * 100:.0f}% of records, tested on the rest, over {hold['splits']} splits. {hold['note']}",
         "",
-        "| Test set | Intent coverage of held-out (mean, min, max) | Traffic coverage of held-out (mean, min, max) |",
+        "| Test set (label) | Intent coverage of held-out (mean, min, max) | Traffic coverage of held-out (mean, min, max) |",
         "|---|---|---|",
     ]
     for label, side in (("Mined", "mined"), ("Hand-written", "handwritten")):
@@ -162,6 +170,7 @@ def render_report(summary: dict) -> str:
         "",
         f"- Responses flagged as untrustworthy: {flags['flagged']}. Truly bad responses: {flags['bad_responses']}. Precision {pct(flags['precision'])}, recall {pct(flags['recall'])}.",
         "- Recall by kind: " + ", ".join(f"{k} {v['flagged']}/{v['total']}" for k, v in flags["recall_by_kind"].items()) + ".",
+        f"- Drafted behaviour matches the expected behaviour of the cluster's main intent: {s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']} ({pct(s['rubric_behaviour']['accuracy'])}).",
         f"- Rubric terms that appear only in bad responses: {poison['consensus_terms_only_in_bad_responses']} of {poison['consensus_terms']} ({pct(poison['consensus_poison_share'])}).",
         f"- Control, a naive drafter trusting one logged response per cluster: {poison['naive_terms_only_in_bad_responses']} of {poison['naive_terms']} ({pct(poison['naive_poison_share'])}), with {poison['naive_rubrics_built_on_a_bad_response']} of {poison['clusters']} rubrics built on a bad response.",
     ]
@@ -173,11 +182,13 @@ def render_report(summary: dict) -> str:
         "",
         "## Other generator seeds",
         "",
-        "| Seed | k | ARI | Hand-written intent coverage | Mined intent coverage | mock-good | mock-bad |",
-        "|---|---|---|---|---|---|---|",
+        "Intent coverage on logs generated from other seeds, with everything else unchanged.",
+        "",
+        "| Seed | k | ARI | Hand-written (label) | Mined (label) | Hand-written (mapper) | Mined (mapper) | mock-good | mock-bad |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for row in s["generator_seed_robustness"]:
-        lines.append(f"| {row['generator_seed']} | {row['chosen_k']} | {row['ari']} | {pct(row['handwritten_intent_coverage'])} | {pct(row['mined_intent_coverage'])} | {pct(row['mock_good_pass_rate'])} | {pct(row['mock_bad_pass_rate'])} |")
+        lines.append(f"| {row['generator_seed']} | {row['chosen_k']} | {row['ari']} | {pct(row['handwritten_documented'])} | {pct(row['mined_source_label'])} | {pct(row['handwritten_mapper'])} | {pct(row['mined_mapper'])} | {pct(row['mock_good_pass_rate'])} | {pct(row['mock_bad_pass_rate'])} |")
     lines.append("")
     return "\n".join(lines)
 
@@ -195,7 +206,7 @@ def render_sibling(summary: dict) -> str:
         f"- Clusters: {s['clusters']['clusters']} ({s['clusters']['singletons']} with one record). Tests: {s['tests']}.",
         f"- Rubric behaviours: {s['rubrics']['by_behaviour']}. Rubrics with no content terms: {s['rubrics']['without_content_terms']}.",
         "",
-        "This shows that the pipeline accepts logs from other systems unchanged. No score is reported, because none would mean anything.",
+        "This shows that the pipeline accepts logs from other systems unchanged. Mock scores sit in `summary.json` only to show the run path executes, and they mean nothing.",
         "",
     ]
     return "\n".join(lines)
@@ -208,23 +219,28 @@ def readme_block(summary: dict) -> str:
     nc = s["negative_controls"]
     hold = s["holdout"]
     runs = s["models_on_mined_suite"]
-    hw, mm, ms, eb = cov["handwritten"], cov["mined_mapped"], cov["mined_source_label"], cov["mined_equal_budget_mapped"]
+    hd, ms, eb = cov["handwritten_documented"], cov["mined_source_label"], cov["mined_equal_budget_source_label"]
+    hw, mm = cov["handwritten"], cov["mined_mapped"]
     rows = [
         ("SYNTHETIC records / true intents", f"{s['records']} / {s['clustering']['true_intents']}"),
         ("Clusters chosen with no labels (k)", s["clustering"]["chosen_k"]),
         ("Clustering ARI, prompts + responses", s["clustering"]["ari"]),
         ("Clustering ARI, prompts only", s["clustering_prompt_only"]["ari"]),
         ("Shuffled-label control, mean ARI", nc["shuffled_labels"]["ari_mean"]),
-        ("Hand-written: tests, intent coverage, traffic coverage", f"{cov['handwritten_tests']}, {pct(hw['intent_coverage'])}, {pct(hw['traffic_coverage'])}"),
-        ("Mined: tests, intent coverage, traffic coverage (mapped)", f"{cov['mined_tests']}, {pct(mm['intent_coverage'])}, {pct(mm['traffic_coverage'])}"),
-        ("Mined, source record label", f"{cov['mined_tests']}, {pct(ms['intent_coverage'])}, {pct(ms['traffic_coverage'])}"),
-        ("Mined, same test count as hand-written (mapped)", f"{cov['handwritten_tests']}, {pct(eb['intent_coverage'])}, {pct(eb['traffic_coverage'])}"),
+        ("Hand-written by label: tests, intent coverage, traffic coverage", f"{cov['handwritten_tests']}, {pct(hd['intent_coverage'])}, {pct(hd['traffic_coverage'])}"),
+        ("Mined by label: tests, intent coverage, traffic coverage", f"{cov['mined_tests']}, {pct(ms['intent_coverage'])}, {pct(ms['traffic_coverage'])}"),
+        ("Mined by label, same test count as hand-written", f"{cov['handwritten_tests']}, {pct(eb['intent_coverage'])}, {pct(eb['traffic_coverage'])}"),
+        ("Hand-written by mechanical mapper", f"{cov['handwritten_tests']}, {pct(hw['intent_coverage'])}, {pct(hw['traffic_coverage'])}"),
+        ("Mined by mechanical mapper", f"{cov['mined_tests']}, {pct(mm['intent_coverage'])}, {pct(mm['traffic_coverage'])}"),
+        ("Mapper agrees with labels: mined tests / hand-written tests", f"{pct(cov['mapper_agrees_with_source_label_on_mined_tests'])} / {pct(cov['mapper_agrees_with_documented_map_on_handwritten_tests'])}"),
         ("Random logs, same count as mined: intent coverage", pct(cov["random_logs_equal_to_mined_size"]["intent_coverage_mean"])),
+        ("Random logs, same count as hand-written: intent coverage", pct(cov["random_logs_equal_to_handwritten_size"]["intent_coverage_mean"])),
         ("Held-out intent coverage, mined (mean of splits)", pct(hold["mined_intent_coverage"]["mean"])),
         ("Held-out intent coverage, hand-written (mean of splits)", pct(hold["handwritten_intent_coverage"]["mean"])),
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
         ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
+        ("Drafted behaviour matches expected behaviour", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
         ("Bad responses flagged: precision / recall", f"{pct(s['bad_response_flags']['precision'])} / {pct(s['bad_response_flags']['recall'])}"),
         ("Rubric terms found only in bad responses: consensus / naive control", f"{pct(s['rubric_poison']['consensus_poison_share'])} / {pct(s['rubric_poison']['naive_poison_share'])}"),
     ]

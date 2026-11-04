@@ -20,6 +20,7 @@ from .scoring import (
     dedupe_scores,
     pii_scores,
     response_flag_scores,
+    rubric_behaviour_scores,
     rubric_poison,
     shuffled_control,
 )
@@ -55,8 +56,24 @@ def _budget_tests(mined_tests: list[dict], n: int) -> list[dict]:
     return ordered[:n]
 
 
-def coverage_comparison(records: list[LogRecord], truth: dict[str, dict], mined_suite: dict, baseline: dict) -> dict:
-    """Before and after coverage. Each test maps to an intent by the same mechanical rule."""
+def _agreement(pairs: list[tuple[str | None, str | None]]) -> float:
+    return round(sum(a == b for a, b in pairs) / len(pairs), 4)
+
+
+def coverage_comparison(
+    records: list[LogRecord],
+    truth: dict[str, dict],
+    mined_suite: dict,
+    baseline: dict,
+    hand_map: dict[str, str | None],
+) -> dict:
+    """Before and after coverage, measured two ways.
+
+    By label: a mined test takes its source record's true intent, and a hand-written
+    test takes its documented intent. By mapper: both go through the same nearest
+    neighbour rule. The mapper is mechanical but often wrong, and the agreement
+    figures show how often.
+    """
     rows = [truth[r.id] for r in records]
     mapper = _mapper(records, truth)
     mined = mined_suite["tests"]
@@ -67,6 +84,7 @@ def coverage_comparison(records: list[LogRecord], truth: dict[str, dict], mined_
          "similarity": mapper.nearest(t["prompt"])[1]}
         for t in hand
     ]
+    hand_labels = {i for i in hand_map.values() if i is not None}
     rng = random.Random(11)
     rand_same_n: list[dict] = []
     rand_budget: list[dict] = []
@@ -87,6 +105,13 @@ def coverage_comparison(records: list[LogRecord], truth: dict[str, dict], mined_
     ]
     return {
         "mapper_leave_one_out_accuracy": mapper.leave_one_out_accuracy(),
+        "mapper_agrees_with_source_label_on_mined_tests": _agreement(
+            [(mapper.map(t["prompt"]), truth[t["source_record_id"]]["intent"]) for t in mined]
+        ),
+        "mapper_agrees_with_documented_map_on_handwritten_tests": _agreement(
+            [(mapper.map(t["prompt"]), hand_map[t["id"]]) for t in hand]
+        ),
+        "handwritten_documented": coverage(hand_labels, rows),
         "handwritten_tests": len(hand),
         "mined_tests": len(mined),
         "handwritten": coverage(_map_tests(hand, mapper, 0.20), rows),
@@ -122,7 +147,9 @@ def split_by_duplicate_group(records: list[LogRecord], seed: int, held_share: fl
     return train, held
 
 
-def holdout_one(records: list[LogRecord], truth: dict[str, dict], baseline: dict, seed: int) -> dict:
+def holdout_one(
+    records: list[LogRecord], truth: dict[str, dict], baseline: dict, hand_map: dict[str, str | None], seed: int
+) -> dict:
     train, held = split_by_duplicate_group(records, seed)
     suite = mine(train, name=f"holdout-{seed}")["suite"]
     held_rows = [truth[r.id] for r in held]
@@ -133,12 +160,15 @@ def holdout_one(records: list[LogRecord], truth: dict[str, dict], baseline: dict
         "held_records": len(held),
         "mined_tests": len(suite["tests"]),
         "mined": coverage(_direct(suite["tests"], truth), held_rows),
-        "handwritten": coverage(_map_tests(baseline["tests"], mapper, 0.20), held_rows),
+        "handwritten": coverage({i for i in hand_map.values() if i is not None}, held_rows),
+        "handwritten_mapper": coverage(_map_tests(baseline["tests"], mapper, 0.20), held_rows),
     }
 
 
-def holdout_summary(records: list[LogRecord], truth: dict[str, dict], baseline: dict) -> dict:
-    runs = [holdout_one(records, truth, baseline, seed) for seed in HOLDOUT_SEEDS]
+def holdout_summary(
+    records: list[LogRecord], truth: dict[str, dict], baseline: dict, hand_map: dict[str, str | None]
+) -> dict:
+    runs = [holdout_one(records, truth, baseline, hand_map, seed) for seed in HOLDOUT_SEEDS]
 
     def stat(side: str, key: str) -> dict:
         values = [run[side][key] for run in runs]
@@ -147,7 +177,7 @@ def holdout_summary(records: list[LogRecord], truth: dict[str, dict], baseline: 
     return {
         "train_share": 1 - HOLDOUT_SHARE,
         "splits": len(runs),
-        "note": "Split by duplicate group. Mined tests take the label of their source record.",
+        "note": "Split by duplicate group. Mined tests take their source record's label, hand-written tests their documented label.",
         "first_split": runs[0],
         "mined_intent_coverage": stat("mined", "intent_coverage"),
         "mined_traffic_coverage": stat("mined", "traffic_coverage"),
@@ -171,6 +201,7 @@ def evaluate_synthetic(
     baseline: dict,
     mined_runs: dict[str, dict],
     baseline_runs: dict[str, dict],
+    hand_map: dict[str, str | None],
     generate: Callable[[int], tuple[list[dict], list[dict]]],
 ) -> dict:
     """Everything the synthetic report states, as one dictionary."""
@@ -191,14 +222,16 @@ def evaluate_synthetic(
         recs = [LogRecord(x["id"], x["prompt"], x["response"], x["ts"], x["source"]) for x in logs]
         seed_truth = {row["id"]: row for row in truth_rows}
         mined = mine(recs)
-        comparison = coverage_comparison(recs, seed_truth, mined["suite"], baseline)
+        comparison = coverage_comparison(recs, seed_truth, mined["suite"], baseline, hand_map)
         scores = cluster_scores(mined["cluster"], seed_truth)
         robustness.append({
             "generator_seed": seed,
             "chosen_k": scores["chosen_k"],
             "ari": scores["ari"],
-            "handwritten_intent_coverage": comparison["handwritten"]["intent_coverage"],
-            "mined_intent_coverage": comparison["mined_mapped"]["intent_coverage"],
+            "handwritten_documented": comparison["handwritten_documented"]["intent_coverage"],
+            "mined_source_label": comparison["mined_source_label"]["intent_coverage"],
+            "handwritten_mapper": comparison["handwritten"]["intent_coverage"],
+            "mined_mapper": comparison["mined_mapped"]["intent_coverage"],
             "mock_good_pass_rate": run_suite(mined["suite"], get_model("mock-good"))["pass_rate"],
             "mock_bad_pass_rate": run_suite(mined["suite"], get_model("mock-bad"))["pass_rate"],
         })
@@ -218,8 +251,9 @@ def evaluate_synthetic(
         },
         "bad_response_flags": response_flag_scores(rubric_a, truth),
         "rubric_poison": rubric_poison(scrub_a, cluster_a, rubric_a, truth),
-        "coverage": coverage_comparison(records, truth, suite, baseline),
-        "holdout": holdout_summary(records, truth, baseline),
+        "rubric_behaviour": rubric_behaviour_scores(cluster_a, rubric_a, truth),
+        "coverage": coverage_comparison(records, truth, suite, baseline, hand_map),
+        "holdout": holdout_summary(records, truth, baseline, hand_map),
         "models_on_mined_suite": {k: _strip_results(v) for k, v in mined_runs.items()},
         "models_on_handwritten_suite": {k: _strip_results(v) for k, v in baseline_runs.items()},
         "negative_controls": {

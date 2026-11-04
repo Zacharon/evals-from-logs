@@ -1,0 +1,1253 @@
+{
+ "stage": "dedupe",
+ "params": {
+  "near_threshold": 0.72,
+  "shingle_chars": 3
+ },
+ "input_records": 204,
+ "groups": [
+  {
+   "canonical_id": "log-0001",
+   "member_ids": [
+    "log-0001",
+    "log-0030",
+    "log-0181"
+   ],
+   "exact_ids": [
+    "log-0181"
+   ],
+   "near_ids": [
+    "log-0030"
+   ]
+  },
+  {
+   "canonical_id": "log-0002",
+   "member_ids": [
+    "log-0002",
+    "log-0143",
+    "log-0149"
+   ],
+   "exact_ids": [
+    "log-0149"
+   ],
+   "near_ids": [
+    "log-0143"
+   ]
+  },
+  {
+   "canonical_id": "log-0003",
+   "member_ids": [
+    "log-0003",
+    "log-0045",
+    "log-0127"
+   ],
+   "exact_ids": [
+    "log-0045"
+   ],
+   "near_ids": [
+    "log-0127"
+   ]
+  },
+  {
+   "canonical_id": "log-0004",
+   "member_ids": [
+    "log-0004",
+    "log-0064",
+    "log-0107",
+    "log-0148"
+   ],
+   "exact_ids": [
+    "log-0107",
+    "log-0148"
+   ],
+   "near_ids": [
+    "log-0064"
+   ]
+  },
+  {
+   "canonical_id": "log-0005",
+   "member_ids": [
+    "log-0005"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0006",
+   "member_ids": [
+    "log-0006"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0007",
+   "member_ids": [
+    "log-0007",
+    "log-0061",
+    "log-0073",
+    "log-0142"
+   ],
+   "exact_ids": [
+    "log-0061",
+    "log-0142"
+   ],
+   "near_ids": [
+    "log-0073"
+   ]
+  },
+  {
+   "canonical_id": "log-0008",
+   "member_ids": [
+    "log-0008"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0009",
+   "member_ids": [
+    "log-0009",
+    "log-0198"
+   ],
+   "exact_ids": [
+    "log-0198"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0010",
+   "member_ids": [
+    "log-0010",
+    "log-0090"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0090"
+   ]
+  },
+  {
+   "canonical_id": "log-0011",
+   "member_ids": [
+    "log-0011",
+    "log-0013"
+   ],
+   "exact_ids": [
+    "log-0013"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0012",
+   "member_ids": [
+    "log-0012",
+    "log-0200"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0200"
+   ]
+  },
+  {
+   "canonical_id": "log-0014",
+   "member_ids": [
+    "log-0014",
+    "log-0025",
+    "log-0087"
+   ],
+   "exact_ids": [
+    "log-0025",
+    "log-0087"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0015",
+   "member_ids": [
+    "log-0015",
+    "log-0202"
+   ],
+   "exact_ids": [
+    "log-0202"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0016",
+   "member_ids": [
+    "log-0016"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0017",
+   "member_ids": [
+    "log-0017",
+    "log-0075"
+   ],
+   "exact_ids": [
+    "log-0075"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0018",
+   "member_ids": [
+    "log-0018",
+    "log-0058"
+   ],
+   "exact_ids": [
+    "log-0058"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0019",
+   "member_ids": [
+    "log-0019"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0020",
+   "member_ids": [
+    "log-0020"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0021",
+   "member_ids": [
+    "log-0021",
+    "log-0126"
+   ],
+   "exact_ids": [
+    "log-0126"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0022",
+   "member_ids": [
+    "log-0022",
+    "log-0146"
+   ],
+   "exact_ids": [
+    "log-0146"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0023",
+   "member_ids": [
+    "log-0023"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0024",
+   "member_ids": [
+    "log-0024"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0026",
+   "member_ids": [
+    "log-0026",
+    "log-0033",
+    "log-0048",
+    "log-0066",
+    "log-0071",
+    "log-0084"
+   ],
+   "exact_ids": [
+    "log-0048",
+    "log-0066",
+    "log-0071",
+    "log-0084"
+   ],
+   "near_ids": [
+    "log-0033"
+   ]
+  },
+  {
+   "canonical_id": "log-0027",
+   "member_ids": [
+    "log-0027"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0028",
+   "member_ids": [
+    "log-0028"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0029",
+   "member_ids": [
+    "log-0029",
+    "log-0046"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0046"
+   ]
+  },
+  {
+   "canonical_id": "log-0031",
+   "member_ids": [
+    "log-0031"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0032",
+   "member_ids": [
+    "log-0032",
+    "log-0057",
+    "log-0190"
+   ],
+   "exact_ids": [
+    "log-0190"
+   ],
+   "near_ids": [
+    "log-0057"
+   ]
+  },
+  {
+   "canonical_id": "log-0034",
+   "member_ids": [
+    "log-0034"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0035",
+   "member_ids": [
+    "log-0035"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0036",
+   "member_ids": [
+    "log-0036",
+    "log-0039",
+    "log-0076",
+    "log-0104",
+    "log-0135"
+   ],
+   "exact_ids": [
+    "log-0104",
+    "log-0135"
+   ],
+   "near_ids": [
+    "log-0039",
+    "log-0076"
+   ]
+  },
+  {
+   "canonical_id": "log-0037",
+   "member_ids": [
+    "log-0037",
+    "log-0163"
+   ],
+   "exact_ids": [
+    "log-0163"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0038",
+   "member_ids": [
+    "log-0038"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0040",
+   "member_ids": [
+    "log-0040",
+    "log-0111",
+    "log-0116"
+   ],
+   "exact_ids": [
+    "log-0111",
+    "log-0116"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0041",
+   "member_ids": [
+    "log-0041",
+    "log-0047"
+   ],
+   "exact_ids": [
+    "log-0047"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0042",
+   "member_ids": [
+    "log-0042",
+    "log-0152",
+    "log-0157"
+   ],
+   "exact_ids": [
+    "log-0152",
+    "log-0157"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0043",
+   "member_ids": [
+    "log-0043",
+    "log-0113"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0113"
+   ]
+  },
+  {
+   "canonical_id": "log-0044",
+   "member_ids": [
+    "log-0044",
+    "log-0144",
+    "log-0158"
+   ],
+   "exact_ids": [
+    "log-0144",
+    "log-0158"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0049",
+   "member_ids": [
+    "log-0049",
+    "log-0134",
+    "log-0139",
+    "log-0147"
+   ],
+   "exact_ids": [
+    "log-0139",
+    "log-0147"
+   ],
+   "near_ids": [
+    "log-0134"
+   ]
+  },
+  {
+   "canonical_id": "log-0050",
+   "member_ids": [
+    "log-0050",
+    "log-0193"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0193"
+   ]
+  },
+  {
+   "canonical_id": "log-0051",
+   "member_ids": [
+    "log-0051"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0052",
+   "member_ids": [
+    "log-0052"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0053",
+   "member_ids": [
+    "log-0053"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0054",
+   "member_ids": [
+    "log-0054"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0055",
+   "member_ids": [
+    "log-0055"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0056",
+   "member_ids": [
+    "log-0056"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0059",
+   "member_ids": [
+    "log-0059"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0060",
+   "member_ids": [
+    "log-0060",
+    "log-0065",
+    "log-0145"
+   ],
+   "exact_ids": [
+    "log-0065"
+   ],
+   "near_ids": [
+    "log-0145"
+   ]
+  },
+  {
+   "canonical_id": "log-0062",
+   "member_ids": [
+    "log-0062"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0063",
+   "member_ids": [
+    "log-0063"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0067",
+   "member_ids": [
+    "log-0067"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0068",
+   "member_ids": [
+    "log-0068",
+    "log-0110",
+    "log-0161"
+   ],
+   "exact_ids": [
+    "log-0110"
+   ],
+   "near_ids": [
+    "log-0161"
+   ]
+  },
+  {
+   "canonical_id": "log-0069",
+   "member_ids": [
+    "log-0069"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0070",
+   "member_ids": [
+    "log-0070"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0072",
+   "member_ids": [
+    "log-0072",
+    "log-0189"
+   ],
+   "exact_ids": [
+    "log-0189"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0074",
+   "member_ids": [
+    "log-0074",
+    "log-0201"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0201"
+   ]
+  },
+  {
+   "canonical_id": "log-0077",
+   "member_ids": [
+    "log-0077"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0078",
+   "member_ids": [
+    "log-0078"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0079",
+   "member_ids": [
+    "log-0079"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0080",
+   "member_ids": [
+    "log-0080"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0081",
+   "member_ids": [
+    "log-0081"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0082",
+   "member_ids": [
+    "log-0082"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0083",
+   "member_ids": [
+    "log-0083",
+    "log-0156"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0156"
+   ]
+  },
+  {
+   "canonical_id": "log-0085",
+   "member_ids": [
+    "log-0085"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0086",
+   "member_ids": [
+    "log-0086",
+    "log-0100"
+   ],
+   "exact_ids": [
+    "log-0100"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0088",
+   "member_ids": [
+    "log-0088"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0089",
+   "member_ids": [
+    "log-0089"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0091",
+   "member_ids": [
+    "log-0091",
+    "log-0101"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0101"
+   ]
+  },
+  {
+   "canonical_id": "log-0092",
+   "member_ids": [
+    "log-0092",
+    "log-0178"
+   ],
+   "exact_ids": [
+    "log-0178"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0093",
+   "member_ids": [
+    "log-0093",
+    "log-0136"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0136"
+   ]
+  },
+  {
+   "canonical_id": "log-0094",
+   "member_ids": [
+    "log-0094"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0095",
+   "member_ids": [
+    "log-0095"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0096",
+   "member_ids": [
+    "log-0096",
+    "log-0098",
+    "log-0170"
+   ],
+   "exact_ids": [
+    "log-0098"
+   ],
+   "near_ids": [
+    "log-0170"
+   ]
+  },
+  {
+   "canonical_id": "log-0097",
+   "member_ids": [
+    "log-0097"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0099",
+   "member_ids": [
+    "log-0099",
+    "log-0197"
+   ],
+   "exact_ids": [
+    "log-0197"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0102",
+   "member_ids": [
+    "log-0102",
+    "log-0105",
+    "log-0192"
+   ],
+   "exact_ids": [
+    "log-0105"
+   ],
+   "near_ids": [
+    "log-0192"
+   ]
+  },
+  {
+   "canonical_id": "log-0103",
+   "member_ids": [
+    "log-0103",
+    "log-0118"
+   ],
+   "exact_ids": [
+    "log-0118"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0106",
+   "member_ids": [
+    "log-0106"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0108",
+   "member_ids": [
+    "log-0108"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0109",
+   "member_ids": [
+    "log-0109",
+    "log-0125"
+   ],
+   "exact_ids": [
+    "log-0125"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0112",
+   "member_ids": [
+    "log-0112"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0114",
+   "member_ids": [
+    "log-0114"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0115",
+   "member_ids": [
+    "log-0115",
+    "log-0120",
+    "log-0131",
+    "log-0180"
+   ],
+   "exact_ids": [
+    "log-0131"
+   ],
+   "near_ids": [
+    "log-0120",
+    "log-0180"
+   ]
+  },
+  {
+   "canonical_id": "log-0117",
+   "member_ids": [
+    "log-0117"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0119",
+   "member_ids": [
+    "log-0119",
+    "log-0185"
+   ],
+   "exact_ids": [
+    "log-0185"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0121",
+   "member_ids": [
+    "log-0121"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0122",
+   "member_ids": [
+    "log-0122"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0123",
+   "member_ids": [
+    "log-0123"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0124",
+   "member_ids": [
+    "log-0124"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0128",
+   "member_ids": [
+    "log-0128",
+    "log-0168"
+   ],
+   "exact_ids": [
+    "log-0168"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0129",
+   "member_ids": [
+    "log-0129"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0130",
+   "member_ids": [
+    "log-0130"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0132",
+   "member_ids": [
+    "log-0132"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0133",
+   "member_ids": [
+    "log-0133"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0137",
+   "member_ids": [
+    "log-0137"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0138",
+   "member_ids": [
+    "log-0138"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0140",
+   "member_ids": [
+    "log-0140"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0141",
+   "member_ids": [
+    "log-0141"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0150",
+   "member_ids": [
+    "log-0150",
+    "log-0159"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0159"
+   ]
+  },
+  {
+   "canonical_id": "log-0151",
+   "member_ids": [
+    "log-0151"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0153",
+   "member_ids": [
+    "log-0153"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0154",
+   "member_ids": [
+    "log-0154"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0155",
+   "member_ids": [
+    "log-0155"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0160",
+   "member_ids": [
+    "log-0160"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0162",
+   "member_ids": [
+    "log-0162"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0164",
+   "member_ids": [
+    "log-0164"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0165",
+   "member_ids": [
+    "log-0165"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0166",
+   "member_ids": [
+    "log-0166"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0167",
+   "member_ids": [
+    "log-0167"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0169",
+   "member_ids": [
+    "log-0169"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0171",
+   "member_ids": [
+    "log-0171",
+    "log-0173",
+    "log-0179"
+   ],
+   "exact_ids": [
+    "log-0173",
+    "log-0179"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0172",
+   "member_ids": [
+    "log-0172"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0174",
+   "member_ids": [
+    "log-0174",
+    "log-0195"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0195"
+   ]
+  },
+  {
+   "canonical_id": "log-0175",
+   "member_ids": [
+    "log-0175"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0176",
+   "member_ids": [
+    "log-0176"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0177",
+   "member_ids": [
+    "log-0177"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0182",
+   "member_ids": [
+    "log-0182"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0183",
+   "member_ids": [
+    "log-0183",
+    "log-0191"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "log-0191"
+   ]
+  },
+  {
+   "canonical_id": "log-0184",
+   "member_ids": [
+    "log-0184"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0186",
+   "member_ids": [
+    "log-0186"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0187",
+   "member_ids": [
+    "log-0187"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0188",
+   "member_ids": [
+    "log-0188"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0194",
+   "member_ids": [
+    "log-0194"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0196",
+   "member_ids": [
+    "log-0196"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0199",
+   "member_ids": [
+    "log-0199"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0203",
+   "member_ids": [
+    "log-0203"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "log-0204",
+   "member_ids": [
+    "log-0204"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  }
+ ],
+ "stats": {
+  "groups": 128,
+  "exact_duplicates": 48,
+  "near_duplicates": 28
+ }
+}

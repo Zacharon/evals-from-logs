@@ -1,0 +1,666 @@
+{
+ "stage": "dedupe",
+ "params": {
+  "near_threshold": 0.72,
+  "shingle_chars": 3
+ },
+ "input_records": 82,
+ "groups": [
+  {
+   "canonical_id": "ask-your-docs-0001",
+   "member_ids": [
+    "ask-your-docs-0001"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0002",
+   "member_ids": [
+    "ask-your-docs-0002"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0003",
+   "member_ids": [
+    "ask-your-docs-0003"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0004",
+   "member_ids": [
+    "ask-your-docs-0004"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0005",
+   "member_ids": [
+    "ask-your-docs-0005"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0006",
+   "member_ids": [
+    "ask-your-docs-0006"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ask-your-docs-0007",
+   "member_ids": [
+    "ask-your-docs-0007"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0001",
+   "member_ids": [
+    "q-0001"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0002",
+   "member_ids": [
+    "q-0002"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0003",
+   "member_ids": [
+    "q-0003",
+    "q-0013"
+   ],
+   "exact_ids": [],
+   "near_ids": [
+    "q-0013"
+   ]
+  },
+  {
+   "canonical_id": "q-0004",
+   "member_ids": [
+    "q-0004"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0005",
+   "member_ids": [
+    "q-0005"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0006",
+   "member_ids": [
+    "q-0006"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0007",
+   "member_ids": [
+    "q-0007"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0008",
+   "member_ids": [
+    "q-0008"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0009",
+   "member_ids": [
+    "q-0009"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0010",
+   "member_ids": [
+    "q-0010"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0011",
+   "member_ids": [
+    "q-0011"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0012",
+   "member_ids": [
+    "q-0012"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0014",
+   "member_ids": [
+    "q-0014"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0015",
+   "member_ids": [
+    "q-0015"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0016",
+   "member_ids": [
+    "q-0016"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0017",
+   "member_ids": [
+    "q-0017"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0018",
+   "member_ids": [
+    "q-0018"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0019",
+   "member_ids": [
+    "q-0019"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0020",
+   "member_ids": [
+    "q-0020"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0021",
+   "member_ids": [
+    "q-0021"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0022",
+   "member_ids": [
+    "q-0022"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0023",
+   "member_ids": [
+    "q-0023"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0024",
+   "member_ids": [
+    "q-0024"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0025",
+   "member_ids": [
+    "q-0025"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0026",
+   "member_ids": [
+    "q-0026"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0027",
+   "member_ids": [
+    "q-0027"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0028",
+   "member_ids": [
+    "q-0028"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0029",
+   "member_ids": [
+    "q-0029"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0030",
+   "member_ids": [
+    "q-0030"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0031",
+   "member_ids": [
+    "q-0031"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0032",
+   "member_ids": [
+    "q-0032"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0033",
+   "member_ids": [
+    "q-0033"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0034",
+   "member_ids": [
+    "q-0034"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0035",
+   "member_ids": [
+    "q-0035"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0036",
+   "member_ids": [
+    "q-0036"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0037",
+   "member_ids": [
+    "q-0037"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0038",
+   "member_ids": [
+    "q-0038"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0039",
+   "member_ids": [
+    "q-0039"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0040",
+   "member_ids": [
+    "q-0040"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0041",
+   "member_ids": [
+    "q-0041"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0042",
+   "member_ids": [
+    "q-0042"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0043",
+   "member_ids": [
+    "q-0043"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0044",
+   "member_ids": [
+    "q-0044"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0045",
+   "member_ids": [
+    "q-0045"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0046",
+   "member_ids": [
+    "q-0046"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0047",
+   "member_ids": [
+    "q-0047"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0048",
+   "member_ids": [
+    "q-0048"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0049",
+   "member_ids": [
+    "q-0049"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0050",
+   "member_ids": [
+    "q-0050"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0051",
+   "member_ids": [
+    "q-0051"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0052",
+   "member_ids": [
+    "q-0052"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0053",
+   "member_ids": [
+    "q-0053"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0054",
+   "member_ids": [
+    "q-0054"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0055",
+   "member_ids": [
+    "q-0055"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0056",
+   "member_ids": [
+    "q-0056"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0057",
+   "member_ids": [
+    "q-0057"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0058",
+   "member_ids": [
+    "q-0058"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0059",
+   "member_ids": [
+    "q-0059"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0060",
+   "member_ids": [
+    "q-0060"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0061",
+   "member_ids": [
+    "q-0061"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0062",
+   "member_ids": [
+    "q-0062"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0063",
+   "member_ids": [
+    "q-0063"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0064",
+   "member_ids": [
+    "q-0064"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0065",
+   "member_ids": [
+    "q-0065"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0066",
+   "member_ids": [
+    "q-0066"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0067",
+   "member_ids": [
+    "q-0067"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0068",
+   "member_ids": [
+    "q-0068"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0069",
+   "member_ids": [
+    "q-0069"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0070",
+   "member_ids": [
+    "q-0070"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0071",
+   "member_ids": [
+    "q-0071"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0072",
+   "member_ids": [
+    "q-0072"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0073",
+   "member_ids": [
+    "q-0073"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0074",
+   "member_ids": [
+    "q-0074"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "q-0075",
+   "member_ids": [
+    "q-0075"
+   ],
+   "exact_ids": [],
+   "near_ids": []
+  }
+ ],
+ "stats": {
+  "groups": 81,
+  "exact_duplicates": 0,
+  "near_duplicates": 1
+ }
+}
