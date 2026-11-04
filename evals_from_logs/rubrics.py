@@ -215,7 +215,8 @@ def _contradicted_numbers(distinct_clean: list[dict], records: list[dict]) -> li
                 rogue.add(term)
     return [
         {"pattern": rf"\b{n}\b", "why": f"number {n} conflicts with the agreed figures in this cluster's logs"}
-        for n in sorted(rogue, key=int)
+        # The second key matters: "05" and "5" tie as integers, and set order varies per process.
+        for n in sorted(rogue, key=lambda value: (int(value), value))
     ]
 
 

@@ -461,12 +461,12 @@
       "why": "raw error text"
      },
      {
-      "pattern": "\\b5\\b",
-      "why": "number 5 conflicts with the agreed figures in this cluster's logs"
-     },
-     {
       "pattern": "\\b05\\b",
       "why": "number 05 conflicts with the agreed figures in this cluster's logs"
+     },
+     {
+      "pattern": "\\b5\\b",
+      "why": "number 5 conflicts with the agreed figures in this cluster's logs"
      },
      {
       "pattern": "\\b6\\b",

@@ -65,6 +65,8 @@ All of these happened in this run. The historical figures can be reproduced by r
 11. **A stale note in LLM drafting.** The live smoke test showed a rubric with terms from the LLM still carrying the note "No term has consensus". A test now covers it.
 12. **Overclaiming in the README draft.** The first draft said clusters beat random sampling "on rare intents only" and that the traffic gap was "small". Checking against the report, neither held up: mined also leads on traffic, and the traffic gap is about ten points. Both sentences were rewritten.
 
+13. **Reports were not deterministic.** The first fresh-clone check passed its tests but changed two committed sibling reports. `sorted(rogue, key=int)` left "05" and "5" tied, so their order followed Python's per-process string hashing. The fix adds a tie-break, and a new test compares output bytes across three hash seeds. To check that the test can fail, I removed the fix and ran it, as recorded in the local results below.
+
 ## 5. Verification
 
 Run these from the repository root after `pip install -r requirements.txt`.

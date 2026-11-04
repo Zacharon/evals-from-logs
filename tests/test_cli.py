@@ -1,6 +1,7 @@
 """The command line, as a person or an agent would use it, in a real subprocess."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -138,6 +139,21 @@ def test_run_as_a_module_in_a_subprocess(tmp_path):
         cwd=ROOT, capture_output=True, text=True, timeout=60,
     )
     assert bad.returncode != 0 and "invalid choice" in bad.stderr
+
+
+@pytest.mark.parametrize("name", ["data/synthetic_logs.jsonl", "data/sibling_logs/sql-guardrail.queries.jsonl"])
+def test_output_is_byte_identical_across_hash_seeds(tmp_path, name):
+    # String hashing differs per process, so this catches any reliance on set order.
+    outputs = []
+    for hash_seed in ("1", "2", "3"):
+        out = tmp_path / hash_seed
+        done = subprocess.run(
+            [sys.executable, "-m", "evals_from_logs", "mine", "--input", name, "--out", str(out), "--json"],
+            cwd=ROOT, capture_output=True, text=True, timeout=180, env={**os.environ, "PYTHONHASHSEED": hash_seed},
+        )
+        assert done.returncode == 0, done.stderr
+        outputs.append({p.name: p.read_bytes() for p in sorted(out.iterdir())})
+    assert outputs[0] == outputs[1] == outputs[2]
 
 
 @pytest.mark.parametrize("command", [["mine", "--help"], ["run", "--help"], ["report", "--help"]])
