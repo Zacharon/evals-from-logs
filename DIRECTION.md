@@ -116,6 +116,8 @@ This proves the request and response format and the drafting path. It says nothi
 - No person has reviewed a rubric.
 - `make` is not installed on the build machine, so the Makefile has not been run.
 
+**Linux check, 2026-11-04.** The orchestrating agent ran a clean clone on Ubuntu under WSL with Python 3.12.3: 150 tests passed, demo exit 0, working tree unchanged after the demo. This is not GitHub Actions, and the CI matrix versions (3.11, 3.13) have not run on Linux.
+
 ## 6. Out of scope
 
 - **Embeddings or a local model in the pipeline.** RAM and dependency limits. Listed as a next step.
