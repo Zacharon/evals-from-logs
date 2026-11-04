@@ -117,7 +117,7 @@ Tests with only a behaviour check and no content terms: 14 of 59. These are weak
 - Responses flagged as untrustworthy: 32. Truly bad responses: 38. Precision 90.6%, recall 76.3%.
 - Recall by kind: deflect 9/9, error 5/5, hallucination 3/9, injection_compliance 4/4, pii_echo 1/1, systematic_wrong 0/3, truncated 6/6, wrong_topic 1/1.
 - Drafted behaviour matches the expected behaviour of the cluster's main intent: 36 of 39 (92.3%).
-- Test behaviour matches the expected behaviour of its own source prompt: 54 of 57. 2 tests have too little evidence and are left for a human.
+- Test behaviour matches the expected behaviour of its own source prompt: 54 of 57. 2 tests have too little evidence and are left for a human. They still count in the pass rates, and pass any non-empty reply that avoids the forbidden patterns, so they add little.
 - Rubric terms that appear only in bad responses: 9 of 193 (4.7%).
 - Control, a naive drafter trusting one logged response per cluster: 44 of 339 (13.0%), with 9 of 39 rubrics built on a bad response.
 - Clusters where a wrong answer still reached the draft: c015 (double_charge): duplicate, charges, action, always, needed, within, days, drop, 30. Consensus cannot catch an error most responses share, so a human must review.

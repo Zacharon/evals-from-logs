@@ -74,7 +74,7 @@ All of these happened in this run. The historical figures can be reproduced by r
 - One leftover reply set the behaviour for every prompt in a mixed cluster. With only one usable reply among three or more, the behaviour is now `any` and left for a human. An `any` test passes on any non-empty reply, so it adds no real check, and the report counts these.
 - The "37 of 39" label did not say it was scored per cluster on the main intent. It now does, and a per-test score against each test's own source prompt sits next to it.
 
-These fixes changed the published numbers: mock-good 78.0% to 83.0%, mock-bad 0.0% to 1.7%, mock-echo 17.0% to 18.6%, tests with no content terms 13 to 14, cluster match 37 to 36 of 39. The 1.7% is an `any` test passing a bad reply. The fixes were made with knowledge of the synthetic truth labels, so the improvement in these numbers is not independent evidence.
+These fixes changed the published numbers: mock-good 78.0% to 83.0%, mock-bad 0.0% to 1.7%, mock-echo 17.0% to 18.6%, tests with no content terms 13 to 14, cluster match 37 to 36 of 39. The 1.7% is `c026-t1`, an ordinary "where is my order" test from a cluster whose only replies were wrong, so it has no required terms and a bad reply passes. The two `any` tests (`c012-t1`, `c012-t2`) count in the rates, pass mock-good and mock-echo, and fail mock-bad on forbidden patterns. The orchestrating agent first wrote here that the 1.7% was an `any` test, which was false, and a second review round caught that. The fixes were made with knowledge of the synthetic truth labels, so the improvement in these numbers is not independent evidence.
 
 ## 5. Verification
 
