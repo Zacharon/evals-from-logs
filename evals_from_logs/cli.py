@@ -91,10 +91,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_report = commands.add_parser("report", help="show the committed evaluation report")
     p_report.add_argument("--dir", default="reports", help="folder holding summary.json (default: reports)")
     p_report.add_argument("--json", action="store_true", help="print JSON")
+    p_review = commands.add_parser("review", help="record a local reviewer decision; reviewer label is not authenticated")
+    for flag in ("suite", "id", "decision", "expected", "reviewer", "note"):
+        p_review.add_argument("--"+flag, required=True, choices=["accept","edit","reject"] if flag=="decision" else None)
+    p_review.add_argument("--rubric")
+    p_review.add_argument("--json", action="store_true")
+    p_gate=commands.add_parser("gate", help="fail when pass rate falls below a stored run")
+    p_gate.add_argument("--baseline", required=True)
+    p_gate.add_argument("--current", required=True)
+    p_gate.add_argument("--json", action="store_true")
     return parser
 
 
+from .gate import gate
+from .review import review
+
 COMMANDS = {
+    "gate": (gate, lambda r: json.dumps(r)),
+    "review": (review, lambda r: json.dumps(r)),
     "mine": (cmd_mine, render_mine),
     "run": (cmd_run, render_run),
     "report": (cmd_report, render_report),
@@ -115,4 +129,4 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(result, indent=1) if args.json else render(result))
-    return 0
+    return 1 if result.get("ok") is False else 0

@@ -96,6 +96,8 @@ def run_suite(suite: dict, model: Model) -> dict:
     passed_weight = 0.0
     default_weight = 1.0 / len(suite["tests"])
     for test in suite["tests"]:
+        if test.get("review_status") == "reject":
+            continue
         weight = float(test.get("weight", default_weight))
         total_weight += weight
         try:
@@ -112,6 +114,8 @@ def run_suite(suite: dict, model: Model) -> dict:
             if not check["passed"]:
                 failures[check["check"]] += 1
         results.append({"id": test["id"], "response": response, **verdict})
+    if not results:
+        raise InputError("no runnable tests remain after review")
     n_passed = sum(1 for r in results if r["passed"])
     return {
         "suite": suite.get("suite", "unnamed"),
