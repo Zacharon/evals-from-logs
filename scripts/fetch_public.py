@@ -1,7 +1,7 @@
-﻿import urllib.request,json,gzip,pathlib
+import urllib.request,json,gzip,pathlib
 p=pathlib.Path('data/public');p.mkdir(exist_ok=True)
 meta=json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/OpenAssistant/oasst1'))
-rev=meta['sha']; base=f'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/{rev}/'
+rev='fdf72ae0827c1cda404aff25b6603abec9e3399b'; base=f'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/{rev}/'
 card=urllib.request.urlopen(base+'README.md').read();(p/'SOURCE_README.md').write_bytes(card)
 names=[x['rfilename'] for x in meta['siblings']];print(rev,names)
 rev='fdf72ae0827c1cda404aff25b6603abec9e3399b'
