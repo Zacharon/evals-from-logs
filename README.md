@@ -2,9 +2,9 @@
 
 Test sets mined from real usage, not hand-written. That is the goal of the method.
 
-**SYNTHETIC: every number here describes generated data for a fictional product. No real usage has been tested. The owner has not supplied real logs yet.** The pipeline is the deliverable. `--input` takes a real file later with no code change.
+**SYNTHETIC comparisons remain illustrative. A separate public human-conversation run is now available: [open the static demo](docs/index.html).** The owner has not supplied production logs. The pipeline is the deliverable. `--input` takes a real file later with no code change.
 
-The code was written by an AI agent under the owner's direction. See [DIRECTION.md](DIRECTION.md) for the record. All data in the repository is synthetic.
+The code was written by an AI agent under the owner's direction. See [DIRECTION.md](DIRECTION.md) for the record. The public sample is attributed in [data/public/provenance.json](data/public/provenance.json); other demo data is synthetic.
 
 ## What it does
 
@@ -139,7 +139,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 
 ## What it does NOT do
 
-- It has not been tested on real usage.
+- It has processed public crowdsourced human conversations, not owner production usage.
 - It does not judge truth. The grader checks keywords, behaviour patterns and forbidden regexes. A wrong sentence that uses the right words passes.
 - It does not produce trustworthy rubrics without review. They are drafts.
 - It does not guarantee privacy. The scrub is a pattern filter.
@@ -175,3 +175,17 @@ tests/              stages, negative controls, CLI, repository hygiene
 ```
 
 MIT License. See [LICENSE](LICENSE).
+
+## What broke and how it was caught
+
+[DIRECTION.md](DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible. That owner decision remains open.
+
+During this extension, the public export omitted root parent IDs (fetcher failed with KeyError); Windows default decoding failed on human text (explicit UTF-8 fixed it); pytest temp permissions required a fresh Workspace temp directory. These are builder findings, not owner corrections.
+
+The public run has 40 records, 27 exact duplicates, 13 groups, 2 clusters, 5 drafts, 13 excluded responses, and zero thin non-refusal drafts. Echo passes 0/5. No intent labels, human grading, or real-model accuracy are claimed. Sequential sampling over alternative answers is narrow and clustering two broad groups does not establish useful intent separation.
+
+Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
+
+Store a run with `run --out baseline.json`; compare with `python -m evals_from_logs gate --baseline baseline.json --current current.json [--json]`. A lower pass rate exits 1; equal rates exit 0. Test IDs must match; this does not fingerprint prompt/rubric contents, so keep the suite fixed.
+
+Rebuild the page: `python -m scripts.build_public_demo`. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).

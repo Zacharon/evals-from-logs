@@ -134,3 +134,13 @@ This proves the request and response format and the drafting path. It says nothi
 - **A review interface for rubrics.** The JSON is readable, and the review step is for the owner to shape once real logs exist.
 - **Publishing, remotes, GitHub repo creation.** Not allowed in this run.
 - **Scale beyond hundreds of records.** The owner's stated input is about 200.
+
+## Builder extension findings, 2026-11-11
+
+Public OpenAssistant sample added with source revision and Apache-2.0 attribution. This is crowdsourced conversation evidence, not production usage. Root messages omit parent_id; first fetch failed and was corrected. Static-demo generation initially failed on module import and Windows cp1252 decoding; module invocation and explicit UTF-8 corrected both.
+
+Review and regression commands now exist. No human review was performed. Section 3 and the open owner decisions are unchanged. Historical ?not verified? and out-of-scope entries above describe their dated runs.
+
+Capability evidence: text/JSON share handlers and local suite state; stale review hashes are rejected; before/after decision receipts are stored with state using atomic replace. Scope is a trusted single-user filesystem, with no authenticated reviewer. Recovery and concurrent-write guarantees are PARTIAL: no lock, retry key, or guarded Undo. This is a bounded local candidate, not feature-standard certification. Hosted, human acceptance and independent review NOT RUN.
+
+Hygiene also mistook an escaped newline followed by Flask @app.route for an email; the exact false positive is allowed. Initial tests preceded tracking the public files, so later checks exposed the attribution and decorator failures. Commit separation went wrong: review includes gate CLI wiring before the gate module commit. Intermediate commits are not independently usable; final-tree checks are authoritative.
