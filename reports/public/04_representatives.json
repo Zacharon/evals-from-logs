@@ -1,0 +1,46 @@
+{
+ "stage": "sample",
+ "params": {
+  "max_per_cluster": 3
+ },
+ "clusters": [
+  {
+   "cluster_id": "c001",
+   "representatives": [
+    {
+     "record_id": "8607c450-ccfb-4c13-a96d-2e33db363f8e",
+     "role": "medoid",
+     "prompt": "Can you give me an example of a python script that opens an api point and serves a string?"
+    },
+    {
+     "record_id": "a2858362-efa0-4100-a11b-31c2b4e22a47",
+     "role": "edge",
+     "prompt": "How can I learn to optimize my webpage for search engines?"
+    },
+    {
+     "record_id": "19cb94ab-d6ab-4dbd-b408-70ffbd9b595c",
+     "role": "edge",
+     "prompt": "I want to start doing astrophotography as a hobby, any suggestions what could i do?"
+    }
+   ]
+  },
+  {
+   "cluster_id": "c002",
+   "representatives": [
+    {
+     "record_id": "7b59d46a-0b98-4779-9519-f8c46523538d",
+     "role": "medoid",
+     "prompt": "Is it normal to have a dark ring around the iris of my eye?"
+    },
+    {
+     "record_id": "801ec3ef-bf69-4b2d-81a2-411dc14777fd",
+     "role": "edge",
+     "prompt": "[lyrics] of the verse go like this: “The sun is up, the sky is blue, it’s beautiful and so are you.” Which song is that and who is the author of the [lyrics]?"
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "representatives": 5
+ }
+}

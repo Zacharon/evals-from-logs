@@ -1,0 +1,7 @@
+{
+  "source": "https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/",
+  "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+  "license": "Apache-2.0",
+  "checked": "2026-11-11",
+  "selection": "first 40 English non-synthetic root prompt/assistant pairs in ready export; not random; human crowdsourced conversations, not production logs"
+}

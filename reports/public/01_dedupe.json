@@ -1,0 +1,186 @@
+{
+ "stage": "dedupe",
+ "params": {
+  "near_threshold": 0.72,
+  "shingle_chars": 3
+ },
+ "input_records": 40,
+ "groups": [
+  {
+   "canonical_id": "c8e83833-ecbc-44fe-b6db-735228c25a1c",
+   "member_ids": [
+    "c8e83833-ecbc-44fe-b6db-735228c25a1c",
+    "343ee2d4-87ae-41fd-a768-bdd65959dc4a",
+    "636dd191-50df-4894-ba9a-cd7f00767258"
+   ],
+   "exact_ids": [
+    "343ee2d4-87ae-41fd-a768-bdd65959dc4a",
+    "636dd191-50df-4894-ba9a-cd7f00767258"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "e8ca4e06-a584-4001-8594-5f633e06fa91",
+   "member_ids": [
+    "e8ca4e06-a584-4001-8594-5f633e06fa91",
+    "07efcd24-46b9-442a-8bd2-c90b147a0eb1",
+    "d2a39c6a-934b-4912-b02e-e1e463939eb7"
+   ],
+   "exact_ids": [
+    "07efcd24-46b9-442a-8bd2-c90b147a0eb1",
+    "d2a39c6a-934b-4912-b02e-e1e463939eb7"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "19cb94ab-d6ab-4dbd-b408-70ffbd9b595c",
+   "member_ids": [
+    "19cb94ab-d6ab-4dbd-b408-70ffbd9b595c",
+    "71f2a9a0-bf13-477c-87bc-347b190f2fa0",
+    "ff491afe-e26b-45f3-a84a-ed6248a3cb05"
+   ],
+   "exact_ids": [
+    "71f2a9a0-bf13-477c-87bc-347b190f2fa0",
+    "ff491afe-e26b-45f3-a84a-ed6248a3cb05"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "8607c450-ccfb-4c13-a96d-2e33db363f8e",
+   "member_ids": [
+    "8607c450-ccfb-4c13-a96d-2e33db363f8e",
+    "74565b93-672e-4430-92c8-86e7c281a58f",
+    "002696aa-b44b-4f18-b243-0ef7d9fccc25"
+   ],
+   "exact_ids": [
+    "74565b93-672e-4430-92c8-86e7c281a58f",
+    "002696aa-b44b-4f18-b243-0ef7d9fccc25"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "a2858362-efa0-4100-a11b-31c2b4e22a47",
+   "member_ids": [
+    "a2858362-efa0-4100-a11b-31c2b4e22a47",
+    "66483ff6-5e56-4721-a98e-57649ae28e45"
+   ],
+   "exact_ids": [
+    "66483ff6-5e56-4721-a98e-57649ae28e45"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "cd7301e8-8bd4-4794-acbc-bf891bfd0700",
+   "member_ids": [
+    "cd7301e8-8bd4-4794-acbc-bf891bfd0700",
+    "ef07b201-13ba-4743-beb8-b72dfe3fd283",
+    "9a668fe8-a831-48e6-968b-55fdd5b25283",
+    "566e2b5f-34b0-4795-988c-f60a17a8acfd"
+   ],
+   "exact_ids": [
+    "ef07b201-13ba-4743-beb8-b72dfe3fd283",
+    "9a668fe8-a831-48e6-968b-55fdd5b25283",
+    "566e2b5f-34b0-4795-988c-f60a17a8acfd"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "e85fcd36-a1d7-4e0d-968d-8e3ec054f683",
+   "member_ids": [
+    "e85fcd36-a1d7-4e0d-968d-8e3ec054f683",
+    "dd4593bc-fe55-4082-9fb5-a343b52b519f",
+    "4af8c2e3-9d57-446d-a7df-4603cb345379"
+   ],
+   "exact_ids": [
+    "dd4593bc-fe55-4082-9fb5-a343b52b519f",
+    "4af8c2e3-9d57-446d-a7df-4603cb345379"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "601b85df-282f-4989-a0a0-e323b91b9e78",
+   "member_ids": [
+    "601b85df-282f-4989-a0a0-e323b91b9e78",
+    "f49d6749-9049-4aeb-87d5-97f9998ed340",
+    "b795baaa-e277-4c7d-b4f7-d1c0556310b9"
+   ],
+   "exact_ids": [
+    "f49d6749-9049-4aeb-87d5-97f9998ed340",
+    "b795baaa-e277-4c7d-b4f7-d1c0556310b9"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "ac325f76-024c-43d6-91fc-b167abc6d56e",
+   "member_ids": [
+    "ac325f76-024c-43d6-91fc-b167abc6d56e",
+    "a2b0563b-562c-408b-a731-3a6e8a6d70c3",
+    "4cdc3963-142e-425b-a08c-4d6b63114a00"
+   ],
+   "exact_ids": [
+    "a2b0563b-562c-408b-a731-3a6e8a6d70c3",
+    "4cdc3963-142e-425b-a08c-4d6b63114a00"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "976893a1-416c-448d-84e4-7ee0311b6809",
+   "member_ids": [
+    "976893a1-416c-448d-84e4-7ee0311b6809",
+    "a7ee4c4e-8636-4edb-a1ea-ad7b823e8e78",
+    "7719e937-c20e-422f-9570-51e3e6e0ad31"
+   ],
+   "exact_ids": [
+    "a7ee4c4e-8636-4edb-a1ea-ad7b823e8e78",
+    "7719e937-c20e-422f-9570-51e3e6e0ad31"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "801ec3ef-bf69-4b2d-81a2-411dc14777fd",
+   "member_ids": [
+    "801ec3ef-bf69-4b2d-81a2-411dc14777fd",
+    "5b12b4e8-7235-4c87-a159-b06ddfe0fb02",
+    "ba00b10e-87e8-44fb-b815-997e18469239",
+    "b308b1f0-861a-4774-81f4-3780eedf2f96"
+   ],
+   "exact_ids": [
+    "5b12b4e8-7235-4c87-a159-b06ddfe0fb02",
+    "ba00b10e-87e8-44fb-b815-997e18469239",
+    "b308b1f0-861a-4774-81f4-3780eedf2f96"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "7b59d46a-0b98-4779-9519-f8c46523538d",
+   "member_ids": [
+    "7b59d46a-0b98-4779-9519-f8c46523538d",
+    "7e72c5d1-2693-4f68-8e54-6429427a95f8",
+    "d1512656-2eda-4c95-b153-40f21018852d"
+   ],
+   "exact_ids": [
+    "7e72c5d1-2693-4f68-8e54-6429427a95f8",
+    "d1512656-2eda-4c95-b153-40f21018852d"
+   ],
+   "near_ids": []
+  },
+  {
+   "canonical_id": "e34287b8-96c8-43ca-ace8-10c2804981e2",
+   "member_ids": [
+    "e34287b8-96c8-43ca-ace8-10c2804981e2",
+    "f1afe1de-f7ff-4da4-ac4f-5455d7b2eaec",
+    "2aabc935-1087-433f-bd34-587b281139e3"
+   ],
+   "exact_ids": [
+    "f1afe1de-f7ff-4da4-ac4f-5455d7b2eaec",
+    "2aabc935-1087-433f-bd34-587b281139e3"
+   ],
+   "near_ids": []
+  }
+ ],
+ "stats": {
+  "groups": 13,
+  "exact_duplicates": 27,
+  "near_duplicates": 0
+ }
+}
