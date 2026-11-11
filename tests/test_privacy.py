@@ -51,6 +51,10 @@ def test_committed_files_name_nothing_private():
 def test_committed_emails_use_reserved_domains_only():
     for path in tracked_files():
         for match in EMAIL.findall(path.read_text(encoding="utf-8", errors="ignore")):
+            if path == ROOT / "data/public/SOURCE_README.md" and match == "open-assistant@laion.ai":
+                continue  # published upstream project contact in pinned attribution
+            if match == "n@app.route" and (path.is_relative_to(ROOT / "data/public") or path.is_relative_to(ROOT / "reports/public")):
+                continue  # escaped newline followed by Flask decorator, not email
             assert match.endswith(ALLOWED_EMAIL_DOMAINS) or path.suffix == ".py", f"{match} in {path.name}"
 
 

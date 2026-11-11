@@ -1,0 +1,120 @@
+{
+ "suite": "oasst1",
+ "suite_status": "DRAFT - needs human review",
+ "model": "mock-echo",
+ "tests": 5,
+ "passed": 0,
+ "errors": 0,
+ "pass_rate": 0.0,
+ "traffic_weighted_pass_rate": 0.0,
+ "failed_checks": {
+  "must_mention": 5
+ },
+ "results": [
+  {
+   "id": "c001-t1",
+   "response": "Can you give me an example of a python script that opens an api point and serves a string?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "use"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c001-t2",
+   "response": "How can I learn to optimize my webpage for search engines?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "use"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c001-t3",
+   "response": "I want to start doing astrophotography as a hobby, any suggestions what could i do?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "use"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c002-t1",
+   "response": "Is it normal to have a dark ring around the iris of my eye?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "beatles"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c002-t2",
+   "response": "[lyrics] of the verse go like this: “The sun is up, the sky is blue, it’s beautiful and so are you.” Which song is that and who is the author of the [lyrics]?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "beatles"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  }
+ ]
+}
