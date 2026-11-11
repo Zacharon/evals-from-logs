@@ -10,6 +10,21 @@ def pct(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
+def render_gate(result: dict) -> str:
+    """Show the compared rates and the regression decision."""
+    verdict = "PASS" if result["ok"] else "FAIL"
+    return f"Gate {verdict}: baseline {pct(result['baseline'])}, current {pct(result['current'])}"
+
+
+def render_review(result: dict) -> str:
+    """Show the saved decision and the revision needed for the next edit."""
+    return "\n".join([
+        f"Recorded {result['decision']} for test {result['id']}",
+        f"Suite SHA256: {result['revision']}",
+        "Reviewer labels are local and unauthenticated; this does not establish human grading.",
+    ])
+
+
 def render_mine(result: dict) -> str:
     stats = result["stats"]
     lines = [

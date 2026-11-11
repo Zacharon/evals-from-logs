@@ -15,3 +15,13 @@ Initial default-temp tests failed on Windows permissions. An earlier full run fa
 NOT RUN: browser rendering, GitHub Pages, hosted CI, real model on public sample, human rubric grading, labelled coverage, independent review. No recording tool was configured; TRANSCRIPT.txt captures actual output instead of a GIF. No push or publishing occurred.
 
 Owner decisions remain open: accept the changed-measure framing; supply private production logs; personally review rubrics. Public crowdsourced examples do not settle those decisions.
+
+
+## Review/gate follow-up, 2026-11-11
+
+- History note: commit `0189202` wires the gate module before `27ba9c8` adds it; history is preserved, so those intermediate commits are not independently usable.
+- The unmodified baseline command `.venv/Scripts/python.exe -m pytest -q` failed here: 128 passed, 27 setup errors, with Windows temp/cache permission errors. A first focused attempt also failed setup because its `runs/` parent did not exist. Creating that ignored parent and choosing a fresh basetemp fixed setup; no product code change was needed for either environment failure.
+- `.venv/Scripts/python.exe -m pytest tests/test_review.py tests/test_gate.py -q -p no:cacheprovider --basetemp=runs/test-review-gate-02`: 50 passed. Covers text/JSON outcomes, unknown ids, stale digests, edit arguments, malformed rubrics/files, rejected runs, comparison identities/rates and temp cleanup on injected conflict, partial write and replacement failure.
+- The supplied Claude review of GPT-written work is recorded under reviewer findings in DIRECTION.md. No new independent agent or human review was run.
+
+- Core follow-up full suite: `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=runs/test-core-02`: 203 passed in 136.71 seconds. A preceding run had 202 passed and one hygiene failure on an upstream public Windows path; the public fetcher now documents narrow path redaction instead of weakening the test.

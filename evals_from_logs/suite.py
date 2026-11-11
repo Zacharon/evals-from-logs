@@ -65,9 +65,14 @@ def validate_suite(suite: object) -> dict:
         if not isinstance(rubric, dict) or rubric.get("required_behaviour") not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
         must = rubric.get("must_mention", {"terms": [], "min_match": 0})
-        if not isinstance(must.get("terms"), list) or not isinstance(must.get("min_match"), int):
+        if not isinstance(must, dict) or not isinstance(must.get("terms"), list) or type(must.get("min_match")) is not int:
             raise InputError(f"{where}: rubric.must_mention needs 'terms' and integer 'min_match'")
-        for item in rubric.get("forbidden_patterns", []):
+        if any(not isinstance(term, str) for term in must["terms"]) or not 0 <= must["min_match"] <= len(must["terms"]):
+            raise InputError(f"{where}: rubric.must_mention needs string terms and a feasible min_match")
+        patterns = rubric.get("forbidden_patterns", [])
+        if not isinstance(patterns, list):
+            raise InputError(f"{where}: rubric.forbidden_patterns must be a list")
+        for item in patterns:
             try:
                 re.compile(item["pattern"])
             except (re.error, KeyError, TypeError) as exc:
