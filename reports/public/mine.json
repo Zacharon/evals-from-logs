@@ -1,0 +1,27 @@
+{
+ "inputs": [
+  "oasst1.jsonl"
+ ],
+ "suite_path": "reports/public/06_suite.json",
+ "artifacts": {
+  "dedupe": "reports/public/01_dedupe.json",
+  "scrub": "reports/public/02_pii_scrub.json",
+  "cluster": "reports/public/03_clusters.json",
+  "sample": "reports/public/04_representatives.json",
+  "rubrics": "reports/public/05_rubrics.json",
+  "suite": "reports/public/06_suite.json"
+ },
+ "skipped_lines": [],
+ "stats": {
+  "records": 300,
+  "skipped": 0,
+  "groups": 300,
+  "exact_duplicates": 0,
+  "near_duplicates": 0,
+  "clusters": 156,
+  "singletons": 72,
+  "tests": 169,
+  "tests_without_content_terms": 89,
+  "responses_excluded": 28
+ }
+}

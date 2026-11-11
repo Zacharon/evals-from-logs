@@ -1,0 +1,4 @@
+INCOMPLETE attempt: the existing adapter used no output-token cap. The client was cancelled after very slow progress. No Ollama server or resident model was stopped or unloaded. No result file or score was produced; progress lines do not prove successful responses. The later capped run is separate evidence.
+
+Model request 1/169 finished
+Model request 2/169 finished

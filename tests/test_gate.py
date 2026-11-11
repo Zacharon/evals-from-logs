@@ -59,6 +59,7 @@ def test_gate_refuses_missing_or_malformed_file(tmp_path, capsys, content, side)
     {"tests": 0, "results": []}, {"results": []}, {"tests": 2},
     {"pass_rate": -0.1}, {"pass_rate": 1.1}, {"pass_rate": float("nan")},
     {"pass_rate": float("inf")}, {"pass_rate": True},
+    {"pass_rate": 10 ** 400},
 ])
 def test_gate_refuses_empty_or_invalid_run(tmp_path, capsys, changes):
     base = write_run(tmp_path / "base.json")

@@ -88,7 +88,7 @@ There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/mod
 
 Set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
 
-The LLM path was run live once, on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo and tests never call a real model.
+The first successful LLM smoke check was run on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo and tests never call a real model.
 
 ## Results on SYNTHETIC data
 
@@ -182,10 +182,17 @@ MIT License. See [LICENSE](LICENSE).
 
 During this extension, the public export omitted root parent IDs (fetcher failed with KeyError); Windows default decoding failed on human text (explicit UTF-8 fixed it); pytest temp permissions required a fresh Workspace temp directory. These are builder findings, not owner corrections.
 
-The public run has 40 records, 27 exact duplicates, 13 groups, 2 clusters, 5 drafts, 13 excluded responses, and zero thin non-refusal drafts. Echo passes 0/5. No intent labels, human grading, or real-model accuracy are claimed. Sequential sampling over alternative answers is narrow and clustering two broad groups does not establish useful intent separation.
+<!-- public-numbers:start (written by scripts.build_public_demo) -->
+The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 89 thin non-refusal drafts. Echo passes 84/169 (49.7%), with 0 model errors. This exposes weak checks; it does not establish accuracy or coverage.
+
+Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
+
+No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. No resident model was stopped or unloaded.
+No human rubric grading, labelled intent coverage or owner production-log result is claimed.
+<!-- public-numbers:end -->
 
 Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
 
 Store a run with `run --out baseline.json`; compare with `python -m evals_from_logs gate --baseline baseline.json --current current.json [--json]`. A lower pass rate exits 1; equal rates exit 0. Test IDs must match; this does not fingerprint prompt/rubric contents, so keep the suite fixed.
 
-Rebuild the page: `python -m scripts.build_public_demo`. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
+Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, echo control, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).

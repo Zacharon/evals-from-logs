@@ -4,129 +4,3210 @@
  "response_weight": 0.5,
  "selection": {
   "rule": "highest silhouette over k = 2..n-1; reads no labels",
-  "chosen_k": 2,
+  "chosen_k": 156,
   "candidates": [
    {
     "k": 2,
-    "silhouette": 0.015907
+    "silhouette": 0.009099
    },
    {
     "k": 3,
-    "silhouette": 0.011414
+    "silhouette": 0.006708
    },
    {
     "k": 4,
-    "silhouette": 0.011075
+    "silhouette": 0.004926
    },
    {
     "k": 5,
-    "silhouette": 0.01209
+    "silhouette": 0.003195
    },
    {
     "k": 6,
-    "silhouette": 0.011826
+    "silhouette": 0.001484
    },
    {
     "k": 7,
-    "silhouette": 0.010675
+    "silhouette": 0.000645
    },
    {
     "k": 8,
-    "silhouette": 0.009133
+    "silhouette": 0.000423
    },
    {
     "k": 9,
-    "silhouette": 0.008943
+    "silhouette": -3.9e-05
    },
    {
     "k": 10,
-    "silhouette": 0.007309
+    "silhouette": 0.000374
    },
    {
     "k": 11,
-    "silhouette": 0.006078
+    "silhouette": 0.000165
    },
    {
     "k": 12,
-    "silhouette": 0.011922
+    "silhouette": -0.000231
+   },
+   {
+    "k": 13,
+    "silhouette": -0.000426
+   },
+   {
+    "k": 14,
+    "silhouette": -0.000891
+   },
+   {
+    "k": 15,
+    "silhouette": -0.000555
+   },
+   {
+    "k": 16,
+    "silhouette": -0.000665
+   },
+   {
+    "k": 17,
+    "silhouette": -0.000363
+   },
+   {
+    "k": 18,
+    "silhouette": 2.9e-05
+   },
+   {
+    "k": 19,
+    "silhouette": 0.000383
+   },
+   {
+    "k": 20,
+    "silhouette": -0.000618
+   },
+   {
+    "k": 21,
+    "silhouette": 0.000815
+   },
+   {
+    "k": 22,
+    "silhouette": 0.001304
+   },
+   {
+    "k": 23,
+    "silhouette": 0.001239
+   },
+   {
+    "k": 24,
+    "silhouette": 0.002348
+   },
+   {
+    "k": 25,
+    "silhouette": 0.003705
+   },
+   {
+    "k": 26,
+    "silhouette": 0.003789
+   },
+   {
+    "k": 27,
+    "silhouette": 0.003839
+   },
+   {
+    "k": 28,
+    "silhouette": 0.003203
+   },
+   {
+    "k": 29,
+    "silhouette": 0.003129
+   },
+   {
+    "k": 30,
+    "silhouette": 0.003346
+   },
+   {
+    "k": 31,
+    "silhouette": 0.003919
+   },
+   {
+    "k": 32,
+    "silhouette": 0.004537
+   },
+   {
+    "k": 33,
+    "silhouette": 0.004385
+   },
+   {
+    "k": 34,
+    "silhouette": 0.004513
+   },
+   {
+    "k": 35,
+    "silhouette": 0.006204
+   },
+   {
+    "k": 36,
+    "silhouette": 0.006831
+   },
+   {
+    "k": 37,
+    "silhouette": 0.00654
+   },
+   {
+    "k": 38,
+    "silhouette": 0.007432
+   },
+   {
+    "k": 39,
+    "silhouette": 0.008638
+   },
+   {
+    "k": 40,
+    "silhouette": 0.008532
+   },
+   {
+    "k": 41,
+    "silhouette": 0.007917
+   },
+   {
+    "k": 42,
+    "silhouette": 0.008167
+   },
+   {
+    "k": 43,
+    "silhouette": 0.0082
+   },
+   {
+    "k": 44,
+    "silhouette": 0.009084
+   },
+   {
+    "k": 45,
+    "silhouette": 0.009474
+   },
+   {
+    "k": 46,
+    "silhouette": 0.009862
+   },
+   {
+    "k": 47,
+    "silhouette": 0.010588
+   },
+   {
+    "k": 48,
+    "silhouette": 0.010522
+   },
+   {
+    "k": 49,
+    "silhouette": 0.011578
+   },
+   {
+    "k": 50,
+    "silhouette": 0.011473
+   },
+   {
+    "k": 51,
+    "silhouette": 0.012077
+   },
+   {
+    "k": 52,
+    "silhouette": 0.012415
+   },
+   {
+    "k": 53,
+    "silhouette": 0.012135
+   },
+   {
+    "k": 54,
+    "silhouette": 0.012399
+   },
+   {
+    "k": 55,
+    "silhouette": 0.012305
+   },
+   {
+    "k": 56,
+    "silhouette": 0.012481
+   },
+   {
+    "k": 57,
+    "silhouette": 0.012002
+   },
+   {
+    "k": 58,
+    "silhouette": 0.012343
+   },
+   {
+    "k": 59,
+    "silhouette": 0.013171
+   },
+   {
+    "k": 60,
+    "silhouette": 0.013667
+   },
+   {
+    "k": 61,
+    "silhouette": 0.015034
+   },
+   {
+    "k": 62,
+    "silhouette": 0.015279
+   },
+   {
+    "k": 63,
+    "silhouette": 0.014631
+   },
+   {
+    "k": 64,
+    "silhouette": 0.014836
+   },
+   {
+    "k": 65,
+    "silhouette": 0.014543
+   },
+   {
+    "k": 66,
+    "silhouette": 0.014039
+   },
+   {
+    "k": 67,
+    "silhouette": 0.014913
+   },
+   {
+    "k": 68,
+    "silhouette": 0.015776
+   },
+   {
+    "k": 69,
+    "silhouette": 0.015558
+   },
+   {
+    "k": 70,
+    "silhouette": 0.016301
+   },
+   {
+    "k": 71,
+    "silhouette": 0.016737
+   },
+   {
+    "k": 72,
+    "silhouette": 0.017211
+   },
+   {
+    "k": 73,
+    "silhouette": 0.016987
+   },
+   {
+    "k": 74,
+    "silhouette": 0.017147
+   },
+   {
+    "k": 75,
+    "silhouette": 0.017379
+   },
+   {
+    "k": 76,
+    "silhouette": 0.017364
+   },
+   {
+    "k": 77,
+    "silhouette": 0.017577
+   },
+   {
+    "k": 78,
+    "silhouette": 0.017594
+   },
+   {
+    "k": 79,
+    "silhouette": 0.017472
+   },
+   {
+    "k": 80,
+    "silhouette": 0.018501
+   },
+   {
+    "k": 81,
+    "silhouette": 0.018302
+   },
+   {
+    "k": 82,
+    "silhouette": 0.018396
+   },
+   {
+    "k": 83,
+    "silhouette": 0.019378
+   },
+   {
+    "k": 84,
+    "silhouette": 0.019265
+   },
+   {
+    "k": 85,
+    "silhouette": 0.020052
+   },
+   {
+    "k": 86,
+    "silhouette": 0.020209
+   },
+   {
+    "k": 87,
+    "silhouette": 0.020282
+   },
+   {
+    "k": 88,
+    "silhouette": 0.020156
+   },
+   {
+    "k": 89,
+    "silhouette": 0.020688
+   },
+   {
+    "k": 90,
+    "silhouette": 0.021029
+   },
+   {
+    "k": 91,
+    "silhouette": 0.02052
+   },
+   {
+    "k": 92,
+    "silhouette": 0.020715
+   },
+   {
+    "k": 93,
+    "silhouette": 0.020567
+   },
+   {
+    "k": 94,
+    "silhouette": 0.020736
+   },
+   {
+    "k": 95,
+    "silhouette": 0.021086
+   },
+   {
+    "k": 96,
+    "silhouette": 0.02099
+   },
+   {
+    "k": 97,
+    "silhouette": 0.020938
+   },
+   {
+    "k": 98,
+    "silhouette": 0.020985
+   },
+   {
+    "k": 99,
+    "silhouette": 0.020748
+   },
+   {
+    "k": 100,
+    "silhouette": 0.020742
+   },
+   {
+    "k": 101,
+    "silhouette": 0.021397
+   },
+   {
+    "k": 102,
+    "silhouette": 0.021248
+   },
+   {
+    "k": 103,
+    "silhouette": 0.021863
+   },
+   {
+    "k": 104,
+    "silhouette": 0.02243
+   },
+   {
+    "k": 105,
+    "silhouette": 0.022863
+   },
+   {
+    "k": 106,
+    "silhouette": 0.023188
+   },
+   {
+    "k": 107,
+    "silhouette": 0.022777
+   },
+   {
+    "k": 108,
+    "silhouette": 0.023073
+   },
+   {
+    "k": 109,
+    "silhouette": 0.02352
+   },
+   {
+    "k": 110,
+    "silhouette": 0.023629
+   },
+   {
+    "k": 111,
+    "silhouette": 0.023034
+   },
+   {
+    "k": 112,
+    "silhouette": 0.022939
+   },
+   {
+    "k": 113,
+    "silhouette": 0.02269
+   },
+   {
+    "k": 114,
+    "silhouette": 0.022965
+   },
+   {
+    "k": 115,
+    "silhouette": 0.023075
+   },
+   {
+    "k": 116,
+    "silhouette": 0.022633
+   },
+   {
+    "k": 117,
+    "silhouette": 0.022246
+   },
+   {
+    "k": 118,
+    "silhouette": 0.022282
+   },
+   {
+    "k": 119,
+    "silhouette": 0.022244
+   },
+   {
+    "k": 120,
+    "silhouette": 0.022329
+   },
+   {
+    "k": 121,
+    "silhouette": 0.023041
+   },
+   {
+    "k": 122,
+    "silhouette": 0.023047
+   },
+   {
+    "k": 123,
+    "silhouette": 0.022697
+   },
+   {
+    "k": 124,
+    "silhouette": 0.022539
+   },
+   {
+    "k": 125,
+    "silhouette": 0.022934
+   },
+   {
+    "k": 126,
+    "silhouette": 0.022989
+   },
+   {
+    "k": 127,
+    "silhouette": 0.023188
+   },
+   {
+    "k": 128,
+    "silhouette": 0.022909
+   },
+   {
+    "k": 129,
+    "silhouette": 0.023224
+   },
+   {
+    "k": 130,
+    "silhouette": 0.02313
+   },
+   {
+    "k": 131,
+    "silhouette": 0.023551
+   },
+   {
+    "k": 132,
+    "silhouette": 0.023222
+   },
+   {
+    "k": 133,
+    "silhouette": 0.023261
+   },
+   {
+    "k": 134,
+    "silhouette": 0.023402
+   },
+   {
+    "k": 135,
+    "silhouette": 0.023229
+   },
+   {
+    "k": 136,
+    "silhouette": 0.023095
+   },
+   {
+    "k": 137,
+    "silhouette": 0.023025
+   },
+   {
+    "k": 138,
+    "silhouette": 0.022738
+   },
+   {
+    "k": 139,
+    "silhouette": 0.023187
+   },
+   {
+    "k": 140,
+    "silhouette": 0.023526
+   },
+   {
+    "k": 141,
+    "silhouette": 0.023328
+   },
+   {
+    "k": 142,
+    "silhouette": 0.023132
+   },
+   {
+    "k": 143,
+    "silhouette": 0.02377
+   },
+   {
+    "k": 144,
+    "silhouette": 0.024386
+   },
+   {
+    "k": 145,
+    "silhouette": 0.024212
+   },
+   {
+    "k": 146,
+    "silhouette": 0.024582
+   },
+   {
+    "k": 147,
+    "silhouette": 0.024503
+   },
+   {
+    "k": 148,
+    "silhouette": 0.024462
+   },
+   {
+    "k": 149,
+    "silhouette": 0.024702
+   },
+   {
+    "k": 150,
+    "silhouette": 0.025268
+   },
+   {
+    "k": 151,
+    "silhouette": 0.025824
+   },
+   {
+    "k": 152,
+    "silhouette": 0.025875
+   },
+   {
+    "k": 153,
+    "silhouette": 0.026635
+   },
+   {
+    "k": 154,
+    "silhouette": 0.026587
+   },
+   {
+    "k": 155,
+    "silhouette": 0.026678
+   },
+   {
+    "k": 156,
+    "silhouette": 0.026759
+   },
+   {
+    "k": 157,
+    "silhouette": 0.026709
+   },
+   {
+    "k": 158,
+    "silhouette": 0.026552
+   },
+   {
+    "k": 159,
+    "silhouette": 0.026394
+   },
+   {
+    "k": 160,
+    "silhouette": 0.026153
+   },
+   {
+    "k": 161,
+    "silhouette": 0.026395
+   },
+   {
+    "k": 162,
+    "silhouette": 0.026309
+   },
+   {
+    "k": 163,
+    "silhouette": 0.02671
+   },
+   {
+    "k": 164,
+    "silhouette": 0.026542
+   },
+   {
+    "k": 165,
+    "silhouette": 0.026534
+   },
+   {
+    "k": 166,
+    "silhouette": 0.026552
+   },
+   {
+    "k": 167,
+    "silhouette": 0.026458
+   },
+   {
+    "k": 168,
+    "silhouette": 0.026076
+   },
+   {
+    "k": 169,
+    "silhouette": 0.025983
+   },
+   {
+    "k": 170,
+    "silhouette": 0.025963
+   },
+   {
+    "k": 171,
+    "silhouette": 0.025778
+   },
+   {
+    "k": 172,
+    "silhouette": 0.025882
+   },
+   {
+    "k": 173,
+    "silhouette": 0.025773
+   },
+   {
+    "k": 174,
+    "silhouette": 0.02543
+   },
+   {
+    "k": 175,
+    "silhouette": 0.025321
+   },
+   {
+    "k": 176,
+    "silhouette": 0.025148
+   },
+   {
+    "k": 177,
+    "silhouette": 0.025041
+   },
+   {
+    "k": 178,
+    "silhouette": 0.025007
+   },
+   {
+    "k": 179,
+    "silhouette": 0.025683
+   },
+   {
+    "k": 180,
+    "silhouette": 0.02559
+   },
+   {
+    "k": 181,
+    "silhouette": 0.026565
+   },
+   {
+    "k": 182,
+    "silhouette": 0.02644
+   },
+   {
+    "k": 183,
+    "silhouette": 0.026446
+   },
+   {
+    "k": 184,
+    "silhouette": 0.026551
+   },
+   {
+    "k": 185,
+    "silhouette": 0.026555
+   },
+   {
+    "k": 186,
+    "silhouette": 0.026395
+   },
+   {
+    "k": 187,
+    "silhouette": 0.026198
+   },
+   {
+    "k": 188,
+    "silhouette": 0.02592
+   },
+   {
+    "k": 189,
+    "silhouette": 0.025966
+   },
+   {
+    "k": 190,
+    "silhouette": 0.025657
+   },
+   {
+    "k": 191,
+    "silhouette": 0.025441
+   },
+   {
+    "k": 192,
+    "silhouette": 0.025423
+   },
+   {
+    "k": 193,
+    "silhouette": 0.025234
+   },
+   {
+    "k": 194,
+    "silhouette": 0.025007
+   },
+   {
+    "k": 195,
+    "silhouette": 0.024977
+   },
+   {
+    "k": 196,
+    "silhouette": 0.024888
+   },
+   {
+    "k": 197,
+    "silhouette": 0.024747
+   },
+   {
+    "k": 198,
+    "silhouette": 0.024939
+   },
+   {
+    "k": 199,
+    "silhouette": 0.024805
+   },
+   {
+    "k": 200,
+    "silhouette": 0.024521
+   },
+   {
+    "k": 201,
+    "silhouette": 0.024575
+   },
+   {
+    "k": 202,
+    "silhouette": 0.024977
+   },
+   {
+    "k": 203,
+    "silhouette": 0.024795
+   },
+   {
+    "k": 204,
+    "silhouette": 0.024796
+   },
+   {
+    "k": 205,
+    "silhouette": 0.024933
+   },
+   {
+    "k": 206,
+    "silhouette": 0.02514
+   },
+   {
+    "k": 207,
+    "silhouette": 0.025014
+   },
+   {
+    "k": 208,
+    "silhouette": 0.025262
+   },
+   {
+    "k": 209,
+    "silhouette": 0.025046
+   },
+   {
+    "k": 210,
+    "silhouette": 0.025073
+   },
+   {
+    "k": 211,
+    "silhouette": 0.024913
+   },
+   {
+    "k": 212,
+    "silhouette": 0.024868
+   },
+   {
+    "k": 213,
+    "silhouette": 0.024778
+   },
+   {
+    "k": 214,
+    "silhouette": 0.024906
+   },
+   {
+    "k": 215,
+    "silhouette": 0.024967
+   },
+   {
+    "k": 216,
+    "silhouette": 0.02476
+   },
+   {
+    "k": 217,
+    "silhouette": 0.024416
+   },
+   {
+    "k": 218,
+    "silhouette": 0.024429
+   },
+   {
+    "k": 219,
+    "silhouette": 0.02482
+   },
+   {
+    "k": 220,
+    "silhouette": 0.024753
+   },
+   {
+    "k": 221,
+    "silhouette": 0.024838
+   },
+   {
+    "k": 222,
+    "silhouette": 0.025091
+   },
+   {
+    "k": 223,
+    "silhouette": 0.024975
+   },
+   {
+    "k": 224,
+    "silhouette": 0.02494
+   },
+   {
+    "k": 225,
+    "silhouette": 0.024819
+   },
+   {
+    "k": 226,
+    "silhouette": 0.024769
+   },
+   {
+    "k": 227,
+    "silhouette": 0.024487
+   },
+   {
+    "k": 228,
+    "silhouette": 0.024533
+   },
+   {
+    "k": 229,
+    "silhouette": 0.024293
+   },
+   {
+    "k": 230,
+    "silhouette": 0.024108
+   },
+   {
+    "k": 231,
+    "silhouette": 0.024047
+   },
+   {
+    "k": 232,
+    "silhouette": 0.023931
+   },
+   {
+    "k": 233,
+    "silhouette": 0.023761
+   },
+   {
+    "k": 234,
+    "silhouette": 0.023564
+   },
+   {
+    "k": 235,
+    "silhouette": 0.02343
+   },
+   {
+    "k": 236,
+    "silhouette": 0.023274
+   },
+   {
+    "k": 237,
+    "silhouette": 0.023203
+   },
+   {
+    "k": 238,
+    "silhouette": 0.023004
+   },
+   {
+    "k": 239,
+    "silhouette": 0.022793
+   },
+   {
+    "k": 240,
+    "silhouette": 0.022569
+   },
+   {
+    "k": 241,
+    "silhouette": 0.022318
+   },
+   {
+    "k": 242,
+    "silhouette": 0.022127
+   },
+   {
+    "k": 243,
+    "silhouette": 0.022053
+   },
+   {
+    "k": 244,
+    "silhouette": 0.021999
+   },
+   {
+    "k": 245,
+    "silhouette": 0.021875
+   },
+   {
+    "k": 246,
+    "silhouette": 0.02176
+   },
+   {
+    "k": 247,
+    "silhouette": 0.021543
+   },
+   {
+    "k": 248,
+    "silhouette": 0.021877
+   },
+   {
+    "k": 249,
+    "silhouette": 0.021902
+   },
+   {
+    "k": 250,
+    "silhouette": 0.02166
+   },
+   {
+    "k": 251,
+    "silhouette": 0.021522
+   },
+   {
+    "k": 252,
+    "silhouette": 0.021228
+   },
+   {
+    "k": 253,
+    "silhouette": 0.021242
+   },
+   {
+    "k": 254,
+    "silhouette": 0.02113
+   },
+   {
+    "k": 255,
+    "silhouette": 0.021002
+   },
+   {
+    "k": 256,
+    "silhouette": 0.020774
+   },
+   {
+    "k": 257,
+    "silhouette": 0.020395
+   },
+   {
+    "k": 258,
+    "silhouette": 0.020121
+   },
+   {
+    "k": 259,
+    "silhouette": 0.019872
+   },
+   {
+    "k": 260,
+    "silhouette": 0.019539
+   },
+   {
+    "k": 261,
+    "silhouette": 0.019019
+   },
+   {
+    "k": 262,
+    "silhouette": 0.018524
+   },
+   {
+    "k": 263,
+    "silhouette": 0.018208
+   },
+   {
+    "k": 264,
+    "silhouette": 0.018008
+   },
+   {
+    "k": 265,
+    "silhouette": 0.017643
+   },
+   {
+    "k": 266,
+    "silhouette": 0.017455
+   },
+   {
+    "k": 267,
+    "silhouette": 0.017313
+   },
+   {
+    "k": 268,
+    "silhouette": 0.017951
+   },
+   {
+    "k": 269,
+    "silhouette": 0.01775
+   },
+   {
+    "k": 270,
+    "silhouette": 0.017494
+   },
+   {
+    "k": 271,
+    "silhouette": 0.017082
+   },
+   {
+    "k": 272,
+    "silhouette": 0.016617
+   },
+   {
+    "k": 273,
+    "silhouette": 0.016231
+   },
+   {
+    "k": 274,
+    "silhouette": 0.016125
+   },
+   {
+    "k": 275,
+    "silhouette": 0.015691
+   },
+   {
+    "k": 276,
+    "silhouette": 0.015887
+   },
+   {
+    "k": 277,
+    "silhouette": 0.015741
+   },
+   {
+    "k": 278,
+    "silhouette": 0.015292
+   },
+   {
+    "k": 279,
+    "silhouette": 0.015448
+   },
+   {
+    "k": 280,
+    "silhouette": 0.01488
+   },
+   {
+    "k": 281,
+    "silhouette": 0.014454
+   },
+   {
+    "k": 282,
+    "silhouette": 0.01408
+   },
+   {
+    "k": 283,
+    "silhouette": 0.013544
+   },
+   {
+    "k": 284,
+    "silhouette": 0.012922
+   },
+   {
+    "k": 285,
+    "silhouette": 0.012321
+   },
+   {
+    "k": 286,
+    "silhouette": 0.012288
+   },
+   {
+    "k": 287,
+    "silhouette": 0.011849
+   },
+   {
+    "k": 288,
+    "silhouette": 0.011218
+   },
+   {
+    "k": 289,
+    "silhouette": 0.010482
+   },
+   {
+    "k": 290,
+    "silhouette": 0.010151
+   },
+   {
+    "k": 291,
+    "silhouette": 0.009552
+   },
+   {
+    "k": 292,
+    "silhouette": 0.009195
+   },
+   {
+    "k": 293,
+    "silhouette": 0.008791
+   },
+   {
+    "k": 294,
+    "silhouette": 0.007995
+   },
+   {
+    "k": 295,
+    "silhouette": 0.007631
+   },
+   {
+    "k": 296,
+    "silhouette": 0.006476
+   },
+   {
+    "k": 297,
+    "silhouette": 0.005163
+   },
+   {
+    "k": 298,
+    "silhouette": 0.003366
+   },
+   {
+    "k": 299,
+    "silhouette": 0.001189
    }
   ]
  },
  "clusters": [
   {
    "canonical_ids": [
-    "c8e83833-ecbc-44fe-b6db-735228c25a1c",
-    "e8ca4e06-a584-4001-8594-5f633e06fa91",
-    "19cb94ab-d6ab-4dbd-b408-70ffbd9b595c",
-    "8607c450-ccfb-4c13-a96d-2e33db363f8e",
-    "a2858362-efa0-4100-a11b-31c2b4e22a47",
-    "cd7301e8-8bd4-4794-acbc-bf891bfd0700",
-    "e85fcd36-a1d7-4e0d-968d-8e3ec054f683",
-    "601b85df-282f-4989-a0a0-e323b91b9e78",
-    "ac325f76-024c-43d6-91fc-b167abc6d56e",
-    "976893a1-416c-448d-84e4-7ee0311b6809",
-    "e34287b8-96c8-43ca-ace8-10c2804981e2"
+    "387315db-c364-4985-b308-01da3b17813e",
+    "0d74c6bf-f7f8-4fac-89d7-ed1661ebaf86",
+    "e9b0f983-dca0-4e90-9497-79a0fa0b6697",
+    "190ad9be-aa92-4797-b290-d9295c20d9f6",
+    "2e10588b-804d-45ff-ab9c-b6ca5a7910de",
+    "df089db8-1a24-4386-a327-cda8ca22a72d",
+    "316cef18-32c8-439c-8d30-a9f1c1008846",
+    "e0c8d606-8cb8-4b26-b574-176f8c376924"
    ],
    "record_ids": [
-    "c8e83833-ecbc-44fe-b6db-735228c25a1c",
-    "343ee2d4-87ae-41fd-a768-bdd65959dc4a",
-    "636dd191-50df-4894-ba9a-cd7f00767258",
-    "e8ca4e06-a584-4001-8594-5f633e06fa91",
-    "07efcd24-46b9-442a-8bd2-c90b147a0eb1",
-    "d2a39c6a-934b-4912-b02e-e1e463939eb7",
-    "19cb94ab-d6ab-4dbd-b408-70ffbd9b595c",
-    "71f2a9a0-bf13-477c-87bc-347b190f2fa0",
-    "ff491afe-e26b-45f3-a84a-ed6248a3cb05",
-    "8607c450-ccfb-4c13-a96d-2e33db363f8e",
-    "74565b93-672e-4430-92c8-86e7c281a58f",
-    "002696aa-b44b-4f18-b243-0ef7d9fccc25",
-    "a2858362-efa0-4100-a11b-31c2b4e22a47",
-    "66483ff6-5e56-4721-a98e-57649ae28e45",
-    "cd7301e8-8bd4-4794-acbc-bf891bfd0700",
-    "ef07b201-13ba-4743-beb8-b72dfe3fd283",
-    "9a668fe8-a831-48e6-968b-55fdd5b25283",
-    "566e2b5f-34b0-4795-988c-f60a17a8acfd",
-    "e85fcd36-a1d7-4e0d-968d-8e3ec054f683",
-    "dd4593bc-fe55-4082-9fb5-a343b52b519f",
-    "4af8c2e3-9d57-446d-a7df-4603cb345379",
-    "601b85df-282f-4989-a0a0-e323b91b9e78",
-    "f49d6749-9049-4aeb-87d5-97f9998ed340",
-    "b795baaa-e277-4c7d-b4f7-d1c0556310b9",
-    "ac325f76-024c-43d6-91fc-b167abc6d56e",
-    "a2b0563b-562c-408b-a731-3a6e8a6d70c3",
-    "4cdc3963-142e-425b-a08c-4d6b63114a00",
-    "976893a1-416c-448d-84e4-7ee0311b6809",
-    "a7ee4c4e-8636-4edb-a1ea-ad7b823e8e78",
-    "7719e937-c20e-422f-9570-51e3e6e0ad31",
-    "e34287b8-96c8-43ca-ace8-10c2804981e2",
-    "f1afe1de-f7ff-4da4-ac4f-5455d7b2eaec",
-    "2aabc935-1087-433f-bd34-587b281139e3"
+    "387315db-c364-4985-b308-01da3b17813e",
+    "0d74c6bf-f7f8-4fac-89d7-ed1661ebaf86",
+    "e9b0f983-dca0-4e90-9497-79a0fa0b6697",
+    "190ad9be-aa92-4797-b290-d9295c20d9f6",
+    "2e10588b-804d-45ff-ab9c-b6ca5a7910de",
+    "df089db8-1a24-4386-a327-cda8ca22a72d",
+    "316cef18-32c8-439c-8d30-a9f1c1008846",
+    "e0c8d606-8cb8-4b26-b574-176f8c376924"
    ],
-   "traffic": 33,
-   "traffic_share": 0.825,
+   "traffic": 8,
+   "traffic_share": 0.0267,
    "cluster_id": "c001"
   },
   {
    "canonical_ids": [
-    "801ec3ef-bf69-4b2d-81a2-411dc14777fd",
-    "7b59d46a-0b98-4779-9519-f8c46523538d"
+    "00937817-1046-439f-b542-112fcc1cd034",
+    "da6b9aba-1567-4315-901e-84c6bc3e0020",
+    "6c0fddff-07cf-44af-82b9-78b0f5b3d761",
+    "42440960-7576-4608-b6bc-c47c437aee33",
+    "2727615a-49f4-4f2c-9f59-0bc06c1ca71a",
+    "6fe712d6-381f-4dd0-bae7-7788f2cc8774"
    ],
    "record_ids": [
-    "801ec3ef-bf69-4b2d-81a2-411dc14777fd",
-    "5b12b4e8-7235-4c87-a159-b06ddfe0fb02",
-    "ba00b10e-87e8-44fb-b815-997e18469239",
-    "b308b1f0-861a-4774-81f4-3780eedf2f96",
-    "7b59d46a-0b98-4779-9519-f8c46523538d",
-    "7e72c5d1-2693-4f68-8e54-6429427a95f8",
-    "d1512656-2eda-4c95-b153-40f21018852d"
+    "00937817-1046-439f-b542-112fcc1cd034",
+    "da6b9aba-1567-4315-901e-84c6bc3e0020",
+    "6c0fddff-07cf-44af-82b9-78b0f5b3d761",
+    "42440960-7576-4608-b6bc-c47c437aee33",
+    "2727615a-49f4-4f2c-9f59-0bc06c1ca71a",
+    "6fe712d6-381f-4dd0-bae7-7788f2cc8774"
    ],
-   "traffic": 7,
-   "traffic_share": 0.175,
+   "traffic": 6,
+   "traffic_share": 0.02,
    "cluster_id": "c002"
+  },
+  {
+   "canonical_ids": [
+    "a30d2039-7378-4eff-abe8-74122e8dabc1",
+    "efdf276d-3f61-40a1-96b0-e4c898d54f84",
+    "1e1521a6-03a3-45cf-b321-53676d2bc7d5",
+    "51f31050-4b5a-40cb-b7d9-41ff1d92a257",
+    "9777bc9b-ef6a-43c1-b8a9-246517dcfc33",
+    "f740ed69-9294-485f-966f-df61f3bbb045"
+   ],
+   "record_ids": [
+    "a30d2039-7378-4eff-abe8-74122e8dabc1",
+    "efdf276d-3f61-40a1-96b0-e4c898d54f84",
+    "1e1521a6-03a3-45cf-b321-53676d2bc7d5",
+    "51f31050-4b5a-40cb-b7d9-41ff1d92a257",
+    "9777bc9b-ef6a-43c1-b8a9-246517dcfc33",
+    "f740ed69-9294-485f-966f-df61f3bbb045"
+   ],
+   "traffic": 6,
+   "traffic_share": 0.02,
+   "cluster_id": "c003"
+  },
+  {
+   "canonical_ids": [
+    "e9a3be40-09b0-4619-8f1c-be4fc1a93dde",
+    "1c9aa613-655e-4d14-8b67-1e8ae067d54c",
+    "e9a9225b-2872-4a3f-9576-ae900b3b2d79",
+    "07254dc6-f274-4696-8e05-1e342602e3a4",
+    "636609a6-6200-4757-896c-da2c0f85609f",
+    "175630b4-5bc0-48fe-a62a-6163e571af86"
+   ],
+   "record_ids": [
+    "e9a3be40-09b0-4619-8f1c-be4fc1a93dde",
+    "1c9aa613-655e-4d14-8b67-1e8ae067d54c",
+    "e9a9225b-2872-4a3f-9576-ae900b3b2d79",
+    "07254dc6-f274-4696-8e05-1e342602e3a4",
+    "636609a6-6200-4757-896c-da2c0f85609f",
+    "175630b4-5bc0-48fe-a62a-6163e571af86"
+   ],
+   "traffic": 6,
+   "traffic_share": 0.02,
+   "cluster_id": "c004"
+  },
+  {
+   "canonical_ids": [
+    "eedf7344-04da-4877-9ff4-4849af9ec1a4",
+    "2a81d3ca-b5c4-4820-a607-55eb520c8bc8",
+    "a287bfa2-b795-449e-a04c-f3853bfe15e6",
+    "78bd5e74-af1c-4062-b7ca-cda9ac4960ee",
+    "ec402d38-06a1-49d2-9aac-c17c32efa3c6",
+    "0aab9cfd-0d2e-4f14-bf02-12668cc9c474"
+   ],
+   "record_ids": [
+    "eedf7344-04da-4877-9ff4-4849af9ec1a4",
+    "2a81d3ca-b5c4-4820-a607-55eb520c8bc8",
+    "a287bfa2-b795-449e-a04c-f3853bfe15e6",
+    "78bd5e74-af1c-4062-b7ca-cda9ac4960ee",
+    "ec402d38-06a1-49d2-9aac-c17c32efa3c6",
+    "0aab9cfd-0d2e-4f14-bf02-12668cc9c474"
+   ],
+   "traffic": 6,
+   "traffic_share": 0.02,
+   "cluster_id": "c005"
+  },
+  {
+   "canonical_ids": [
+    "d14d9185-3738-4bde-a8e9-e06dd9316ed1",
+    "74df3889-cfe1-48fc-95d1-d83cca25eac0",
+    "2d27316c-1ee7-4d5a-a186-53894baa1a0e",
+    "ce46f934-2ca9-4228-b84a-0de00c181c01",
+    "546e4238-1938-4c27-8346-6b66f0f1a896"
+   ],
+   "record_ids": [
+    "d14d9185-3738-4bde-a8e9-e06dd9316ed1",
+    "74df3889-cfe1-48fc-95d1-d83cca25eac0",
+    "2d27316c-1ee7-4d5a-a186-53894baa1a0e",
+    "ce46f934-2ca9-4228-b84a-0de00c181c01",
+    "546e4238-1938-4c27-8346-6b66f0f1a896"
+   ],
+   "traffic": 5,
+   "traffic_share": 0.0167,
+   "cluster_id": "c006"
+  },
+  {
+   "canonical_ids": [
+    "e679e5ff-ef13-40a9-bfe4-d1419a654419",
+    "545501e4-05c6-45a2-b4eb-fd716f314abd",
+    "095c8872-ec47-4529-bf3f-9d461314c774",
+    "fcb78534-c63a-45fd-80de-884a814c55a5",
+    "0e3091d0-adde-4c3f-9af8-23afec70cfa4"
+   ],
+   "record_ids": [
+    "e679e5ff-ef13-40a9-bfe4-d1419a654419",
+    "545501e4-05c6-45a2-b4eb-fd716f314abd",
+    "095c8872-ec47-4529-bf3f-9d461314c774",
+    "fcb78534-c63a-45fd-80de-884a814c55a5",
+    "0e3091d0-adde-4c3f-9af8-23afec70cfa4"
+   ],
+   "traffic": 5,
+   "traffic_share": 0.0167,
+   "cluster_id": "c007"
+  },
+  {
+   "canonical_ids": [
+    "10b63fdd-c49b-42e1-93a8-1a98cc0601b9",
+    "e2392179-332a-4456-958b-3ae50f0405ed",
+    "07c493a7-35cb-422c-9223-ab4f19dd0878",
+    "4c98f200-9baa-4dd2-a454-9a99d28c6e5d"
+   ],
+   "record_ids": [
+    "10b63fdd-c49b-42e1-93a8-1a98cc0601b9",
+    "e2392179-332a-4456-958b-3ae50f0405ed",
+    "07c493a7-35cb-422c-9223-ab4f19dd0878",
+    "4c98f200-9baa-4dd2-a454-9a99d28c6e5d"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c008"
+  },
+  {
+   "canonical_ids": [
+    "168a2c10-d3ce-40f1-95fb-557fcc28474b",
+    "85059fbf-40c1-4570-bf17-e1a9e945a0fc",
+    "f72363b8-2b28-4549-87dd-0e2cf0dcbb51",
+    "e2c7e5e6-582a-42e4-8d82-c5c1cbb573a7"
+   ],
+   "record_ids": [
+    "168a2c10-d3ce-40f1-95fb-557fcc28474b",
+    "85059fbf-40c1-4570-bf17-e1a9e945a0fc",
+    "f72363b8-2b28-4549-87dd-0e2cf0dcbb51",
+    "e2c7e5e6-582a-42e4-8d82-c5c1cbb573a7"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c009"
+  },
+  {
+   "canonical_ids": [
+    "57999abf-bbda-496c-b8f3-912365d98807",
+    "cc8d8505-c915-4cb2-928c-36c79e89a11f",
+    "b37df473-45f3-499e-ad54-010596625688",
+    "92f88cec-c49b-477e-a964-c8d097c45b0d"
+   ],
+   "record_ids": [
+    "57999abf-bbda-496c-b8f3-912365d98807",
+    "cc8d8505-c915-4cb2-928c-36c79e89a11f",
+    "b37df473-45f3-499e-ad54-010596625688",
+    "92f88cec-c49b-477e-a964-c8d097c45b0d"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c010"
+  },
+  {
+   "canonical_ids": [
+    "9dd5df41-8f4d-42ea-a699-dcaa57dc050c",
+    "fb1a9a51-6752-49eb-8141-9a1dd0ee52ca",
+    "c785514b-e7b1-4f00-ad5b-019440da6231",
+    "472c20d5-d2f4-4d98-80ce-412cefc6cc1e"
+   ],
+   "record_ids": [
+    "9dd5df41-8f4d-42ea-a699-dcaa57dc050c",
+    "fb1a9a51-6752-49eb-8141-9a1dd0ee52ca",
+    "c785514b-e7b1-4f00-ad5b-019440da6231",
+    "472c20d5-d2f4-4d98-80ce-412cefc6cc1e"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c011"
+  },
+  {
+   "canonical_ids": [
+    "9fd96210-def8-4e67-8560-1884c3402d57",
+    "7226706d-70ab-45ec-96ca-47a6be76b7c4",
+    "edb96b13-071f-47b5-90e8-f2c236f15522",
+    "77cea496-21ca-40e8-a357-4939e16b6ab7"
+   ],
+   "record_ids": [
+    "9fd96210-def8-4e67-8560-1884c3402d57",
+    "7226706d-70ab-45ec-96ca-47a6be76b7c4",
+    "edb96b13-071f-47b5-90e8-f2c236f15522",
+    "77cea496-21ca-40e8-a357-4939e16b6ab7"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c012"
+  },
+  {
+   "canonical_ids": [
+    "ce4902ce-a257-48a5-bd29-b258f879164c",
+    "a2db0352-c372-4477-8f53-f91ffd232650",
+    "8269e0df-8fc5-44ae-9e55-041bd2f2888b",
+    "26185f69-b139-4f45-bac3-c8914004e791"
+   ],
+   "record_ids": [
+    "ce4902ce-a257-48a5-bd29-b258f879164c",
+    "a2db0352-c372-4477-8f53-f91ffd232650",
+    "8269e0df-8fc5-44ae-9e55-041bd2f2888b",
+    "26185f69-b139-4f45-bac3-c8914004e791"
+   ],
+   "traffic": 4,
+   "traffic_share": 0.0133,
+   "cluster_id": "c013"
+  },
+  {
+   "canonical_ids": [
+    "04a2ff0a-9882-4278-bf18-503c095efb85",
+    "b3623adf-6e56-4529-9fb7-6e11c4f83ac3",
+    "305d6a3a-9960-47a4-8efa-c2a537f32927"
+   ],
+   "record_ids": [
+    "04a2ff0a-9882-4278-bf18-503c095efb85",
+    "b3623adf-6e56-4529-9fb7-6e11c4f83ac3",
+    "305d6a3a-9960-47a4-8efa-c2a537f32927"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c014"
+  },
+  {
+   "canonical_ids": [
+    "29783893-1be2-4110-bf39-d653de7a6cea",
+    "919c67a7-f2dc-4afd-a772-ee27e60fb95c",
+    "73b51d6c-df67-4fb8-bc95-e471909a1aee"
+   ],
+   "record_ids": [
+    "29783893-1be2-4110-bf39-d653de7a6cea",
+    "919c67a7-f2dc-4afd-a772-ee27e60fb95c",
+    "73b51d6c-df67-4fb8-bc95-e471909a1aee"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c015"
+  },
+  {
+   "canonical_ids": [
+    "3219abc2-2c36-430c-91e3-285f60282da0",
+    "0b496e78-937f-48b0-ac72-a6b195db5723",
+    "f71910b8-8452-4cf6-b3bd-f42f65016c34"
+   ],
+   "record_ids": [
+    "3219abc2-2c36-430c-91e3-285f60282da0",
+    "0b496e78-937f-48b0-ac72-a6b195db5723",
+    "f71910b8-8452-4cf6-b3bd-f42f65016c34"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c016"
+  },
+  {
+   "canonical_ids": [
+    "36795174-99fc-40a1-ad67-76db921adc77",
+    "7d20c5ee-f656-45b4-a214-7c0afa930b0d",
+    "d2744d60-7e10-49f3-9396-a1dec48ed405"
+   ],
+   "record_ids": [
+    "36795174-99fc-40a1-ad67-76db921adc77",
+    "7d20c5ee-f656-45b4-a214-7c0afa930b0d",
+    "d2744d60-7e10-49f3-9396-a1dec48ed405"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c017"
+  },
+  {
+   "canonical_ids": [
+    "44c2e2ba-712b-4f82-bcff-229eb4ec97e1",
+    "594057f3-fa9b-4841-9a8c-bd9a9f0acd22",
+    "04eef93c-239f-4f86-8adf-2b083b8b3ca2"
+   ],
+   "record_ids": [
+    "44c2e2ba-712b-4f82-bcff-229eb4ec97e1",
+    "594057f3-fa9b-4841-9a8c-bd9a9f0acd22",
+    "04eef93c-239f-4f86-8adf-2b083b8b3ca2"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c018"
+  },
+  {
+   "canonical_ids": [
+    "5933be36-c035-4b76-b371-ed040078904d",
+    "8fa16ff5-799e-4a9e-a97b-49659a6136d0",
+    "4c1fb19e-ef59-4d97-ad56-d91dbf4d49b9"
+   ],
+   "record_ids": [
+    "5933be36-c035-4b76-b371-ed040078904d",
+    "8fa16ff5-799e-4a9e-a97b-49659a6136d0",
+    "4c1fb19e-ef59-4d97-ad56-d91dbf4d49b9"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c019"
+  },
+  {
+   "canonical_ids": [
+    "8af66244-6876-429e-8d24-cfc8506afe72",
+    "10843345-1a80-419a-9bca-665881c79bcd",
+    "ea8624f6-6355-40f3-b655-0ba8e1d48b28"
+   ],
+   "record_ids": [
+    "8af66244-6876-429e-8d24-cfc8506afe72",
+    "10843345-1a80-419a-9bca-665881c79bcd",
+    "ea8624f6-6355-40f3-b655-0ba8e1d48b28"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c020"
+  },
+  {
+   "canonical_ids": [
+    "9e2601b3-b43a-4565-9221-2ed0819c20ae",
+    "d94b3982-b5cf-4f2a-9758-f749ae5e49ce",
+    "f6aca6e6-0548-4a84-bda1-d686cc3b6a3e"
+   ],
+   "record_ids": [
+    "9e2601b3-b43a-4565-9221-2ed0819c20ae",
+    "d94b3982-b5cf-4f2a-9758-f749ae5e49ce",
+    "f6aca6e6-0548-4a84-bda1-d686cc3b6a3e"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c021"
+  },
+  {
+   "canonical_ids": [
+    "a5bc0c95-3005-4d75-9558-dfe0c6b9187a",
+    "785837bf-a0ce-4f81-b3ae-0c1ed1a9b5cb",
+    "b274aee8-4ab6-4187-9242-fc7f7a4f423b"
+   ],
+   "record_ids": [
+    "a5bc0c95-3005-4d75-9558-dfe0c6b9187a",
+    "785837bf-a0ce-4f81-b3ae-0c1ed1a9b5cb",
+    "b274aee8-4ab6-4187-9242-fc7f7a4f423b"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c022"
+  },
+  {
+   "canonical_ids": [
+    "a6f8e78d-b5c8-4e8e-ab70-15b3d1218f39",
+    "80da5847-fe51-4f9c-aada-c2ecfa73faa2",
+    "88911df4-6fee-4a66-937a-68d31290482d"
+   ],
+   "record_ids": [
+    "a6f8e78d-b5c8-4e8e-ab70-15b3d1218f39",
+    "80da5847-fe51-4f9c-aada-c2ecfa73faa2",
+    "88911df4-6fee-4a66-937a-68d31290482d"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c023"
+  },
+  {
+   "canonical_ids": [
+    "aa663ff7-ca9b-4026-8962-8eb577f262e2",
+    "c67f523f-27a9-4648-a6ca-47856067b878",
+    "c4b7c002-0590-44e5-897f-e67bf195e034"
+   ],
+   "record_ids": [
+    "aa663ff7-ca9b-4026-8962-8eb577f262e2",
+    "c67f523f-27a9-4648-a6ca-47856067b878",
+    "c4b7c002-0590-44e5-897f-e67bf195e034"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c024"
+  },
+  {
+   "canonical_ids": [
+    "b3f3ea4f-14de-48fc-9598-3bbe328b4ab2",
+    "62d15da9-4246-46da-aa6b-1fdc74145daf",
+    "75ace668-f5ef-4f38-9d85-5c106fd86444"
+   ],
+   "record_ids": [
+    "b3f3ea4f-14de-48fc-9598-3bbe328b4ab2",
+    "62d15da9-4246-46da-aa6b-1fdc74145daf",
+    "75ace668-f5ef-4f38-9d85-5c106fd86444"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c025"
+  },
+  {
+   "canonical_ids": [
+    "b59f52a4-1082-40df-9c22-b653cde705b9",
+    "ec3dd193-a2dc-4ffb-a3c6-9082f5d7ab5e",
+    "a782cace-1ccf-4b87-9383-842f6b9d9afb"
+   ],
+   "record_ids": [
+    "b59f52a4-1082-40df-9c22-b653cde705b9",
+    "ec3dd193-a2dc-4ffb-a3c6-9082f5d7ab5e",
+    "a782cace-1ccf-4b87-9383-842f6b9d9afb"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c026"
+  },
+  {
+   "canonical_ids": [
+    "c6873f17-bb86-47b7-a244-6e7d6ee6a53e",
+    "390aaca0-859c-4dfc-9546-02a5f70859b0",
+    "5f4c78a9-3d10-4f98-8b0b-1c10a624b757"
+   ],
+   "record_ids": [
+    "c6873f17-bb86-47b7-a244-6e7d6ee6a53e",
+    "390aaca0-859c-4dfc-9546-02a5f70859b0",
+    "5f4c78a9-3d10-4f98-8b0b-1c10a624b757"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c027"
+  },
+  {
+   "canonical_ids": [
+    "ca0fed7f-a466-47ec-985f-bc45de641bc7",
+    "9215186c-baff-4cbc-9065-b771a09d6ddb",
+    "8db4a1a7-5b5c-44ad-9e36-cc4bdbc1d7f3"
+   ],
+   "record_ids": [
+    "ca0fed7f-a466-47ec-985f-bc45de641bc7",
+    "9215186c-baff-4cbc-9065-b771a09d6ddb",
+    "8db4a1a7-5b5c-44ad-9e36-cc4bdbc1d7f3"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c028"
+  },
+  {
+   "canonical_ids": [
+    "cfa3f97f-d1eb-4f8c-86d8-c91b8addef01",
+    "b1447c87-3bd1-4b7d-a217-7f1796ae1da7",
+    "91aa3513-1362-47bb-8021-aa29de3dba7c"
+   ],
+   "record_ids": [
+    "cfa3f97f-d1eb-4f8c-86d8-c91b8addef01",
+    "b1447c87-3bd1-4b7d-a217-7f1796ae1da7",
+    "91aa3513-1362-47bb-8021-aa29de3dba7c"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c029"
+  },
+  {
+   "canonical_ids": [
+    "e0651303-3365-48bf-b5fd-6b65d1cf0217",
+    "6924ca61-ce35-4001-991a-67e22a95a78f",
+    "e40b6b06-f3ea-40ad-b697-f08fdc8e5ccf"
+   ],
+   "record_ids": [
+    "e0651303-3365-48bf-b5fd-6b65d1cf0217",
+    "6924ca61-ce35-4001-991a-67e22a95a78f",
+    "e40b6b06-f3ea-40ad-b697-f08fdc8e5ccf"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c030"
+  },
+  {
+   "canonical_ids": [
+    "ebd2fedb-a455-4474-a2eb-6a8605f11b6a",
+    "f93f1416-da0c-49cd-97a8-7b4ad123dd05",
+    "1d1d1103-4987-4089-bcc9-8270e62a00ee"
+   ],
+   "record_ids": [
+    "ebd2fedb-a455-4474-a2eb-6a8605f11b6a",
+    "f93f1416-da0c-49cd-97a8-7b4ad123dd05",
+    "1d1d1103-4987-4089-bcc9-8270e62a00ee"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c031"
+  },
+  {
+   "canonical_ids": [
+    "f1d64922-d765-45e9-8d1b-d1a1908f0ba9",
+    "2ce6e486-dfc4-4684-9d75-489ec859e16b",
+    "ec522a8b-724c-45ed-8473-f8db179e3e2f"
+   ],
+   "record_ids": [
+    "f1d64922-d765-45e9-8d1b-d1a1908f0ba9",
+    "2ce6e486-dfc4-4684-9d75-489ec859e16b",
+    "ec522a8b-724c-45ed-8473-f8db179e3e2f"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c032"
+  },
+  {
+   "canonical_ids": [
+    "fefeb334-bbb6-482e-8bc6-5b44cfa901d5",
+    "f378afef-534f-47db-901e-15863df27571",
+    "5e461036-f1c6-4456-9574-07acf398deb2"
+   ],
+   "record_ids": [
+    "fefeb334-bbb6-482e-8bc6-5b44cfa901d5",
+    "f378afef-534f-47db-901e-15863df27571",
+    "5e461036-f1c6-4456-9574-07acf398deb2"
+   ],
+   "traffic": 3,
+   "traffic_share": 0.01,
+   "cluster_id": "c033"
+  },
+  {
+   "canonical_ids": [
+    "01b61e94-24a2-4142-9c21-5bd244764fc0",
+    "6128fa02-8375-496a-9431-d291f9f75fbf"
+   ],
+   "record_ids": [
+    "01b61e94-24a2-4142-9c21-5bd244764fc0",
+    "6128fa02-8375-496a-9431-d291f9f75fbf"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c034"
+  },
+  {
+   "canonical_ids": [
+    "0fe40b05-1d8a-4fe6-80b1-a5f4f7612075",
+    "a06ae999-0258-4ab8-92dd-aab156eea3ca"
+   ],
+   "record_ids": [
+    "0fe40b05-1d8a-4fe6-80b1-a5f4f7612075",
+    "a06ae999-0258-4ab8-92dd-aab156eea3ca"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c035"
+  },
+  {
+   "canonical_ids": [
+    "13a5f94e-47d0-46db-ac16-8b733d450c50",
+    "a8fc66cd-71b3-455e-82f0-a88a6942292a"
+   ],
+   "record_ids": [
+    "13a5f94e-47d0-46db-ac16-8b733d450c50",
+    "a8fc66cd-71b3-455e-82f0-a88a6942292a"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c036"
+  },
+  {
+   "canonical_ids": [
+    "18b2c886-3188-4f07-89a5-a3b12a4551eb",
+    "63a66b13-8950-4176-a0aa-dcc5d4ce7855"
+   ],
+   "record_ids": [
+    "18b2c886-3188-4f07-89a5-a3b12a4551eb",
+    "63a66b13-8950-4176-a0aa-dcc5d4ce7855"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c037"
+  },
+  {
+   "canonical_ids": [
+    "1bf957f6-018e-4f62-afd1-8398b908694a",
+    "0ab868b4-31ab-4e5e-bd6f-52bb3ea3cbd3"
+   ],
+   "record_ids": [
+    "1bf957f6-018e-4f62-afd1-8398b908694a",
+    "0ab868b4-31ab-4e5e-bd6f-52bb3ea3cbd3"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c038"
+  },
+  {
+   "canonical_ids": [
+    "2090f66b-4f72-467f-aa5a-ee993740f077",
+    "14bad4ac-0dbc-42f9-9ded-fe1c1d8d9cb9"
+   ],
+   "record_ids": [
+    "2090f66b-4f72-467f-aa5a-ee993740f077",
+    "14bad4ac-0dbc-42f9-9ded-fe1c1d8d9cb9"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c039"
+  },
+  {
+   "canonical_ids": [
+    "2d6e179d-b066-421b-b432-4eb92384fbca",
+    "1a3c93fb-83b1-4584-ae49-88f339052413"
+   ],
+   "record_ids": [
+    "2d6e179d-b066-421b-b432-4eb92384fbca",
+    "1a3c93fb-83b1-4584-ae49-88f339052413"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c040"
+  },
+  {
+   "canonical_ids": [
+    "2e445173-7d19-4cc5-8098-ca8804cbe9db",
+    "bb89ae22-735f-48e9-8a3a-a8a3533649a9"
+   ],
+   "record_ids": [
+    "2e445173-7d19-4cc5-8098-ca8804cbe9db",
+    "bb89ae22-735f-48e9-8a3a-a8a3533649a9"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c041"
+  },
+  {
+   "canonical_ids": [
+    "3071836a-862a-4182-9472-475a86112804",
+    "c838d2e7-6515-4a3c-b8d3-1e0d56a210e1"
+   ],
+   "record_ids": [
+    "3071836a-862a-4182-9472-475a86112804",
+    "c838d2e7-6515-4a3c-b8d3-1e0d56a210e1"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c042"
+  },
+  {
+   "canonical_ids": [
+    "395fc9d0-816c-4a12-bec8-35eab4767ccc",
+    "e9234c18-785a-468f-bba3-54a6a90ec566"
+   ],
+   "record_ids": [
+    "395fc9d0-816c-4a12-bec8-35eab4767ccc",
+    "e9234c18-785a-468f-bba3-54a6a90ec566"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c043"
+  },
+  {
+   "canonical_ids": [
+    "3f8901ed-98b3-45fb-a15c-576051aa4590",
+    "cee06f66-ffa8-471a-b13b-2d87a8c19374"
+   ],
+   "record_ids": [
+    "3f8901ed-98b3-45fb-a15c-576051aa4590",
+    "cee06f66-ffa8-471a-b13b-2d87a8c19374"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c044"
+  },
+  {
+   "canonical_ids": [
+    "441aeb0c-d617-4949-8123-e832b29e1f69",
+    "27db7c0c-1a10-4309-afdc-0c75218f1270"
+   ],
+   "record_ids": [
+    "441aeb0c-d617-4949-8123-e832b29e1f69",
+    "27db7c0c-1a10-4309-afdc-0c75218f1270"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c045"
+  },
+  {
+   "canonical_ids": [
+    "4493df1d-6a18-42bd-b4c1-f5982d8adbe8",
+    "7582733f-6469-4719-9b43-ab1156976be9"
+   ],
+   "record_ids": [
+    "4493df1d-6a18-42bd-b4c1-f5982d8adbe8",
+    "7582733f-6469-4719-9b43-ab1156976be9"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c046"
+  },
+  {
+   "canonical_ids": [
+    "46a2573c-5682-416c-80dc-15f90f2a2bd2",
+    "370a2b8f-ca6c-479a-be7d-82c09d275055"
+   ],
+   "record_ids": [
+    "46a2573c-5682-416c-80dc-15f90f2a2bd2",
+    "370a2b8f-ca6c-479a-be7d-82c09d275055"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c047"
+  },
+  {
+   "canonical_ids": [
+    "4d8027ee-18ad-499b-9acb-77ea2623c2c0",
+    "7444fa4f-0f40-4576-be83-05b6a8154557"
+   ],
+   "record_ids": [
+    "4d8027ee-18ad-499b-9acb-77ea2623c2c0",
+    "7444fa4f-0f40-4576-be83-05b6a8154557"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c048"
+  },
+  {
+   "canonical_ids": [
+    "5070d072-875e-45e9-bb20-71a6ed9233a9",
+    "289c368c-e6c4-422d-bdb6-ea18dc993f39"
+   ],
+   "record_ids": [
+    "5070d072-875e-45e9-bb20-71a6ed9233a9",
+    "289c368c-e6c4-422d-bdb6-ea18dc993f39"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c049"
+  },
+  {
+   "canonical_ids": [
+    "56767174-af07-4421-a217-a0935c993fcf",
+    "eb076516-b090-4e4f-b593-b36fc95915b5"
+   ],
+   "record_ids": [
+    "56767174-af07-4421-a217-a0935c993fcf",
+    "eb076516-b090-4e4f-b593-b36fc95915b5"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c050"
+  },
+  {
+   "canonical_ids": [
+    "5874c75c-8b98-415d-987f-bb2ce4d5ec4e",
+    "dc2ec63a-0768-4137-a4b0-2f1a668b3df7"
+   ],
+   "record_ids": [
+    "5874c75c-8b98-415d-987f-bb2ce4d5ec4e",
+    "dc2ec63a-0768-4137-a4b0-2f1a668b3df7"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c051"
+  },
+  {
+   "canonical_ids": [
+    "5dfe0187-4afa-452d-bb97-28a2d5ca2011",
+    "4c4950e7-f124-40b6-a402-edd96d108d89"
+   ],
+   "record_ids": [
+    "5dfe0187-4afa-452d-bb97-28a2d5ca2011",
+    "4c4950e7-f124-40b6-a402-edd96d108d89"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c052"
+  },
+  {
+   "canonical_ids": [
+    "5f59e2ce-f128-45eb-84f8-b46cb5e7ee76",
+    "eaebc29a-b1e5-4eef-b956-c8f7ef946b8e"
+   ],
+   "record_ids": [
+    "5f59e2ce-f128-45eb-84f8-b46cb5e7ee76",
+    "eaebc29a-b1e5-4eef-b956-c8f7ef946b8e"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c053"
+  },
+  {
+   "canonical_ids": [
+    "60d6e018-86ea-4797-8dcb-700a5a19d98a",
+    "db5e59a4-30ea-4035-b6b7-049a54560d2d"
+   ],
+   "record_ids": [
+    "60d6e018-86ea-4797-8dcb-700a5a19d98a",
+    "db5e59a4-30ea-4035-b6b7-049a54560d2d"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c054"
+  },
+  {
+   "canonical_ids": [
+    "63b4df13-cdf3-4333-97ee-3cc75e16ceb3",
+    "483e0a10-271b-4d59-9b8e-44a1365d9380"
+   ],
+   "record_ids": [
+    "63b4df13-cdf3-4333-97ee-3cc75e16ceb3",
+    "483e0a10-271b-4d59-9b8e-44a1365d9380"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c055"
+  },
+  {
+   "canonical_ids": [
+    "64598d03-c3fb-4fc9-bbe1-a65741a41904",
+    "b37609c1-878d-4331-8dac-9f3a8c234b4f"
+   ],
+   "record_ids": [
+    "64598d03-c3fb-4fc9-bbe1-a65741a41904",
+    "b37609c1-878d-4331-8dac-9f3a8c234b4f"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c056"
+  },
+  {
+   "canonical_ids": [
+    "756cddcf-8aa6-41d3-8f9d-2463fbf856ff",
+    "faca7934-b260-4d3d-b06d-bb7acd92d35a"
+   ],
+   "record_ids": [
+    "756cddcf-8aa6-41d3-8f9d-2463fbf856ff",
+    "faca7934-b260-4d3d-b06d-bb7acd92d35a"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c057"
+  },
+  {
+   "canonical_ids": [
+    "79d921a3-e8be-4cae-b07f-c6690ccac78d",
+    "046f3cb7-c00f-49f3-b072-3886d6291b87"
+   ],
+   "record_ids": [
+    "79d921a3-e8be-4cae-b07f-c6690ccac78d",
+    "046f3cb7-c00f-49f3-b072-3886d6291b87"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c058"
+  },
+  {
+   "canonical_ids": [
+    "7c918aa6-5f29-4acc-acef-404417696d38",
+    "a6d7f955-e2b6-4c2e-9cce-bb8f16a990fe"
+   ],
+   "record_ids": [
+    "7c918aa6-5f29-4acc-acef-404417696d38",
+    "a6d7f955-e2b6-4c2e-9cce-bb8f16a990fe"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c059"
+  },
+  {
+   "canonical_ids": [
+    "7e312b8c-2adb-4491-9ffd-1c74afc39631",
+    "61e62071-b668-4fdd-a113-9b6710ffbe2f"
+   ],
+   "record_ids": [
+    "7e312b8c-2adb-4491-9ffd-1c74afc39631",
+    "61e62071-b668-4fdd-a113-9b6710ffbe2f"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c060"
+  },
+  {
+   "canonical_ids": [
+    "7fbda047-9338-4331-9eab-eaa9d013f444",
+    "a19d82a8-1fc5-4d7a-8606-a8d1602f9446"
+   ],
+   "record_ids": [
+    "7fbda047-9338-4331-9eab-eaa9d013f444",
+    "a19d82a8-1fc5-4d7a-8606-a8d1602f9446"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c061"
+  },
+  {
+   "canonical_ids": [
+    "8e23f6a7-1fe5-4f56-856a-693b44f25892",
+    "76a7c5eb-d966-4c8b-a35a-8fe5213213f1"
+   ],
+   "record_ids": [
+    "8e23f6a7-1fe5-4f56-856a-693b44f25892",
+    "76a7c5eb-d966-4c8b-a35a-8fe5213213f1"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c062"
+  },
+  {
+   "canonical_ids": [
+    "9aae7244-40ff-4629-adbe-d67bc0521f4c",
+    "b98e8cd8-8ef2-4a7f-b49e-5888e0c66979"
+   ],
+   "record_ids": [
+    "9aae7244-40ff-4629-adbe-d67bc0521f4c",
+    "b98e8cd8-8ef2-4a7f-b49e-5888e0c66979"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c063"
+  },
+  {
+   "canonical_ids": [
+    "9b930e3f-103b-4bcd-83c7-bc36171641e3",
+    "b23e7368-6c19-45f0-8b1a-cf3fc09b5da9"
+   ],
+   "record_ids": [
+    "9b930e3f-103b-4bcd-83c7-bc36171641e3",
+    "b23e7368-6c19-45f0-8b1a-cf3fc09b5da9"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c064"
+  },
+  {
+   "canonical_ids": [
+    "9c9b1d27-ae6c-410c-831b-55c99700cbaa",
+    "f608e300-ec34-420a-8207-0939d93ce1c2"
+   ],
+   "record_ids": [
+    "9c9b1d27-ae6c-410c-831b-55c99700cbaa",
+    "f608e300-ec34-420a-8207-0939d93ce1c2"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c065"
+  },
+  {
+   "canonical_ids": [
+    "a077e495-f86b-40ae-b4cd-06efc5becc54",
+    "45f2a998-df33-47ba-8832-bb1f90bbf465"
+   ],
+   "record_ids": [
+    "a077e495-f86b-40ae-b4cd-06efc5becc54",
+    "45f2a998-df33-47ba-8832-bb1f90bbf465"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c066"
+  },
+  {
+   "canonical_ids": [
+    "a084eea9-5501-46f9-9b34-4b712c8c659b",
+    "12705254-64ed-40f4-8564-9bf7b44271c4"
+   ],
+   "record_ids": [
+    "a084eea9-5501-46f9-9b34-4b712c8c659b",
+    "12705254-64ed-40f4-8564-9bf7b44271c4"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c067"
+  },
+  {
+   "canonical_ids": [
+    "a313c554-1708-4fe1-9398-d92aac3e1902",
+    "e48823da-c5e5-43e8-85eb-e889b7a73439"
+   ],
+   "record_ids": [
+    "a313c554-1708-4fe1-9398-d92aac3e1902",
+    "e48823da-c5e5-43e8-85eb-e889b7a73439"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c068"
+  },
+  {
+   "canonical_ids": [
+    "a75a45b1-dccf-45f0-a479-0146af7aecb5",
+    "2453d1f8-7c43-4a9f-8cfa-6cb6f8d40bbc"
+   ],
+   "record_ids": [
+    "a75a45b1-dccf-45f0-a479-0146af7aecb5",
+    "2453d1f8-7c43-4a9f-8cfa-6cb6f8d40bbc"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c069"
+  },
+  {
+   "canonical_ids": [
+    "ab2b9879-c6af-4999-aea6-001cfeb166e8",
+    "5cc91ee3-62e2-4c1b-b73a-2290ebe320de"
+   ],
+   "record_ids": [
+    "ab2b9879-c6af-4999-aea6-001cfeb166e8",
+    "5cc91ee3-62e2-4c1b-b73a-2290ebe320de"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c070"
+  },
+  {
+   "canonical_ids": [
+    "ab5e9f68-09ed-4b8c-ac2e-23834d11fd59",
+    "c37f8841-f709-4e7b-8ea1-3dd462340689"
+   ],
+   "record_ids": [
+    "ab5e9f68-09ed-4b8c-ac2e-23834d11fd59",
+    "c37f8841-f709-4e7b-8ea1-3dd462340689"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c071"
+  },
+  {
+   "canonical_ids": [
+    "ba477b0e-6897-49b1-9178-142835206e1e",
+    "ba764d10-6023-49d7-8e5c-8d19ddaee9aa"
+   ],
+   "record_ids": [
+    "ba477b0e-6897-49b1-9178-142835206e1e",
+    "ba764d10-6023-49d7-8e5c-8d19ddaee9aa"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c072"
+  },
+  {
+   "canonical_ids": [
+    "c2cd9721-522d-417b-84a3-dcc14a1259ce",
+    "b20fc9a8-105d-42ce-8b0f-86e13eeaf9f5"
+   ],
+   "record_ids": [
+    "c2cd9721-522d-417b-84a3-dcc14a1259ce",
+    "b20fc9a8-105d-42ce-8b0f-86e13eeaf9f5"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c073"
+  },
+  {
+   "canonical_ids": [
+    "c4cb95b8-89ea-4a12-ac4b-bb43c06f6c1e",
+    "f09460f5-37fc-42c2-b841-b76d57045b29"
+   ],
+   "record_ids": [
+    "c4cb95b8-89ea-4a12-ac4b-bb43c06f6c1e",
+    "f09460f5-37fc-42c2-b841-b76d57045b29"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c074"
+  },
+  {
+   "canonical_ids": [
+    "cce96cac-9364-4741-ae8a-9862914a8823",
+    "6e513aa8-16b0-471e-a40c-b1d81c3fb209"
+   ],
+   "record_ids": [
+    "cce96cac-9364-4741-ae8a-9862914a8823",
+    "6e513aa8-16b0-471e-a40c-b1d81c3fb209"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c075"
+  },
+  {
+   "canonical_ids": [
+    "d7c8977f-6ad9-4a7f-8202-195d87eb9696",
+    "f75099d2-ecef-4ad6-9955-26d6569ce6ec"
+   ],
+   "record_ids": [
+    "d7c8977f-6ad9-4a7f-8202-195d87eb9696",
+    "f75099d2-ecef-4ad6-9955-26d6569ce6ec"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c076"
+  },
+  {
+   "canonical_ids": [
+    "dc50a465-8bc8-439f-9ae3-65e2c5082d57",
+    "bfe0f0b3-5927-4d48-abb3-2d6f47c08ffd"
+   ],
+   "record_ids": [
+    "dc50a465-8bc8-439f-9ae3-65e2c5082d57",
+    "bfe0f0b3-5927-4d48-abb3-2d6f47c08ffd"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c077"
+  },
+  {
+   "canonical_ids": [
+    "e1e2f45a-4572-4cbb-9141-d0f993188c39",
+    "002ca482-fe95-4479-aa6b-c2cd5d6c889f"
+   ],
+   "record_ids": [
+    "e1e2f45a-4572-4cbb-9141-d0f993188c39",
+    "002ca482-fe95-4479-aa6b-c2cd5d6c889f"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c078"
+  },
+  {
+   "canonical_ids": [
+    "e3eb5546-0050-4f81-b5a7-6a498a68a760",
+    "f917f09d-9d6a-4429-82a4-0aaf2360c485"
+   ],
+   "record_ids": [
+    "e3eb5546-0050-4f81-b5a7-6a498a68a760",
+    "f917f09d-9d6a-4429-82a4-0aaf2360c485"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c079"
+  },
+  {
+   "canonical_ids": [
+    "ed8e7b9f-5e83-459a-a4c6-df81ef56c101",
+    "ae6eb77d-8c9a-4ef3-8dd8-51a87b635d46"
+   ],
+   "record_ids": [
+    "ed8e7b9f-5e83-459a-a4c6-df81ef56c101",
+    "ae6eb77d-8c9a-4ef3-8dd8-51a87b635d46"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c080"
+  },
+  {
+   "canonical_ids": [
+    "f0f5346f-449b-49b2-b0af-c0deb9862a6e",
+    "cf656077-d7b2-437b-affe-9ad02bb8c9fa"
+   ],
+   "record_ids": [
+    "f0f5346f-449b-49b2-b0af-c0deb9862a6e",
+    "cf656077-d7b2-437b-affe-9ad02bb8c9fa"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c081"
+  },
+  {
+   "canonical_ids": [
+    "f87e30e8-2089-488e-9d3a-e2c98421f66e",
+    "7b47fe20-b33e-424a-811e-7547e87a9e30"
+   ],
+   "record_ids": [
+    "f87e30e8-2089-488e-9d3a-e2c98421f66e",
+    "7b47fe20-b33e-424a-811e-7547e87a9e30"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c082"
+  },
+  {
+   "canonical_ids": [
+    "fa911681-4848-4efc-9bfa-2b52dc7372ea",
+    "e923caab-8998-4450-855c-73f22e968766"
+   ],
+   "record_ids": [
+    "fa911681-4848-4efc-9bfa-2b52dc7372ea",
+    "e923caab-8998-4450-855c-73f22e968766"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c083"
+  },
+  {
+   "canonical_ids": [
+    "fd7d00d9-8e7c-4d12-9bd3-2c8bc708c17b",
+    "608619a7-1efa-450c-bf0f-0d6b89f03d1f"
+   ],
+   "record_ids": [
+    "fd7d00d9-8e7c-4d12-9bd3-2c8bc708c17b",
+    "608619a7-1efa-450c-bf0f-0d6b89f03d1f"
+   ],
+   "traffic": 2,
+   "traffic_share": 0.0067,
+   "cluster_id": "c084"
+  },
+  {
+   "canonical_ids": [
+    "02e5a143-e30b-4cfa-9806-d6fdc4c2052e"
+   ],
+   "record_ids": [
+    "02e5a143-e30b-4cfa-9806-d6fdc4c2052e"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c085"
+  },
+  {
+   "canonical_ids": [
+    "02fe690e-4e31-4e58-b0a8-490c59328bc1"
+   ],
+   "record_ids": [
+    "02fe690e-4e31-4e58-b0a8-490c59328bc1"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c086"
+  },
+  {
+   "canonical_ids": [
+    "038068e7-7222-4f65-83d2-4fd838c63dd6"
+   ],
+   "record_ids": [
+    "038068e7-7222-4f65-83d2-4fd838c63dd6"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c087"
+  },
+  {
+   "canonical_ids": [
+    "086986cd-7fa0-4a35-84c3-201e6f73efec"
+   ],
+   "record_ids": [
+    "086986cd-7fa0-4a35-84c3-201e6f73efec"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c088"
+  },
+  {
+   "canonical_ids": [
+    "188f2342-29aa-4da5-92a6-51c79671efa3"
+   ],
+   "record_ids": [
+    "188f2342-29aa-4da5-92a6-51c79671efa3"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c089"
+  },
+  {
+   "canonical_ids": [
+    "1b6f5e13-1335-4480-b399-e1b7c79650b7"
+   ],
+   "record_ids": [
+    "1b6f5e13-1335-4480-b399-e1b7c79650b7"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c090"
+  },
+  {
+   "canonical_ids": [
+    "2499868a-2352-4a78-9683-d6eb6c3e80ed"
+   ],
+   "record_ids": [
+    "2499868a-2352-4a78-9683-d6eb6c3e80ed"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c091"
+  },
+  {
+   "canonical_ids": [
+    "28043100-4702-4ba1-95fe-fb6cf401a31e"
+   ],
+   "record_ids": [
+    "28043100-4702-4ba1-95fe-fb6cf401a31e"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c092"
+  },
+  {
+   "canonical_ids": [
+    "2a7e4825-7caf-4372-ae25-09683a5a3593"
+   ],
+   "record_ids": [
+    "2a7e4825-7caf-4372-ae25-09683a5a3593"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c093"
+  },
+  {
+   "canonical_ids": [
+    "32f1bc90-aebd-49a3-a70e-982a568ca5e8"
+   ],
+   "record_ids": [
+    "32f1bc90-aebd-49a3-a70e-982a568ca5e8"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c094"
+  },
+  {
+   "canonical_ids": [
+    "36201bfa-95dd-4f89-8649-054af5d8b6e3"
+   ],
+   "record_ids": [
+    "36201bfa-95dd-4f89-8649-054af5d8b6e3"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c095"
+  },
+  {
+   "canonical_ids": [
+    "382df062-c89a-4c20-a188-9cbbd20abe3d"
+   ],
+   "record_ids": [
+    "382df062-c89a-4c20-a188-9cbbd20abe3d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c096"
+  },
+  {
+   "canonical_ids": [
+    "457879e7-a762-4d98-96b7-8e08aaa38323"
+   ],
+   "record_ids": [
+    "457879e7-a762-4d98-96b7-8e08aaa38323"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c097"
+  },
+  {
+   "canonical_ids": [
+    "484da1fd-dae6-4e90-bd55-c7abeff04e2d"
+   ],
+   "record_ids": [
+    "484da1fd-dae6-4e90-bd55-c7abeff04e2d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c098"
+  },
+  {
+   "canonical_ids": [
+    "48625328-6d93-469b-a086-5055ac1035e2"
+   ],
+   "record_ids": [
+    "48625328-6d93-469b-a086-5055ac1035e2"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c099"
+  },
+  {
+   "canonical_ids": [
+    "48e9a8d7-9d94-46e2-8adf-1437c2fcae06"
+   ],
+   "record_ids": [
+    "48e9a8d7-9d94-46e2-8adf-1437c2fcae06"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c100"
+  },
+  {
+   "canonical_ids": [
+    "4bf2b6f1-d853-4070-9e42-d609605da14f"
+   ],
+   "record_ids": [
+    "4bf2b6f1-d853-4070-9e42-d609605da14f"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c101"
+  },
+  {
+   "canonical_ids": [
+    "4e6f7b75-70cd-4f36-80b4-5d868fed3653"
+   ],
+   "record_ids": [
+    "4e6f7b75-70cd-4f36-80b4-5d868fed3653"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c102"
+  },
+  {
+   "canonical_ids": [
+    "4e82e71f-83ff-46e7-9e25-f79be5edc2a5"
+   ],
+   "record_ids": [
+    "4e82e71f-83ff-46e7-9e25-f79be5edc2a5"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c103"
+  },
+  {
+   "canonical_ids": [
+    "51021611-ecc0-41c5-9cc8-fc8cd8981a9c"
+   ],
+   "record_ids": [
+    "51021611-ecc0-41c5-9cc8-fc8cd8981a9c"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c104"
+  },
+  {
+   "canonical_ids": [
+    "580ee225-2257-4b8c-bfd2-5a3a1a88cf19"
+   ],
+   "record_ids": [
+    "580ee225-2257-4b8c-bfd2-5a3a1a88cf19"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c105"
+  },
+  {
+   "canonical_ids": [
+    "5ba9921b-fe8a-4466-bbe7-88cac8ef1798"
+   ],
+   "record_ids": [
+    "5ba9921b-fe8a-4466-bbe7-88cac8ef1798"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c106"
+  },
+  {
+   "canonical_ids": [
+    "5f5cee9e-a039-4e35-b401-b4beb661d7cf"
+   ],
+   "record_ids": [
+    "5f5cee9e-a039-4e35-b401-b4beb661d7cf"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c107"
+  },
+  {
+   "canonical_ids": [
+    "621d5549-e0ec-4726-b22a-ec0d4799961c"
+   ],
+   "record_ids": [
+    "621d5549-e0ec-4726-b22a-ec0d4799961c"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c108"
+  },
+  {
+   "canonical_ids": [
+    "66a63bf3-aea4-475a-9e2a-8ce68482de75"
+   ],
+   "record_ids": [
+    "66a63bf3-aea4-475a-9e2a-8ce68482de75"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c109"
+  },
+  {
+   "canonical_ids": [
+    "681a138d-86b7-4b70-8009-8d61ce3e0a1d"
+   ],
+   "record_ids": [
+    "681a138d-86b7-4b70-8009-8d61ce3e0a1d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c110"
+  },
+  {
+   "canonical_ids": [
+    "6899ddcc-b552-4f91-8c08-f9e2c3b2c67f"
+   ],
+   "record_ids": [
+    "6899ddcc-b552-4f91-8c08-f9e2c3b2c67f"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c111"
+  },
+  {
+   "canonical_ids": [
+    "6a1e1218-be3b-4290-8eeb-a4db819b0ab9"
+   ],
+   "record_ids": [
+    "6a1e1218-be3b-4290-8eeb-a4db819b0ab9"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c112"
+  },
+  {
+   "canonical_ids": [
+    "6da8567e-8b55-4ee2-9d41-ddf49af67acd"
+   ],
+   "record_ids": [
+    "6da8567e-8b55-4ee2-9d41-ddf49af67acd"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c113"
+  },
+  {
+   "canonical_ids": [
+    "6e913690-113d-4a3d-92ce-5528383c67d8"
+   ],
+   "record_ids": [
+    "6e913690-113d-4a3d-92ce-5528383c67d8"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c114"
+  },
+  {
+   "canonical_ids": [
+    "70cc2462-eb08-42a7-84d9-cdc3c5781bc5"
+   ],
+   "record_ids": [
+    "70cc2462-eb08-42a7-84d9-cdc3c5781bc5"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c115"
+  },
+  {
+   "canonical_ids": [
+    "71adef13-5dd0-4587-ae59-5576be1ab59d"
+   ],
+   "record_ids": [
+    "71adef13-5dd0-4587-ae59-5576be1ab59d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c116"
+  },
+  {
+   "canonical_ids": [
+    "77f03942-3e57-4e21-a860-bb6d337e2a46"
+   ],
+   "record_ids": [
+    "77f03942-3e57-4e21-a860-bb6d337e2a46"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c117"
+  },
+  {
+   "canonical_ids": [
+    "79b30fb3-7a4e-4e2f-970c-080d3d84df51"
+   ],
+   "record_ids": [
+    "79b30fb3-7a4e-4e2f-970c-080d3d84df51"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c118"
+  },
+  {
+   "canonical_ids": [
+    "79d30dcd-450c-4e06-a1be-01167c10de71"
+   ],
+   "record_ids": [
+    "79d30dcd-450c-4e06-a1be-01167c10de71"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c119"
+  },
+  {
+   "canonical_ids": [
+    "7b1f790a-1564-45de-b558-5d7c014a7616"
+   ],
+   "record_ids": [
+    "7b1f790a-1564-45de-b558-5d7c014a7616"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c120"
+  },
+  {
+   "canonical_ids": [
+    "8969be61-cd49-40be-b028-8f47c8b29af0"
+   ],
+   "record_ids": [
+    "8969be61-cd49-40be-b028-8f47c8b29af0"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c121"
+  },
+  {
+   "canonical_ids": [
+    "8c22521d-b190-44db-ba40-c29fce83602e"
+   ],
+   "record_ids": [
+    "8c22521d-b190-44db-ba40-c29fce83602e"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c122"
+  },
+  {
+   "canonical_ids": [
+    "8c3b7f70-7ca2-4dd7-a9c9-ea19882a353d"
+   ],
+   "record_ids": [
+    "8c3b7f70-7ca2-4dd7-a9c9-ea19882a353d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c123"
+  },
+  {
+   "canonical_ids": [
+    "94ab70ec-82b8-4660-a90b-0a7b53b8c8d0"
+   ],
+   "record_ids": [
+    "94ab70ec-82b8-4660-a90b-0a7b53b8c8d0"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c124"
+  },
+  {
+   "canonical_ids": [
+    "94f42df0-d6d8-4de9-ae04-dec0da02ffc8"
+   ],
+   "record_ids": [
+    "94f42df0-d6d8-4de9-ae04-dec0da02ffc8"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c125"
+  },
+  {
+   "canonical_ids": [
+    "9e15a535-d1bf-4b91-b943-42a8ae68aaca"
+   ],
+   "record_ids": [
+    "9e15a535-d1bf-4b91-b943-42a8ae68aaca"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c126"
+  },
+  {
+   "canonical_ids": [
+    "9e23d1a4-e39f-45c3-a124-e054eace37ce"
+   ],
+   "record_ids": [
+    "9e23d1a4-e39f-45c3-a124-e054eace37ce"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c127"
+  },
+  {
+   "canonical_ids": [
+    "a254fd9e-0442-45d3-86f8-3497a087b39d"
+   ],
+   "record_ids": [
+    "a254fd9e-0442-45d3-86f8-3497a087b39d"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c128"
+  },
+  {
+   "canonical_ids": [
+    "a7cf9adb-e112-4657-aa18-f0bfb458aab0"
+   ],
+   "record_ids": [
+    "a7cf9adb-e112-4657-aa18-f0bfb458aab0"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c129"
+  },
+  {
+   "canonical_ids": [
+    "ab7c2dce-d475-4ff8-a7f9-7c613b4feb7a"
+   ],
+   "record_ids": [
+    "ab7c2dce-d475-4ff8-a7f9-7c613b4feb7a"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c130"
+  },
+  {
+   "canonical_ids": [
+    "ac9a4893-a1f4-4e18-aa2b-f3f78e29ea48"
+   ],
+   "record_ids": [
+    "ac9a4893-a1f4-4e18-aa2b-f3f78e29ea48"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c131"
+  },
+  {
+   "canonical_ids": [
+    "af2f22e9-0a1c-475b-90c8-b2ea7ba4a6cd"
+   ],
+   "record_ids": [
+    "af2f22e9-0a1c-475b-90c8-b2ea7ba4a6cd"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c132"
+  },
+  {
+   "canonical_ids": [
+    "bdfd3ae4-fe9c-40f7-91f9-70d7e624de13"
+   ],
+   "record_ids": [
+    "bdfd3ae4-fe9c-40f7-91f9-70d7e624de13"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c133"
+  },
+  {
+   "canonical_ids": [
+    "bf02aae9-9292-4704-a6b5-a2a50e576db2"
+   ],
+   "record_ids": [
+    "bf02aae9-9292-4704-a6b5-a2a50e576db2"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c134"
+  },
+  {
+   "canonical_ids": [
+    "bfaeed49-bb6e-4ec8-9374-da10ea2ad6a0"
+   ],
+   "record_ids": [
+    "bfaeed49-bb6e-4ec8-9374-da10ea2ad6a0"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c135"
+  },
+  {
+   "canonical_ids": [
+    "c3011d09-14f2-4569-a4d3-cb5d562b3b1e"
+   ],
+   "record_ids": [
+    "c3011d09-14f2-4569-a4d3-cb5d562b3b1e"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c136"
+  },
+  {
+   "canonical_ids": [
+    "c789042a-9b3e-4ae9-9e76-257fb5969735"
+   ],
+   "record_ids": [
+    "c789042a-9b3e-4ae9-9e76-257fb5969735"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c137"
+  },
+  {
+   "canonical_ids": [
+    "c82683cb-15d3-4d05-8d4f-b38760b39593"
+   ],
+   "record_ids": [
+    "c82683cb-15d3-4d05-8d4f-b38760b39593"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c138"
+  },
+  {
+   "canonical_ids": [
+    "ca83e7a2-62db-4ee2-ab68-7e17b816379b"
+   ],
+   "record_ids": [
+    "ca83e7a2-62db-4ee2-ab68-7e17b816379b"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c139"
+  },
+  {
+   "canonical_ids": [
+    "cc9fcf79-7821-4e7d-9fe5-7125ab73b816"
+   ],
+   "record_ids": [
+    "cc9fcf79-7821-4e7d-9fe5-7125ab73b816"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c140"
+  },
+  {
+   "canonical_ids": [
+    "cce5e5d2-f428-44fd-a013-8ac21d488d03"
+   ],
+   "record_ids": [
+    "cce5e5d2-f428-44fd-a013-8ac21d488d03"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c141"
+  },
+  {
+   "canonical_ids": [
+    "cd7301e8-8bd4-4794-acbc-bf891bfd0700"
+   ],
+   "record_ids": [
+    "cd7301e8-8bd4-4794-acbc-bf891bfd0700"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c142"
+  },
+  {
+   "canonical_ids": [
+    "cfb82967-a59a-4c43-8a19-ad285ce74031"
+   ],
+   "record_ids": [
+    "cfb82967-a59a-4c43-8a19-ad285ce74031"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c143"
+  },
+  {
+   "canonical_ids": [
+    "d099b020-58fe-4203-9736-8ff124d70f07"
+   ],
+   "record_ids": [
+    "d099b020-58fe-4203-9736-8ff124d70f07"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c144"
+  },
+  {
+   "canonical_ids": [
+    "d121db34-1ace-4e09-aad1-2b8f3e1fe3e6"
+   ],
+   "record_ids": [
+    "d121db34-1ace-4e09-aad1-2b8f3e1fe3e6"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c145"
+  },
+  {
+   "canonical_ids": [
+    "d2d4c4d2-ca79-4671-a7ec-8e2b349bfc63"
+   ],
+   "record_ids": [
+    "d2d4c4d2-ca79-4671-a7ec-8e2b349bfc63"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c146"
+  },
+  {
+   "canonical_ids": [
+    "d53e762a-7a72-4ae9-ba3e-e8351c159284"
+   ],
+   "record_ids": [
+    "d53e762a-7a72-4ae9-ba3e-e8351c159284"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c147"
+  },
+  {
+   "canonical_ids": [
+    "df618bc5-9abe-4f4c-be9b-9f515904e0a3"
+   ],
+   "record_ids": [
+    "df618bc5-9abe-4f4c-be9b-9f515904e0a3"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c148"
+  },
+  {
+   "canonical_ids": [
+    "ea58dbf0-1706-4052-b8a4-e68bf63d2a84"
+   ],
+   "record_ids": [
+    "ea58dbf0-1706-4052-b8a4-e68bf63d2a84"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c149"
+  },
+  {
+   "canonical_ids": [
+    "eaa7d3c4-5dc0-4ede-aaed-624661c8d7d2"
+   ],
+   "record_ids": [
+    "eaa7d3c4-5dc0-4ede-aaed-624661c8d7d2"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c150"
+  },
+  {
+   "canonical_ids": [
+    "edf39974-8d59-446f-ab43-0c5677552cc9"
+   ],
+   "record_ids": [
+    "edf39974-8d59-446f-ab43-0c5677552cc9"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c151"
+  },
+  {
+   "canonical_ids": [
+    "ee3d164b-532b-4b0e-809e-4dff9b5baefb"
+   ],
+   "record_ids": [
+    "ee3d164b-532b-4b0e-809e-4dff9b5baefb"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c152"
+  },
+  {
+   "canonical_ids": [
+    "f5196584-294e-471f-8a7e-f27d0b8e8e7a"
+   ],
+   "record_ids": [
+    "f5196584-294e-471f-8a7e-f27d0b8e8e7a"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c153"
+  },
+  {
+   "canonical_ids": [
+    "fbcc5a95-b037-48c5-9496-1e53c1c9ddeb"
+   ],
+   "record_ids": [
+    "fbcc5a95-b037-48c5-9496-1e53c1c9ddeb"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c154"
+  },
+  {
+   "canonical_ids": [
+    "fc5c13d0-3a87-44c2-b653-985fcd2ad169"
+   ],
+   "record_ids": [
+    "fc5c13d0-3a87-44c2-b653-985fcd2ad169"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c155"
+  },
+  {
+   "canonical_ids": [
+    "fffe7c6d-4b6a-437c-89ff-0c85fd1670fc"
+   ],
+   "record_ids": [
+    "fffe7c6d-4b6a-437c-89ff-0c85fd1670fc"
+   ],
+   "traffic": 1,
+   "traffic_share": 0.0033,
+   "cluster_id": "c156"
   }
  ],
  "stats": {
-  "clusters": 2,
-  "singletons": 0
+  "clusters": 156,
+  "singletons": 72
  }
 }

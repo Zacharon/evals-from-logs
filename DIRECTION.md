@@ -121,7 +121,7 @@ This proves the request and response format and the drafting path. It says nothi
 
 - GitHub Actions first passed on 2026-11-04 at commit cd9ddc0, on Python 3.11 and 3.13 on ubuntu-latest. Run 41886651767.
 - CI prints `git status` to show whether report bytes differ on Linux, but a difference would not fail the job.
-- No real logs have gone through the pipeline.
+- At that historical checkpoint no real logs had gone through the pipeline. The later public sample is crowdsourced text; owner production logs are still absent.
 - No person has reviewed a rubric.
 - `make` is not installed on the build machine, so the Makefile has not been run.
 
@@ -151,3 +151,23 @@ Hygiene also mistook an escaped newline followed by Flask @app.route for an emai
 The task supplied a review by Claude of GPT-written extension work. This is a different-model-family review, not an owner correction or human grading. Its findings were: dense code and misplaced imports/raw JSON in text mode; thin review/gate failure tests and possible temporary-file leaks; a narrow sequential public sample dominated by alternative replies; echo-only public evidence; a demo that did not explain the pipeline; and an intermediate commit that referenced a later module. Section 3 and all open owner decisions remain unchanged.
 
 Builder findings during this follow-up: malformed run objects could escape the gate's exception handling; review read a digest and suite from separate reads; malformed edited rubric fields could raise attribute/type errors instead of refusing the write. Review now validates the inspected bytes, rejects invalid rubric shapes before writing, uses a unique temporary file and cleans it on conflict, partial-write and replacement failures. Text renderers share the command result dictionaries with JSON. Rejected tests are checked through the CLI run path, including the all-rejected error. There is still no filesystem lock, authenticated reviewer, retry key or guarded Undo; local review remains a bounded candidate.
+
+
+### Public sample and runtime follow-up
+
+<!-- public-numbers:start (written by scripts.build_public_demo) -->
+The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 89 thin non-refusal drafts. Echo passes 84/169 (49.7%), with 0 model errors. This exposes weak checks; it does not establish accuracy or coverage.
+
+Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
+
+No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. No resident model was stopped or unloaded.
+No human rubric grading, labelled intent coverage or owner production-log result is claimed.
+<!-- public-numbers:end -->
+
+Builder findings: the larger public sample exposes generic or unrelated cluster terms and many behaviour-only drafts. For example, the first CSV-programming draft requires model-training vocabulary; that is a builder observation, not human grading or an owner correction. No thresholds, rubric terms or sample seed were tuned to improve the control result. Response blending and silhouette selection remain unchanged.
+
+The first seeded fetch succeeded. A later fetch failed with a network-unreachable error; the already-downloaded selected rows were passed through the same path-redaction helper, with membership and pinned source identity preserved. Two upstream Windows paths triggered the existing hygiene scan; redacting them changed excluded-response count from 27 to 28. The scan was not weakened. SHA256 and selected root ids record the exact committed input.
+
+The first local-model attempt had no output cap and was cancelled after slow progress. A separate capped attempt also stalled. Those client-only cancellations produced no complete run or score, and their progress lines do not prove successful responses. An 8-token chat-completions diagnostic and a native Ollama diagnostic each timed out at 15 seconds. No Ollama server or resident model was stopped or unloaded. The runner now checks responsiveness first and records unavailable/incomplete status separately from successful results; it aborts after three consecutive model errors. A future completed model run still needs human-reviewed rubrics before its rate means much.
+
+Visual evidence is separate: a 390-pixel dark-mode HTML rendering was inspected, without console messages. Native browser inspection was blocked when the tool could not determine the current browser URL confidently. This does not count as browser acceptance. No human review, hosted run, push or publishing occurred.

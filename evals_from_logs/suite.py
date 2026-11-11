@@ -62,7 +62,7 @@ def validate_suite(suite: object) -> dict:
         if not isinstance(test, dict) or not isinstance(test.get("prompt"), str) or not isinstance(test.get("id"), str):
             raise InputError(f"{where}: needs string 'id' and 'prompt'")
         rubric = test.get("rubric")
-        if not isinstance(rubric, dict) or rubric.get("required_behaviour") not in BEHAVIOURS:
+        if not isinstance(rubric, dict) or not isinstance(rubric.get("required_behaviour"), str) or rubric["required_behaviour"] not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
         must = rubric.get("must_mention", {"terms": [], "min_match": 0})
         if not isinstance(must, dict) or not isinstance(must.get("terms"), list) or type(must.get("min_match")) is not int:
@@ -73,6 +73,8 @@ def validate_suite(suite: object) -> dict:
         if not isinstance(patterns, list):
             raise InputError(f"{where}: rubric.forbidden_patterns must be a list")
         for item in patterns:
+            if not isinstance(item, dict) or not isinstance(item.get("pattern"), str) or not isinstance(item.get("why"), str):
+                raise InputError(f"{where}: bad forbidden pattern: needs string 'pattern' and 'why'")
             try:
                 re.compile(item["pattern"])
             except (re.error, KeyError, TypeError) as exc:

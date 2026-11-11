@@ -71,6 +71,19 @@ def test_llm_reads_env_and_speaks_chat_completions(stub_url, monkeypatch):
 def test_llm_sends_no_auth_header_without_a_key(stub_url):
     LLMModel(base_url=stub_url, model="tiny", api_key="").complete("hello")
     assert Stub.seen[0]["auth"] is None
+    assert "max_tokens" not in Stub.seen[0]["body"]
+
+
+def test_llm_optional_output_cap_is_sent_through_same_adapter(stub_url):
+    model = LLMModel(base_url=stub_url, model="tiny", api_key="", max_tokens=256)
+    assert model.complete("hello") == "stub says hi"
+    assert Stub.seen[0]["body"]["max_tokens"] == 256
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, "256"])
+def test_llm_refuses_invalid_output_cap(limit):
+    with pytest.raises(ModelError, match="max_tokens must be a positive integer"):
+        LLMModel(base_url="http://localhost/v1", model="tiny", max_tokens=limit)
 
 
 def test_llm_http_error_is_a_model_error(stub_url):

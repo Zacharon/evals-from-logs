@@ -19,7 +19,7 @@ def load_run(path: Path) -> dict:
     if not isinstance(run, dict):
         raise InputError(f"{path}: run must be a JSON object")
     rate = run.get("pass_rate")
-    if type(rate) not in (int, float) or not math.isfinite(rate) or not 0 <= rate <= 1:
+    if type(rate) not in (int, float) or not 0 <= rate <= 1 or not math.isfinite(rate):
         raise InputError(f"{path}: invalid pass_rate; expected a finite number from 0 to 1")
     count = run.get("tests")
     results = run.get("results")

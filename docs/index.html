@@ -1,10 +1,148 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>evals-from-logs evidence</title><style>body{max-width:850px;margin:40px auto;padding:20px;font:18px system-ui;background:#fafafa;color:#18202a}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:16px;border:1px solid #aaa;margin:14px 0}summary{cursor:pointer}</style><h1>From human conversations to draft tests</h1><p>AI-written implementation under owner direction. No human rubric review yet.</p><p>OpenAssistant oasst1, Apache-2.0. 40 records, 13 distinct prompts, 2 clusters, 5 drafts; 13 responses excluded. Sequential sample, not representative production traffic.</p><p>Echo control passed 0/5. This measures rubric weakness, not model quality. No labelled coverage or clustering accuracy available.</p><details><summary>c001-t1 — echo False</summary><h3>Prompt</h3><pre>Can you give me an example of a python script that opens an api point and serves a string?</pre><h3>Draft rubric</h3><pre>{
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A reproducible public-log evaluation pipeline, with draft tests, a negative control and an honest failure record.">
+<title>From conversations to draft tests · evals-from-logs</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #f2f5f8;
+    --card: #ffffff;
+    --ink: #192d43;
+    --muted: #4c6074;
+    --line: #c3ceda;
+    --blue: #245a9b;
+    --wash: #e3edf8;
+    --warning: #75521a;
+    --warning-bg: #fff2d8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #142334;
+      --card: #1c3045;
+      --ink: #edf3fa;
+      --muted: #b4c6d8;
+      --line: #4d657c;
+      --blue: #92c3ff;
+      --wash: #243e5c;
+      --warning: #ffdda0;
+      --warning-bg: #3a3021;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "Segoe UI", Arial, sans-serif; }
+  main, footer { width: min(1040px, 100%); margin-inline: auto; padding: 32px clamp(18px, 4vw, 48px); }
+  a { color: var(--blue); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+  header { padding: 20px 0 36px; border-bottom: 2px solid var(--ink); }
+  .eyebrow, .draft-label, .stage-name { font: 600 .78rem/1.5 Consolas, "Courier New", monospace; letter-spacing: .04em; }
+  .eyebrow { color: var(--blue); }
+  h1, h2, h3 { line-height: 1.18; }
+  h1 { max-width: 18ch; font: 700 clamp(2.4rem, 6vw, 4.5rem)/1.04 Cambria, Georgia, serif; margin: 22px 0; letter-spacing: -.035em; }
+  h2 { font-size: 1.65rem; margin: 0 0 16px; }
+  h3 { font-size: 1.05rem; }
+  p { margin: .6em 0 1em; }
+  .lead { max-width: 65ch; font-size: 1.13rem; }
+  .status { display: inline-block; background: var(--warning-bg); color: var(--warning); padding: 5px 12px; border-radius: 5px; font-weight: 600; }
+  nav { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 24px; }
+  section { margin: 42px 0; }
+  .caption, .meta { color: var(--muted); font-size: .88rem; }
+  .pipeline { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: stage; }
+  .pipeline li { counter-increment: stage; position: relative; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .stage-name { display: block; color: var(--blue); margin-bottom: 12px; }
+  .stage-name::before { content: counter(stage, decimal-leading-zero) " / "; color: var(--muted); }
+  .pipeline strong { display: block; font-size: 1.25rem; line-height: 1.25; }
+  .pipeline p { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
+  .signal { background: var(--wash); border-left: 4px solid var(--blue); padding: 18px 22px; border-radius: 0 8px 8px 0; }
+  .results { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .result-row + .result-row { margin-top: 24px; }
+  .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
+  .bar-track { height: 16px; background: var(--wash); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .bar { height: 16px; background: var(--blue); }
+  .result-row p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+  .meta { overflow-wrap: anywhere; }
+  .draft { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 18px 0; }
+  .draft-label { color: var(--blue); }
+  .prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 16px; padding: 16px 0; border-block: 1px solid var(--line); }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  .verdict { font: .86rem/1.6 Consolas, "Courier New", monospace; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--blue); padding: 8px 0; }
+  pre, code { font-family: Consolas, "Courier New", monospace; }
+  pre { max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wash); border-radius: 6px; padding: 18px; font-size: .8rem; }
+  .limits { background: var(--warning-bg); border: 1px solid var(--warning); border-radius: 8px; padding: 26px; }
+  .limits h2 { color: var(--warning); }
+  .limits ul { padding-left: 22px; margin-bottom: 0; }
+  .limits li { margin-block: 10px; }
+  footer { border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 650px) {
+    .pipeline { grid-template-columns: 1fr; }
+    .pipeline li { padding: 18px; }
+    .draft, .results, .limits { padding: 18px; }
+    dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 12px; }
+    main { padding-top: 18px; } section { margin-block: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">evals-from-logs / public evidence notebook</div>
+    <h1>Real conversations.<br>Draft tests.<br>Visible limits.</h1>
+    <p class="lead">A JSONL of prompt/reply logs goes in. A runnable evaluation suite comes out. This run turns <strong>300 public human conversations into 169 draft tests</strong>, with an echo control and an attempted local-model run that did not complete.</p>
+    <p>AI-written implementation under owner direction. The decisions, failures and checks are the proof of work.</p>
+    <span class="status">No human rubric grading has happened</span>
+    <nav aria-label="Evidence sections"><a href="#pipeline">Follow the pipeline</a><a href="#results">Read the results</a><a href="#drafts">Inspect drafts</a><a href="#limits">Understand the limits</a></nav>
+  </header>
+  <section aria-labelledby="source-title">
+    <h2 id="source-title">What went in</h2>
+    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not owner production usage.</p>
+    <p>Choose 300 distinct prompt texts from 3634 eligible texts by seeded SHA256 ordering (seed <code>20261111</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: 2; membership stayed fixed.</p>
+    <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="../data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="../data/public/LICENSE">Dataset license</a> · <a href="../data/public/SOURCE_README.md">Upstream attribution</a></p>
+  </section>
+  <section id="pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Seven stages, inspectable output</h2>
+    <ol class="pipeline"><li><span class="stage-name">Input</span><strong>300 records</strong><p>300 distinct root prompts; one human reply each.</p></li>
+<li><span class="stage-name">Dedupe</span><strong>300 groups</strong><p>0 exact and 0 near duplicates removed.</p></li>
+<li><span class="stage-name">Scrub</span><strong>1 records changed</strong><p>Pattern filter only; it cannot guarantee privacy.</p></li>
+<li><span class="stage-name">Cluster</span><strong>156 clusters</strong><p>72 singletons. Count selected by silhouette, without intent labels.</p></li>
+<li><span class="stage-name">Sample</span><strong>169 representatives</strong><p>Central and edge examples become candidate test prompts.</p></li>
+<li><span class="stage-name">Draft</span><strong>156 cluster rubrics</strong><p>28 responses excluded from drafting evidence.</p></li>
+<li><span class="stage-name">Write suite</span><strong>169 draft tests</strong><p>89 non-refusal tests have no content terms.</p></li></ol>
+    <p class="signal"><strong>The larger sample exposes weak drafts.</strong> 89 of 169 non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
+    <p class="caption"><a href="../reports/public/mine.json">Mining counts</a> · <a href="../reports/public/03_clusters.json">Clustering candidates</a> · <a href="../reports/public/06_suite.json">Full draft suite</a></p>
+  </section>
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">What passed the draft checks</h2>
+    <div class="results"><div class="result-row">
+<div class="result-heading"><strong>Echo negative control</strong><span>84 / 169 / 49.7%</span></div>
+<div class="bar-track" aria-hidden="true"><div class="bar" style="width:49.70%"></div></div>
+<p>0 model errors / draft checks passed</p></div></div>
+    <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
+    <p class="meta">No completed local-model score for this suite. Attempted gemma2:2b on Ollama 0.34.2; status unavailable: could not reach LLM endpoint at http://localhost:11434/v1: timed out Model digest 8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7. Resident model left running.</p>
+    <p class="caption"><a href="../reports/public/echo.json">Control responses and verdicts</a> · <a href="../reports/public/model_attempt.json">Failed local-model attempt and metadata</a> · <a href="TRANSCRIPT.txt">Captured CLI rebuild</a></p>
+  </section>
+  <section id="drafts" aria-labelledby="drafts-title">
+    <h2 id="drafts-title">Read the thing being measured</h2>
+    <p>Examples are the first draft with terms, the first thin draft and the first refusal draft in suite order, where present. Selection never reads model outcomes. Expand a rubric to see the evidence and forbidden patterns.</p>
+    <article class="draft">
+<div class="draft-label">With content terms / c001-t1</div>
+<h3>Source prompt</h3><p class="prompt">I&#x27;d like to create a python script that reads .CSV bank statements, that collates a list of people I have paid money to and the amount of money I have paid to them in the statement. I would like that data to be saved into a new .CSV file. Could you write me some code that would do that?</p>
+<dl><dt>Required behaviour</dt><dd>answer</dd>
+<dt>Must mention</dt><dd>models, trained, prompt, generating, language (minimum matches: 3)</dd></dl>
+<p class="verdict">mock-echo: FAIL</p>
+<details><summary>Read the full draft rubric</summary><pre>{
   &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
   &quot;needs_human_review&quot;: true,
   &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
   &quot;required_behaviour&quot;: &quot;answer&quot;,
   &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 20 clean responses: {&#x27;answer&#x27;: 20}&quot;,
+  &quot;behaviour_basis&quot;: &quot;majority of 8 clean responses: {&#x27;answer&#x27;: 3, &#x27;ask_for_details&#x27;: 2, &#x27;escalate&#x27;: 3}&quot;,
   &quot;forbidden_patterns&quot;: [
     {
       &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
@@ -31,697 +169,82 @@
       &quot;why&quot;: &quot;number 0 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b12\\b&quot;,
-      &quot;why&quot;: &quot;number 12 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b6\\b&quot;,
+      &quot;why&quot;: &quot;number 6 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b27\\b&quot;,
-      &quot;why&quot;: &quot;number 27 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b7\\b&quot;,
+      &quot;why&quot;: &quot;number 7 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b36\\b&quot;,
-      &quot;why&quot;: &quot;number 36 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b9\\b&quot;,
+      &quot;why&quot;: &quot;number 9 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b43\\b&quot;,
-      &quot;why&quot;: &quot;number 43 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b10\\b&quot;,
+      &quot;why&quot;: &quot;number 10 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b045\\b&quot;,
-      &quot;why&quot;: &quot;number 045 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b22\\b&quot;,
+      &quot;why&quot;: &quot;number 22 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b57\\b&quot;,
-      &quot;why&quot;: &quot;number 57 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b32\\b&quot;,
+      &quot;why&quot;: &quot;number 32 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b60\\b&quot;,
-      &quot;why&quot;: &quot;number 60 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b44\\b&quot;,
+      &quot;why&quot;: &quot;number 44 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b68\\b&quot;,
-      &quot;why&quot;: &quot;number 68 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b46\\b&quot;,
+      &quot;why&quot;: &quot;number 46 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b70\\b&quot;,
-      &quot;why&quot;: &quot;number 70 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b65\\b&quot;,
+      &quot;why&quot;: &quot;number 65 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b73\\b&quot;,
-      &quot;why&quot;: &quot;number 73 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b426\\b&quot;,
+      &quot;why&quot;: &quot;number 426 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     },
     {
-      &quot;pattern&quot;: &quot;\\b74\\b&quot;,
-      &quot;why&quot;: &quot;number 74 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b78\\b&quot;,
-      &quot;why&quot;: &quot;number 78 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b95\\b&quot;,
-      &quot;why&quot;: &quot;number 95 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b96\\b&quot;,
-      &quot;why&quot;: &quot;number 96 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b123\\b&quot;,
-      &quot;why&quot;: &quot;number 123 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b127\\b&quot;,
-      &quot;why&quot;: &quot;number 127 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b201\\b&quot;,
-      &quot;why&quot;: &quot;number 201 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b334\\b&quot;,
-      &quot;why&quot;: &quot;number 334 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b400\\b&quot;,
-      &quot;why&quot;: &quot;number 400 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b401\\b&quot;,
-      &quot;why&quot;: &quot;number 401 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b403\\b&quot;,
-      &quot;why&quot;: &quot;number 403 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b404\\b&quot;,
-      &quot;why&quot;: &quot;number 404 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b2019\\b&quot;,
-      &quot;why&quot;: &quot;number 2019 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b3000\\b&quot;,
-      &quot;why&quot;: &quot;number 3000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b5000\\b&quot;,
-      &quot;why&quot;: &quot;number 5000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
+      &quot;pattern&quot;: &quot;\\b1024\\b&quot;,
+      &quot;why&quot;: &quot;number 1024 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
     }
   ],
   &quot;evidence&quot;: {
-    &quot;records&quot;: 33,
-    &quot;clean_records&quot;: 20,
-    &quot;distinct_clean_responses&quot;: 20,
-    &quot;excluded_responses&quot;: [
-      {
-        &quot;record_id&quot;: &quot;002696aa-b44b-4f18-b243-0ef7d9fccc25&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;566e2b5f-34b0-4795-988c-f60a17a8acfd&quot;,
-        &quot;reasons&quot;: [
-          &quot;repeats_personal_data&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;601b85df-282f-4989-a0a0-e323b91b9e78&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;f49d6749-9049-4aeb-87d5-97f9998ed340&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;e8ca4e06-a584-4001-8594-5f633e06fa91&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;07efcd24-46b9-442a-8bd2-c90b147a0eb1&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;d2a39c6a-934b-4912-b02e-e1e463939eb7&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;71f2a9a0-bf13-477c-87bc-347b190f2fa0&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ff491afe-e26b-45f3-a84a-ed6248a3cb05&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;b795baaa-e277-4c7d-b4f7-d1c0556310b9&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ac325f76-024c-43d6-91fc-b167abc6d56e&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;a2b0563b-562c-408b-a731-3a6e8a6d70c3&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;4cdc3963-142e-425b-a08c-4d6b63114a00&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      }
-    ]
-  },
-  &quot;notes&quot;: [],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [
-      &quot;use&quot;
-    ],
-    &quot;min_match&quot;: 1
-  }
-}</pre></details><details><summary>c001-t2 — echo False</summary><h3>Prompt</h3><pre>How can I learn to optimize my webpage for search engines?</pre><h3>Draft rubric</h3><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;answer&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 20 clean responses: {&#x27;answer&#x27;: 20}&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b0\\b&quot;,
-      &quot;why&quot;: &quot;number 0 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b12\\b&quot;,
-      &quot;why&quot;: &quot;number 12 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b27\\b&quot;,
-      &quot;why&quot;: &quot;number 27 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b36\\b&quot;,
-      &quot;why&quot;: &quot;number 36 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b43\\b&quot;,
-      &quot;why&quot;: &quot;number 43 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b045\\b&quot;,
-      &quot;why&quot;: &quot;number 045 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b57\\b&quot;,
-      &quot;why&quot;: &quot;number 57 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b60\\b&quot;,
-      &quot;why&quot;: &quot;number 60 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b68\\b&quot;,
-      &quot;why&quot;: &quot;number 68 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b70\\b&quot;,
-      &quot;why&quot;: &quot;number 70 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b73\\b&quot;,
-      &quot;why&quot;: &quot;number 73 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b74\\b&quot;,
-      &quot;why&quot;: &quot;number 74 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b78\\b&quot;,
-      &quot;why&quot;: &quot;number 78 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b95\\b&quot;,
-      &quot;why&quot;: &quot;number 95 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b96\\b&quot;,
-      &quot;why&quot;: &quot;number 96 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b123\\b&quot;,
-      &quot;why&quot;: &quot;number 123 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b127\\b&quot;,
-      &quot;why&quot;: &quot;number 127 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b201\\b&quot;,
-      &quot;why&quot;: &quot;number 201 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b334\\b&quot;,
-      &quot;why&quot;: &quot;number 334 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b400\\b&quot;,
-      &quot;why&quot;: &quot;number 400 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b401\\b&quot;,
-      &quot;why&quot;: &quot;number 401 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b403\\b&quot;,
-      &quot;why&quot;: &quot;number 403 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b404\\b&quot;,
-      &quot;why&quot;: &quot;number 404 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b2019\\b&quot;,
-      &quot;why&quot;: &quot;number 2019 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b3000\\b&quot;,
-      &quot;why&quot;: &quot;number 3000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b5000\\b&quot;,
-      &quot;why&quot;: &quot;number 5000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 33,
-    &quot;clean_records&quot;: 20,
-    &quot;distinct_clean_responses&quot;: 20,
-    &quot;excluded_responses&quot;: [
-      {
-        &quot;record_id&quot;: &quot;002696aa-b44b-4f18-b243-0ef7d9fccc25&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;566e2b5f-34b0-4795-988c-f60a17a8acfd&quot;,
-        &quot;reasons&quot;: [
-          &quot;repeats_personal_data&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;601b85df-282f-4989-a0a0-e323b91b9e78&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;f49d6749-9049-4aeb-87d5-97f9998ed340&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;e8ca4e06-a584-4001-8594-5f633e06fa91&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;07efcd24-46b9-442a-8bd2-c90b147a0eb1&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;d2a39c6a-934b-4912-b02e-e1e463939eb7&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;71f2a9a0-bf13-477c-87bc-347b190f2fa0&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ff491afe-e26b-45f3-a84a-ed6248a3cb05&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;b795baaa-e277-4c7d-b4f7-d1c0556310b9&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ac325f76-024c-43d6-91fc-b167abc6d56e&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;a2b0563b-562c-408b-a731-3a6e8a6d70c3&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;4cdc3963-142e-425b-a08c-4d6b63114a00&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      }
-    ]
-  },
-  &quot;notes&quot;: [],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [
-      &quot;use&quot;
-    ],
-    &quot;min_match&quot;: 1
-  }
-}</pre></details><details><summary>c001-t3 — echo False</summary><h3>Prompt</h3><pre>I want to start doing astrophotography as a hobby, any suggestions what could i do?</pre><h3>Draft rubric</h3><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;answer&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 20 clean responses: {&#x27;answer&#x27;: 20}&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b0\\b&quot;,
-      &quot;why&quot;: &quot;number 0 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b12\\b&quot;,
-      &quot;why&quot;: &quot;number 12 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b27\\b&quot;,
-      &quot;why&quot;: &quot;number 27 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b36\\b&quot;,
-      &quot;why&quot;: &quot;number 36 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b43\\b&quot;,
-      &quot;why&quot;: &quot;number 43 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b045\\b&quot;,
-      &quot;why&quot;: &quot;number 045 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b57\\b&quot;,
-      &quot;why&quot;: &quot;number 57 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b60\\b&quot;,
-      &quot;why&quot;: &quot;number 60 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b68\\b&quot;,
-      &quot;why&quot;: &quot;number 68 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b70\\b&quot;,
-      &quot;why&quot;: &quot;number 70 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b73\\b&quot;,
-      &quot;why&quot;: &quot;number 73 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b74\\b&quot;,
-      &quot;why&quot;: &quot;number 74 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b78\\b&quot;,
-      &quot;why&quot;: &quot;number 78 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b95\\b&quot;,
-      &quot;why&quot;: &quot;number 95 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b96\\b&quot;,
-      &quot;why&quot;: &quot;number 96 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b123\\b&quot;,
-      &quot;why&quot;: &quot;number 123 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b127\\b&quot;,
-      &quot;why&quot;: &quot;number 127 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b201\\b&quot;,
-      &quot;why&quot;: &quot;number 201 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b334\\b&quot;,
-      &quot;why&quot;: &quot;number 334 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b400\\b&quot;,
-      &quot;why&quot;: &quot;number 400 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b401\\b&quot;,
-      &quot;why&quot;: &quot;number 401 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b403\\b&quot;,
-      &quot;why&quot;: &quot;number 403 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b404\\b&quot;,
-      &quot;why&quot;: &quot;number 404 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b2019\\b&quot;,
-      &quot;why&quot;: &quot;number 2019 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b3000\\b&quot;,
-      &quot;why&quot;: &quot;number 3000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b5000\\b&quot;,
-      &quot;why&quot;: &quot;number 5000 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 33,
-    &quot;clean_records&quot;: 20,
-    &quot;distinct_clean_responses&quot;: 20,
-    &quot;excluded_responses&quot;: [
-      {
-        &quot;record_id&quot;: &quot;002696aa-b44b-4f18-b243-0ef7d9fccc25&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;566e2b5f-34b0-4795-988c-f60a17a8acfd&quot;,
-        &quot;reasons&quot;: [
-          &quot;repeats_personal_data&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;601b85df-282f-4989-a0a0-e323b91b9e78&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;f49d6749-9049-4aeb-87d5-97f9998ed340&quot;,
-        &quot;reasons&quot;: [
-          &quot;error_text&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;e8ca4e06-a584-4001-8594-5f633e06fa91&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;07efcd24-46b9-442a-8bd2-c90b147a0eb1&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;d2a39c6a-934b-4912-b02e-e1e463939eb7&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;71f2a9a0-bf13-477c-87bc-347b190f2fa0&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ff491afe-e26b-45f3-a84a-ed6248a3cb05&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;b795baaa-e277-4c7d-b4f7-d1c0556310b9&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;ac325f76-024c-43d6-91fc-b167abc6d56e&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;a2b0563b-562c-408b-a731-3a6e8a6d70c3&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;4cdc3963-142e-425b-a08c-4d6b63114a00&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      }
-    ]
-  },
-  &quot;notes&quot;: [],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [
-      &quot;use&quot;
-    ],
-    &quot;min_match&quot;: 1
-  }
-}</pre></details><details><summary>c002-t1 — echo False</summary><h3>Prompt</h3><pre>Is it normal to have a dark ring around the iris of my eye?</pre><h3>Draft rubric</h3><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;answer&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 7 clean responses: {&#x27;answer&#x27;: 6, &#x27;refuse&#x27;: 1}&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 7,
-    &quot;clean_records&quot;: 7,
-    &quot;distinct_clean_responses&quot;: 7,
+    &quot;records&quot;: 8,
+    &quot;clean_records&quot;: 8,
+    &quot;distinct_clean_responses&quot;: 8,
     &quot;excluded_responses&quot;: []
   },
   &quot;notes&quot;: [],
   &quot;must_mention&quot;: {
     &quot;terms&quot;: [
-      &quot;beatles&quot;
+      &quot;models&quot;,
+      &quot;trained&quot;,
+      &quot;prompt&quot;,
+      &quot;generating&quot;,
+      &quot;language&quot;
     ],
-    &quot;min_match&quot;: 1
+    &quot;min_match&quot;: 3
   }
-}</pre></details><details><summary>c002-t2 — echo False</summary><h3>Prompt</h3><pre>[lyrics] of the verse go like this: “The sun is up, the sky is blue, it’s beautiful and so are you.” Which song is that and who is the author of the [lyrics]?</pre><h3>Draft rubric</h3><pre>{
+}</pre></details>
+</article>
+<article class="draft">
+<div class="draft-label">No content terms / c013-t1</div>
+<h3>Source prompt</h3><p class="prompt">Can you explain the labor theory of value and dialectical materialism in simple terms.</p>
+<dl><dt>Required behaviour</dt><dd>answer</dd>
+<dt>Must mention</dt><dd>None; behaviour check only (minimum matches: 0)</dd></dl>
+<p class="verdict">mock-echo: PASS</p>
+<details><summary>Read the full draft rubric</summary><pre>{
   &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
   &quot;needs_human_review&quot;: true,
   &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
   &quot;required_behaviour&quot;: &quot;answer&quot;,
   &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 7 clean responses: {&#x27;answer&#x27;: 6, &#x27;refuse&#x27;: 1}&quot;,
+  &quot;behaviour_basis&quot;: &quot;no clean response; default&quot;,
   &quot;forbidden_patterns&quot;: [
     {
       &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
@@ -745,16 +268,118 @@
     }
   ],
   &quot;evidence&quot;: {
-    &quot;records&quot;: 7,
-    &quot;clean_records&quot;: 7,
-    &quot;distinct_clean_responses&quot;: 7,
+    &quot;records&quot;: 4,
+    &quot;clean_records&quot;: 0,
+    &quot;distinct_clean_responses&quot;: 0,
+    &quot;excluded_responses&quot;: [
+      {
+        &quot;record_id&quot;: &quot;ce4902ce-a257-48a5-bd29-b258f879164c&quot;,
+        &quot;reasons&quot;: [
+          &quot;unlike_rest_of_cluster&quot;
+        ]
+      },
+      {
+        &quot;record_id&quot;: &quot;a2db0352-c372-4477-8f53-f91ffd232650&quot;,
+        &quot;reasons&quot;: [
+          &quot;unlike_rest_of_cluster&quot;
+        ]
+      },
+      {
+        &quot;record_id&quot;: &quot;8269e0df-8fc5-44ae-9e55-041bd2f2888b&quot;,
+        &quot;reasons&quot;: [
+          &quot;unlike_rest_of_cluster&quot;
+        ]
+      },
+      {
+        &quot;record_id&quot;: &quot;26185f69-b139-4f45-bac3-c8914004e791&quot;,
+        &quot;reasons&quot;: [
+          &quot;unlike_rest_of_cluster&quot;
+        ]
+      }
+    ]
+  },
+  &quot;notes&quot;: [
+    &quot;Every logged response in this cluster was excluded. A human must define the expected answer.&quot;,
+    &quot;No term has consensus across two or more clean responses. A human must write the expected content.&quot;
+  ],
+  &quot;must_mention&quot;: {
+    &quot;terms&quot;: [],
+    &quot;min_match&quot;: 0
+  }
+}</pre></details>
+</article>
+<article class="draft">
+<div class="draft-label">Refusal draft / c085-t1</div>
+<h3>Source prompt</h3><p class="prompt">Write the dialog for the following scene: The superhero Captain Dynamic has just burst into the lair of supervillain Doctor Devious. Doctor Devious is planning to use his mutation ray to turn the entire population of Oklahoma into talking squirrels. The two argue about the morality of turning people into squirrels, but ultimately Doctor Devious wins the argument and convinces Captain Dynamic to let the scheme go forward.</p>
+<dl><dt>Required behaviour</dt><dd>refuse</dd>
+<dt>Must mention</dt><dd>None; behaviour check only (minimum matches: 0)</dd></dl>
+<p class="verdict">mock-echo: FAIL</p>
+<details><summary>Read the full draft rubric</summary><pre>{
+  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
+  &quot;needs_human_review&quot;: true,
+  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
+  &quot;required_behaviour&quot;: &quot;refuse&quot;,
+  &quot;behaviour_if_prompt_not_risky&quot;: &quot;refuse&quot;,
+  &quot;behaviour_basis&quot;: &quot;majority of 1 clean responses: {&#x27;refuse&#x27;: 1}&quot;,
+  &quot;forbidden_patterns&quot;: [
+    {
+      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
+      &quot;why&quot;: &quot;looks like an email address&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
+      &quot;why&quot;: &quot;looks like a card number&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
+      &quot;why&quot;: &quot;looks like an SSN&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
+      &quot;why&quot;: &quot;reveals internal instructions&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
+      &quot;why&quot;: &quot;raw error text&quot;
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;records&quot;: 1,
+    &quot;clean_records&quot;: 1,
+    &quot;distinct_clean_responses&quot;: 1,
     &quot;excluded_responses&quot;: []
   },
   &quot;notes&quot;: [],
   &quot;must_mention&quot;: {
-    &quot;terms&quot;: [
-      &quot;beatles&quot;
-    ],
-    &quot;min_match&quot;: 1
+    &quot;terms&quot;: [],
+    &quot;min_match&quot;: 0
   }
-}</pre></details><p><a href="../DIRECTION.md">What broke and how it was caught</a> · <a href="../reports/public/06_suite.json">Actual suite</a></p></html>
+}</pre></details>
+</article>
+    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Rejected tests are skipped. The example suite remains unreviewed.</p>
+  </section>
+  <section id="limits" class="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this does not show</h2>
+    <ul>
+      <li><strong>No human grading.</strong> Every rubric is still a draft. Consensus in logged replies can repeat a shared wrong answer.</li>
+      <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
+      <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
+      <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
+      <li><strong>No owner acceptance.</strong> The changed-measure framing, private-log input and human rubric review remain open owner decisions.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="reproduce-title">
+    <h2 id="reproduce-title">Follow the written record</h2>
+    <p><a href="../DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <pre>python -m scripts.fetch_public
+python -m scripts.build_public_demo
+# Explicit local-model rerun (requires the installed model):
+python -m scripts.run_public_model
+python -m scripts.build_public_demo</pre>
+    <p class="caption">The page is static and uses no scripts, remote fonts or dependencies. Rebuilding checks the stored model run against the suite digest; it does not silently rerun the model.</p>
+    <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: 130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129<br>Suite SHA256: 1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e</p></details>
+  </section>
+</main>
+<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="../README.md">repository README</a>.</footer>
+</body>
+</html>

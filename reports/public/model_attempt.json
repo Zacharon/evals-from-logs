@@ -1,0 +1,33 @@
+{
+ "status": "unavailable",
+ "execution": {
+  "model": "gemma2:2b",
+  "model_digest": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+  "model_details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "gemma2",
+   "families": [
+    "gemma2"
+   ],
+   "parameter_size": "2.6B",
+   "quantization_level": "Q4_0",
+   "context_length": 8192,
+   "embedding_length": 2304
+  },
+  "ollama_version": "0.34.2",
+  "suite_sha256": "1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e",
+  "started_utc": "2026-11-11T23:17:07.377834+00:00",
+  "temperature": 0,
+  "request_timeout_seconds": 120,
+  "max_tokens": 256,
+  "note": "One local pass through unreviewed deterministic draft rubrics; not model accuracy. No model was pulled, stopped or unloaded."
+ },
+ "intended_tests": 169,
+ "error": "could not reach LLM endpoint at http://localhost:11434/v1: timed out",
+ "diagnostic": {
+  "timeout_seconds": 15,
+  "max_tokens": 8
+ },
+ "note": "Preflight failed; no complete suite score. Earlier client attempts are recorded separately. A listed resident model is not proof of responsive inference."
+}

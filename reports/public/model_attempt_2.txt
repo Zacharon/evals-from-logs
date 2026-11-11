@@ -1,0 +1,5 @@
+INCOMPLETE attempt: 256-token output cap, 120-second timeout per request. Client cancelled after slow progress and separate 15-second diagnostics timed out. No per-test result file or score was produced; progress lines do not prove successful responses. Only this client was stopped; Ollama and its resident model were left alone.
+
+Model request 1/169 finished
+Model request 2/169 finished
+Model request 3/169 finished

@@ -128,12 +128,16 @@ class LLMModel:
         api_key: str | None = None,
         timeout: float = 120.0,
         system: str | None = None,
+        max_tokens: int | None = None,
     ) -> None:
         self.base_url = base_url or os.environ.get("LLM_BASE_URL", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
         self.api_key = api_key if api_key is not None else os.environ.get("LLM_API_KEY", "")
         self.timeout = timeout
         self.system = system
+        self.max_tokens = max_tokens
+        if max_tokens is not None and (type(max_tokens) is not int or max_tokens <= 0):
+            raise ModelError("max_tokens must be a positive integer")
         if not self.base_url or not self.model:
             raise ModelError(
                 "the llm model needs LLM_BASE_URL and LLM_MODEL set (LLM_API_KEY is optional). "
@@ -145,6 +149,8 @@ class LLMModel:
         if self.system:
             messages.insert(0, {"role": "system", "content": self.system})
         payload = {"model": self.model, "messages": messages, "temperature": 0}
+        if self.max_tokens is not None:
+            payload["max_tokens"] = self.max_tokens
         request = urllib.request.Request(
             self.base_url.rstrip("/") + "/chat/completions",
             data=json.dumps(payload).encode("utf-8"),

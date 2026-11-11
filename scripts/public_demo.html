@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A reproducible public-log evaluation pipeline, with draft tests, a negative control and an honest failure record.">
+<title>From conversations to draft tests · evals-from-logs</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #f2f5f8;
+    --card: #ffffff;
+    --ink: #192d43;
+    --muted: #4c6074;
+    --line: #c3ceda;
+    --blue: #245a9b;
+    --wash: #e3edf8;
+    --warning: #75521a;
+    --warning-bg: #fff2d8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #142334;
+      --card: #1c3045;
+      --ink: #edf3fa;
+      --muted: #b4c6d8;
+      --line: #4d657c;
+      --blue: #92c3ff;
+      --wash: #243e5c;
+      --warning: #ffdda0;
+      --warning-bg: #3a3021;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "Segoe UI", Arial, sans-serif; }
+  main, footer { width: min(1040px, 100%); margin-inline: auto; padding: 32px clamp(18px, 4vw, 48px); }
+  a { color: var(--blue); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+  header { padding: 20px 0 36px; border-bottom: 2px solid var(--ink); }
+  .eyebrow, .draft-label, .stage-name { font: 600 .78rem/1.5 Consolas, "Courier New", monospace; letter-spacing: .04em; }
+  .eyebrow { color: var(--blue); }
+  h1, h2, h3 { line-height: 1.18; }
+  h1 { max-width: 18ch; font: 700 clamp(2.4rem, 6vw, 4.5rem)/1.04 Cambria, Georgia, serif; margin: 22px 0; letter-spacing: -.035em; }
+  h2 { font-size: 1.65rem; margin: 0 0 16px; }
+  h3 { font-size: 1.05rem; }
+  p { margin: .6em 0 1em; }
+  .lead { max-width: 65ch; font-size: 1.13rem; }
+  .status { display: inline-block; background: var(--warning-bg); color: var(--warning); padding: 5px 12px; border-radius: 5px; font-weight: 600; }
+  nav { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 24px; }
+  section { margin: 42px 0; }
+  .caption, .meta { color: var(--muted); font-size: .88rem; }
+  .pipeline { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: stage; }
+  .pipeline li { counter-increment: stage; position: relative; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .stage-name { display: block; color: var(--blue); margin-bottom: 12px; }
+  .stage-name::before { content: counter(stage, decimal-leading-zero) " / "; color: var(--muted); }
+  .pipeline strong { display: block; font-size: 1.25rem; line-height: 1.25; }
+  .pipeline p { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
+  .signal { background: var(--wash); border-left: 4px solid var(--blue); padding: 18px 22px; border-radius: 0 8px 8px 0; }
+  .results { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .result-row + .result-row { margin-top: 24px; }
+  .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
+  .bar-track { height: 16px; background: var(--wash); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .bar { height: 16px; background: var(--blue); }
+  .result-row p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+  .meta { overflow-wrap: anywhere; }
+  .draft { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 18px 0; }
+  .draft-label { color: var(--blue); }
+  .prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 16px; padding: 16px 0; border-block: 1px solid var(--line); }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  .verdict { font: .86rem/1.6 Consolas, "Courier New", monospace; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--blue); padding: 8px 0; }
+  pre, code { font-family: Consolas, "Courier New", monospace; }
+  pre { max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wash); border-radius: 6px; padding: 18px; font-size: .8rem; }
+  .limits { background: var(--warning-bg); border: 1px solid var(--warning); border-radius: 8px; padding: 26px; }
+  .limits h2 { color: var(--warning); }
+  .limits ul { padding-left: 22px; margin-bottom: 0; }
+  .limits li { margin-block: 10px; }
+  footer { border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 650px) {
+    .pipeline { grid-template-columns: 1fr; }
+    .pipeline li { padding: 18px; }
+    .draft, .results, .limits { padding: 18px; }
+    dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 12px; }
+    main { padding-top: 18px; } section { margin-block: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">evals-from-logs / public evidence notebook</div>
+    <h1>Real conversations.<br>Draft tests.<br>Visible limits.</h1>
+    <p class="lead">A JSONL of prompt/reply logs goes in. A runnable evaluation suite comes out. This run turns <strong>$records public human conversations into $tests draft tests</strong>, with an echo control and $model_intro.</p>
+    <p>AI-written implementation under owner direction. The decisions, failures and checks are the proof of work.</p>
+    <span class="status">No human rubric grading has happened</span>
+    <nav aria-label="Evidence sections"><a href="#pipeline">Follow the pipeline</a><a href="#results">Read the results</a><a href="#drafts">Inspect drafts</a><a href="#limits">Understand the limits</a></nav>
+  </header>
+  <section aria-labelledby="source-title">
+    <h2 id="source-title">What went in</h2>
+    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not owner production usage.</p>
+    <p>Choose $records distinct prompt texts from $eligible eligible texts by seeded SHA256 ordering (seed <code>$seed</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: $redactions; membership stayed fixed.</p>
+    <p class="meta">Apache-2.0 · pinned revision <code>$revision</code><br><a href="../data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="../data/public/LICENSE">Dataset license</a> · <a href="../data/public/SOURCE_README.md">Upstream attribution</a></p>
+  </section>
+  <section id="pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Seven stages, inspectable output</h2>
+    <ol class="pipeline">$stages</ol>
+    <p class="signal"><strong>The larger sample exposes weak drafts.</strong> $thin of $tests non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
+    <p class="caption"><a href="../reports/public/mine.json">Mining counts</a> · <a href="../reports/public/03_clusters.json">Clustering candidates</a> · <a href="../reports/public/06_suite.json">Full draft suite</a></p>
+  </section>
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">What passed the draft checks</h2>
+    <div class="results">$results</div>
+    <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
+    <p class="meta">$model_note</p>
+    <p class="caption"><a href="../reports/public/echo.json">Control responses and verdicts</a> · $model_link · <a href="TRANSCRIPT.txt">Captured CLI rebuild</a></p>
+  </section>
+  <section id="drafts" aria-labelledby="drafts-title">
+    <h2 id="drafts-title">Read the thing being measured</h2>
+    <p>Examples are the first draft with terms, the first thin draft and the first refusal draft in suite order, where present. Selection never reads model outcomes. Expand a rubric to see the evidence and forbidden patterns.</p>
+    $examples
+    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Rejected tests are skipped. The example suite remains unreviewed.</p>
+  </section>
+  <section id="limits" class="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this does not show</h2>
+    <ul>
+      <li><strong>No human grading.</strong> Every rubric is still a draft. Consensus in logged replies can repeat a shared wrong answer.</li>
+      <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
+      <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
+      <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
+      <li><strong>No owner acceptance.</strong> The changed-measure framing, private-log input and human rubric review remain open owner decisions.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="reproduce-title">
+    <h2 id="reproduce-title">Follow the written record</h2>
+    <p><a href="../DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <pre>python -m scripts.fetch_public
+python -m scripts.build_public_demo
+# Explicit local-model rerun (requires the installed model):
+python -m scripts.run_public_model
+python -m scripts.build_public_demo</pre>
+    <p class="caption">The page is static and uses no scripts, remote fonts or dependencies. Rebuilding checks the stored model run against the suite digest; it does not silently rerun the model.</p>
+    <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: $sample_hash<br>Suite SHA256: $suite_hash</p></details>
+  </section>
+</main>
+<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="../README.md">repository README</a>.</footer>
+</body>
+</html>

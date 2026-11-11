@@ -81,11 +81,13 @@ def test_review_refuses_invalid_request_without_writing(suite_path, tmp_path, ca
 
 @pytest.mark.parametrize("rubric", [
     {}, {"required_behaviour": "invented"},
+    {"required_behaviour": []},
     {"required_behaviour": "answer", "must_mention": []},
     {"required_behaviour": "answer", "must_mention": {"terms": [4], "min_match": 1}},
     {"required_behaviour": "answer", "must_mention": {"terms": [], "min_match": 1}},
     {"required_behaviour": "answer", "forbidden_patterns": [{"pattern": "["}]},
     {"required_behaviour": "answer", "forbidden_patterns": None},
+    {"required_behaviour": "answer", "forbidden_patterns": [{"pattern": "valid", "why": 1}]},
 ])
 def test_review_refuses_invalid_rubric_without_writing(suite_path, tmp_path, capsys, rubric):
     replacement = tmp_path / "rubric.json"

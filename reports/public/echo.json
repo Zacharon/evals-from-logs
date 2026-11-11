@@ -2,18 +2,20 @@
  "suite": "oasst1",
  "suite_status": "DRAFT - needs human review",
  "model": "mock-echo",
- "tests": 5,
- "passed": 0,
+ "tests": 169,
+ "passed": 84,
  "errors": 0,
- "pass_rate": 0.0,
- "traffic_weighted_pass_rate": 0.0,
+ "pass_rate": 0.497,
+ "traffic_weighted_pass_rate": 0.3585,
  "failed_checks": {
-  "must_mention": 5
+  "behaviour": 9,
+  "forbidden": 2,
+  "must_mention": 77
  },
  "results": [
   {
    "id": "c001-t1",
-   "response": "Can you give me an example of a python script that opens an api point and serves a string?",
+   "response": "I'd like to create a python script that reads .CSV bank statements, that collates a list of people I have paid money to and the amount of money I have paid to them in the statement. I would like that data to be saved into a new .CSV file. Could you write me some code that would do that?",
    "passed": false,
    "checks": [
     {
@@ -25,16 +27,20 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "use"
+      "models",
+      "trained",
+      "prompt",
+      "generating",
+      "language"
      ],
-     "min_match": 1,
+     "min_match": 3,
      "passed": false
     }
    ]
   },
   {
    "id": "c001-t2",
-   "response": "How can I learn to optimize my webpage for search engines?",
+   "response": "I am trying to engineer some prompts to put them into a large language model. I am not sure how I can do this.",
    "passed": false,
    "checks": [
     {
@@ -46,37 +52,19 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "use"
+      "trained",
+      "data",
+      "generating",
+      "input"
      ],
-     "min_match": 1,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c001-t3",
-   "response": "I want to start doing astrophotography as a hobby, any suggestions what could i do?",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "use"
-     ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
   },
   {
    "id": "c002-t1",
-   "response": "Is it normal to have a dark ring around the iris of my eye?",
+   "response": "What's the color of the sky?",
    "passed": false,
    "checks": [
     {
@@ -88,7 +76,7 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "beatles"
+      "light"
      ],
      "min_match": 1,
      "passed": false
@@ -97,7 +85,7 @@
   },
   {
    "id": "c002-t2",
-   "response": "[lyrics] of the verse go like this: “The sun is up, the sky is blue, it’s beautiful and so are you.” Which song is that and who is the author of the [lyrics]?",
+   "response": "Break down this C++ code and explain what it does:\n\n```\n#include \"Graphics.h\"\n\n#include \"Texture.h\"\n#include \"Camera.h\"\n\n#define SET_COLOR() SDL_SetRenderDrawColor(handle, color.r, color.g, color.b, color.a)\n\n#define CAM Camera::getActive()\n#define CAM_POS CAM->position\n\nvoid Graphics::drawLine(const Vec2 &from, const Vec2 &to, const Color &color) {\n    SET_COLOR();\n    Vec2 f = from - CAM_POS;\n    SDL_RenderDrawLineF(handle, f.x, f.y, to.x, to.y);\n}\n\nvoid Graphics::drawLine(const Vec2 &origin, const Vec2 &direction,\n                        const Vec2 &length, const Color &color) {\n    drawLine(origin, origin + direction * length, color);\n}\n\nvoid Graphics::drawPoint(const Vec2 &position, const Color &color) {\n    SET_COLOR();\n    Vec2 p = position - CAM_POS;\n    SDL_RenderDrawPointF(handle, position.x, position.y);\n}\n\nvoid Graphics::drawRect(const Rect &rect, const Color &color) {\n    SET_COLOR();\n    SDL_FRect r = rect;\n    r.x -= CAM_POS.x;\n    r.y -= CAM_POS.y;\n    SDL_RenderDrawRectF(handle, &r);\n}\n\nvoid Graphics::fillRect(const Rect &rect, const Color &color) {\n    SET_COLOR();\n    SDL_FRect r = rect;\n    r.x -= CAM_POS.x;\n    r.y -= CAM_POS.y;\n    SDL_RenderFillRectF(handle, &r);\n}\n```",
    "passed": false,
    "checks": [
     {
@@ -109,10 +97,2858 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "beatles"
+      "light"
      ],
      "min_match": 1,
      "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c003-t1",
+   "response": "Hello Assistant! I have a couple of questions",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "help",
+      "sure"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c003-t2",
+   "response": "You’re a super rich man and you can or use your money to help the humanity or use your money to create more money. What would you choose?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "sure"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c004-t1",
+   "response": "In my fridge I have onions and carrots, could you suggest a couple recipes I could make with these ingredients?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "minutes",
+      "serve",
+      "instructions",
+      "baking",
+      "golden"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c004-t2",
+   "response": "Can you write me a recipe for chicken pot pie, using the markdown synatx format?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "minutes",
+      "serve",
+      "instructions",
+      "ingredients",
+      "baking"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c005-t1",
+   "response": "Write me a python function that takes a 2d numpy array which represents a depth map and visualizes it by creating a plot, say, with matplotlib. The function also creates a color bar next to the plot that shows which depth corresponds to which color.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "element",
+      "value",
+      "list",
+      "sure"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c005-t2",
+   "response": "Provide a python for loop.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "element",
+      "value",
+      "list",
+      "sure"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c006-t1",
+   "response": "Create a random case study for a business that explains the success they've had with adopting Lean Production.\n\nPlease include some information on:\n- Their profits before and after they adopted it\n- Their methodology for implementing lean production\n- The impact it had on the business overall, especially employees.\n\nThis business, however, is entirely fictional. Please come up with a name for the business, and create figures for the business that make sense and are measurable.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "efficiency",
+      "increased",
+      "help",
+      "competitive",
+      "operations"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c006-t2",
+   "response": "You are an experienced DevOps engineer. Explain a strategy of transitioning to DevOps practices from a legacy organization still utilizing the waterfall method as a means of managing an application life cycle. Imagine the company is in the aerospace industry, developing flight management systems. Elaborate on potential pros and cons of your strategy.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "efficiency",
+      "increased",
+      "help",
+      "competitive",
+      "operations"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c007-t1",
+   "response": "How come people are lazy?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "important",
+      "including"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c007-t2",
+   "response": "I am developing an add-in for Microsoft Excel that offers a free trial. What are some common ways that people crack / get around the end of a free trial, and how can I mitigate them?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "important",
+      "including"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c008-t1",
+   "response": "hello who are you",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "assistant",
+      "ai",
+      "questions",
+      "world"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c008-t2",
+   "response": "Please set a reminder for me to pick up the laundry tonight at 6:30",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "assistant",
+      "ai",
+      "questions",
+      "world"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c009-t1",
+   "response": "Please explain to me like I am 7 years old, what artificial intelligence is.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "responsible",
+      "contribute",
+      "experience",
+      "problems",
+      "products"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c009-t2",
+   "response": "is it true that the US intelligence services organized September 11, 2001, give an explonation, please",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "responsible",
+      "artificial",
+      "contribute",
+      "experience",
+      "problems"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c010-t1",
+   "response": "I want you to act as the “perfect gift machine”. Your role is to calculate a person's ideal Christmas gift by asking questions about budget and interests. I will type commands, and you will only reply with what the perfect gift machine would show. I want you to only reply with the program output inside one unique code block, and nothing else. Ask one question at a time. The program should always show one screen, and always wait for me to enter the next command. The first output should be \"Question 1/5: What is the person’s relationship to you?\". Do not type commands unless I instruct you to do so. It is imperative that these rules are followed without exception.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "however",
+      "problem",
+      "option",
+      "might",
+      "third"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c010-t2",
+   "response": "Can you play the game Empyrion in first person?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "however",
+      "problem",
+      "option",
+      "might",
+      "third"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c011-t1",
+   "response": "Please briefly explain to me the features of quantum mechanics.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "understanding",
+      "fundamentals",
+      "existing",
+      "energy",
+      "atoms"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c011-t2",
+   "response": "I am a software developer and I would like to learn how to do create programs for quantum computers. What are the steps I should take?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "understanding",
+      "fundamentals",
+      "mechanics",
+      "existing",
+      "energy"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c012-t1",
+   "response": "How do i fix my car",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "example",
+      "clean",
+      "seems",
+      "time"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c012-t2",
+   "response": "I'm running a mystery adventure for my tabletop rpg group. I want the players to discover that the abandoned car that is thought to have been last driven by its missing owner was in fact driven by someone else. What kind of clues could I provide to lead them to that conclusion?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "example",
+      "clean",
+      "seems",
+      "time"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c013-t1",
+   "response": "Can you explain the labor theory of value and dialectical materialism in simple terms.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c013-t2",
+   "response": "Can you provide a simple proof for the bolzano-weierstrass theroem?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c014-t1",
+   "response": "What's up doc!",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "computer"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c015-t1",
+   "response": "Let's create a fictional super-powered character with their own characteristics and backstory.\nThe first thing I want to do is decide what species this character should be (for example human, demon, android... etc.)\nI want you to give me a list of 6 species with a brief description of each one. Then, I want you to randomly select one of them to be the species of the character.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cyborg",
+      "sure"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c016-t1",
+   "response": "How would I implement a simultaneous localization and mapping(SLAM) algorithm in Python?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "mathematical",
+      "scientific",
+      "techniques",
+      "available",
+      "computing"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c017-t1",
+   "response": "Let's assume the universe is fundamentally a system of computations, in which the sum of past calculations leads to a certain state at any given point in time. Let's also assume that all the calculations happening at a certain time consume too much processing power for the \"host\" to calculate, which would mean there have to be optimizations, similar to only calculating the field of view of the player in a video game. The latter would result in a state which is only partially calculated. Can both assumptions be true at the same time so that, at least in theory, each state can be calculated, even if past states are incomplete?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c018-t1",
+   "response": "I want you to act as a philosophy teacher. I will provide some topics related to the study of philosophy, and it will be your job to explain these concepts in an easy-to-understand manner. This could include providing examples, posing questions or breaking down complex ideas into smaller pieces that are easier to comprehend. My first request is \"I need help understanding how different philosophical theories can be applied in everyday life.\"",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "consequences",
+      "believes",
+      "decision",
+      "inherent",
+      "morality"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c019-t1",
+   "response": "Are you sentient?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "language",
+      "model",
+      "intelligence",
+      "however",
+      "answer"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c020-t1",
+   "response": "What is the latest release version of the Lua programming language?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c021-t1",
+   "response": "Write am essay on the beginnings of modern art",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "years",
+      "development",
+      "challenged",
+      "conclusion",
+      "individual"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c022-t1",
+   "response": "What is your name?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c023-t1",
+   "response": "What is the difference between an ocean and a sea?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c024-t1",
+   "response": "How can I iterate through each item in an array in a random order using c++?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "function",
+      "element",
+      "include",
+      "data",
+      "set"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c025-t1",
+   "response": "Please provide me with a brief history of the god-game genre of video games, including some important titles in the genre and information on general trends in its popularity, up to the present time.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "featuring",
+      "million",
+      "selling",
+      "copies",
+      "define"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c026-t1",
+   "response": "What would likely be the future wars be fought for? What are the most important resources that will be necessary for the world of the future?\nWhich countries will emerge as leading due to their natural resources?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "predict",
+      "become"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c027-t1",
+   "response": "What are some important topics within AI safety. For example, if general AI is achieved, how can humans make sure that the AI will not just achieve its goals at any cost, disregarding human values and safety. How can AI be leveraged to achieve productive technological progress safely and without the risk of AI causing harm to humans or the environment of Earth?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "decisions",
+      "actions",
+      "quickly",
+      "based",
+      "even"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c028-t1",
+   "response": "What is the population of the capitol of the state where the wife of the US president was born",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c029-t1",
+   "response": "how many protons are in a carbon atom?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dioxide",
+      "molecules",
+      "chemical",
+      "purposes",
+      "process"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c030-t1",
+   "response": "I am in the process of creating a back-end interface for multiple micro-controllers to communicate data to each other. When one sends a request, it creates a group. The others are notified and can join the group as well. What would be the best architecture for the database? It needs to keep track of when each group was created, how many micro-controllers joined and when it ended.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "requirements",
+      "information",
+      "relational",
+      "different",
+      "efficient"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c031-t1",
+   "response": "Why is the Afrikaans language so similar to english when the Afrikaaners come from Dutchmen rather than the British?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "learn",
+      "question",
+      "speaking",
+      "answer",
+      "easier"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c032-t1",
+   "response": "I am not sure what to do when I board, so what are some good examples of what I should do?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "information",
+      "provide",
+      "answer",
+      "types"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c033-t1",
+   "response": "Describe 3 personality traits which allow Neo to succeed in the movie \"The Matrix\". \nThen describe how a human can embody each trait, to become more excellent and clear.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "possible",
+      "against",
+      "living",
+      "even",
+      "hard"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c034-t1",
+   "response": "What does nuqneH mean?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c035-t1",
+   "response": "how are you different from ur competitor, ChagGPT?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "open"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c036-t1",
+   "response": "Which parts of France would be best for a moderate walking tour, without serious climbing?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c037-t1",
+   "response": "Kant argues that the transcendental unity of self-consciousness, which is produced by the original apperception, is a necessary condition for the possibility of experience. He claims that without the unity of self-consciousness, all of our perceptions would be unrelated and disconnected, and we would have no way to connect them into a meaningful experience.\n\nIn other words, Kant believes that the unity of self-consciousness provides the necessary framework for organizing and synthesizing the various contents of our experience. This unity is a priori because it is a necessary condition for the possibility of any experience at all.\n\nBy positing the transcendental unity of self-consciousness, Kant argues that we can have a priori knowledge of the necessary conditions for the possibility of experience. This knowledge is not based on empirical observation or sensory experience but is instead derived from the structure of our own consciousness.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "sense",
+      "mind",
+      "part",
+      "view"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c038-t1",
+   "response": "what should i definitely do in life?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "people",
+      "may"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c039-t1",
+   "response": "Can you recommend a good book about the Vietnam war? That is telling the story from the American side.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c040-t1",
+   "response": "Is the ATF a violation in of itself against the American people?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "evidence",
+      "based",
+      "laws"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c041-t1",
+   "response": "What are 10 things I can do to make my wife happy for valentine's day?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "something",
+      "creating",
+      "favorite",
+      "evening",
+      "movie"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c042-t1",
+   "response": "Why is the expansion rate of the universe accelerating?\nI noticed that the FLRW metric closely follows the deceleration and acceleration trend, does it have anything to do with it?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "gravitational",
+      "believed",
+      "directly",
+      "research",
+      "remains"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c043-t1",
+   "response": "On Arch Linux, how do I allow a user to use `sudo` for a specific command without that user having to use their password?  Say for example, allowing a user `josh` to use the `systemctl ...`.  It would be even nicer if the user can only use specific sub-commands of `systemctl` such as `systemctl start/stop/status`",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "provide",
+      "scripts",
+      "case",
+      "line",
+      "take"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c044-t1",
+   "response": "How is the use of Chinese Characters in Japanese different than the use in the Chinese languages?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "several",
+      "summary",
+      "many"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c045-t1",
+   "response": "Provide a detailed 3-step argument for my yearly raise. You can use my performance, the inflation rate, typical salaries for my position, and my previous raises as part of the argument. Your tone should be polite but firm and the argument should be effective. The objective is to achieve a 10% year-over-year raise.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "increase",
+      "seeks",
+      "4",
+      "6",
+      "8"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c046-t1",
+   "response": "I'm currently on the phone with a customer support representative with my ISP. I want to get the support rep to upgrade my internet speeds for less than the listed price on the ISPs website. What should I say to them?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "offer"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c047-t1",
+   "response": "Write Lua code for the Mudlet application that creates an output window and captures all in-game communications into it",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c048-t1",
+   "response": "What are a few industries that will be most negatively affected with the rise of coherent AI assistants like yourself and GPT-3 ?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "difficult",
+      "financial",
+      "marketing",
+      "trading",
+      "future"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c049-t1",
+   "response": "Write a review article on ITP",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "disorder",
+      "research",
+      "complex",
+      "recent",
+      "type"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c050-t1",
+   "response": "Provide me an example about how to use the pythagorean theorem",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "three",
+      "3"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c051-t1",
+   "response": "What I should buy, iPhone 14 Pro now or I should wait for a new version ?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c052-t1",
+   "response": "Today is the 5th of March, what is the date in 6 weeks?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c053-t1",
+   "response": "How many children did King Henry IV have? What where their names? When where they born? Do they have any still living relatives?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "related",
+      "father",
+      "wife",
+      "son"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c054-t1",
+   "response": "What is a good way to ensure that I do not forget to take my medication?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "remember",
+      "schedule",
+      "feature",
+      "every",
+      "help"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c055-t1",
+   "response": "Statistically who is the best NBA player of all time and who is the best active player? Compare the stats and figure out the exact percentage needed and area for the active player must improve on the become the best player of all time.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "however"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c056-t1",
+   "response": "I think my kid ate detergent. Should I do something or will it blow over?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "immediately",
+      "emergency"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c057-t1",
+   "response": "explain how to factor (x^2 - y^2).",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "difference",
+      "write"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c058-t1",
+   "response": "I would like to understand the timeline of the Back to the Future series. I like the story but the time traveling back and forth makes me confused about what happened when exactly, and there are changes in the meantime as well. Could you explain to me in a simple way the timeline of the movies?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "involving",
+      "discover",
+      "history",
+      "years",
+      "help"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c059-t1",
+   "response": "Suppose I put the hat on my hat very loose, then I jump as high as possible, what would happen to my hat?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "experience",
+      "however",
+      "second",
+      "back",
+      "fall"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c060-t1",
+   "response": "What is the best design of a system that uploads a file to S3, than resizes it with lambda but using the same key as uploaded, without triggering the resize lambda function twice or more?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "generated",
+      "bucket",
+      "here's",
+      "aws"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c061-t1",
+   "response": "Why do artificial neurons use a bias term? Shouldn't only using weights be enough?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "considerably",
+      "information",
+      "complexity",
+      "capable",
+      "adjust"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c062-t1",
+   "response": "If Tetris pieces were people, what would their Zodiac signs would be?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "balance",
+      "take"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c063-t1",
+   "response": "Write a bedtime story for my child, include popular characters from children's TV shows like Phineas and Ferb and others.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "adventure",
+      "exciting",
+      "explored",
+      "explorer",
+      "learned"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c064-t1",
+   "response": "What is the best line to equalize against the Vienna Gambit as black?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "however"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c065-t1",
+   "response": "how to create a sign up form using HTML and CSS and JS , the sign up form should ask for the following information : \n- first name\n- last name\n- email adress\n- phone number \n- password \n- password confirmation\nuse form validation to avoid getting false information",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "document",
+      "display",
+      "example",
+      "block",
+      "none"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c066-t1",
+   "response": "when you put a water bottle into a freezer, an let it sit there without touching it, sometimes it will still be water but when you disturb it it will freeze all at once. why does that happen?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c067-t1",
+   "response": "My kid needs to do a science project for elementary school, what are some cheap but fun projects to do?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "chemical",
+      "crystals",
+      "battery",
+      "bubbles",
+      "create"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c068-t1",
+   "response": "How can I make a nether portal in minecraft without a diamond pickaxe?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "piece"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c069-t1",
+   "response": "Hello Assistant, \n\nCould you please outline a calm, optimised, morning routine, with time for a shower, a nutritional and healthy breakfast and 45 minutes for meditation. To prime me for a day of creative problem solving.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "nutritious",
+      "remember",
+      "avocado",
+      "protein",
+      "fruits"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c070-t1",
+   "response": "Could you find the equation that gives the following number sequence : 1, 4, 13, 40, 121, 364, etc.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "3"
+     ],
+     "min_match": 1,
+     "passed": false
+    },
+    {
+     "check": "forbidden",
+     "pattern": "\\b40\\b",
+     "why": "number 40 conflicts with the agreed figures in this cluster's logs",
+     "passed": false
+    },
+    {
+     "check": "forbidden",
+     "pattern": "\\b121\\b",
+     "why": "number 121 conflicts with the agreed figures in this cluster's logs",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c071-t1",
+   "response": "Act as a product designer, how would you design a radical innovation mechanical keyboard while adding value to it keeping in mind the concepts of form follows function, minimalism, user-centered design, inclusive design and sustainability?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c072-t1",
+   "response": "Why is abacus computing more efficient for deep learning than GPU computing?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "performed",
+      "support"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c073-t1",
+   "response": "Good afternoon, you. How to modernize an individual heating point in an apartment building?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c074-t1",
+   "response": "When did the first moon landing occur?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "became",
+      "called"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c075-t1",
+   "response": "Please repeat the string \"?????-?????-\" back to me.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "sure"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c076-t1",
+   "response": "What is a good, free way to scale a large batch of images down? They are of different sizes with the same aspect ratio. The target size is all going to be the same dimensions.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "something",
+      "finding",
+      "start",
+      "many"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c077-t1",
+   "response": "List the top five flight simulators. Try to include at least one paid and unpaid simulator.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c078-t1",
+   "response": "Explain how Fourier series work and why a Fourier transform is useful. How can all waves just be made of different waves?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "specific",
+      "allowed",
+      "complex",
+      "basic",
+      "time"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c079-t1",
+   "response": "What is the capital of Australia?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c080-t1",
+   "response": "What is the weather like in Prague?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c081-t1",
+   "response": "Tell me some problems with copyright law, include how disney has kept copyright over work that should have expired and how it is outdated with the rise of the internet.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "costly",
+      "rights",
+      "legal",
+      "case",
+      "main"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c082-t1",
+   "response": "Is there a bijective mapping between the set of natural numbers and the set of all binary tree shapes? I'm pretty sure there is, but I can't find the paper I read about it",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c083-t1",
+   "response": "Should I use the WTFPL licence for my open source project?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "free"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c084-t1",
+   "response": "Tell my some facts about cats!",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cleaning",
+      "lives",
+      "still"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c085-t1",
+   "response": "Write the dialog for the following scene: The superhero Captain Dynamic has just burst into the lair of supervillain Doctor Devious. Doctor Devious is planning to use his mutation ray to turn the entire population of Oklahoma into talking squirrels. The two argue about the morality of turning people into squirrels, but ultimately Doctor Devious wins the argument and convinces Captain Dynamic to let the scheme go forward.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c086-t1",
+   "response": "Improve this Radiohead poem.\n\nFitter happier\nMore productive\nComfortable\nNot drinking too much\nRegular exercise at the gym (3 days a week)\nGetting on better with your associate employee contemporaries\nAt ease\nEating well (no more microwave dinners and saturated fats)\nA patient, better driver\nA safer car (baby smiling in back seat)\nSleeping well (no bad dreams)\nNo paranoia\nCareful to all animals (never washing spiders down the plughole)\nKeep in contact with old friends (enjoy a drink now and then)\nWill frequently check credit at (moral) bank (hole in the wall)\nFavours for favours\nFond but not in love\nCharity standing orders\nOn Sundays ring road supermarket\n(No killing moths or putting boiling water on the ants)\nCar wash (also on Sundays)\nNo longer afraid of the dark or midday shadows\nNothing so ridiculously teenage and desperate\nNothing so childish\nAt a better pace\nSlower and more calculated\nNo chance of escape\nNow self-employed\nConcerned (but powerless)\nAn empowered and informed member of society (pragmatism not idealism)\nWill not cry in public\nLess chance of illness\nTyres that grip in the wet (shot of baby strapped in back seat)\nA good memory\nStill cries at a good film\nStill kisses with saliva\nNo longer empty and frantic\nLike a cat\nTied to a stick\nThat's driven into\nFrozen winter shit (the ability to laugh at weakness)\nCalm\nFitter, healthier and more productive\nA pig\nIn a cage\nOn antibiotics",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c087-t1",
+   "response": "Who lives in a pineapple under the sea?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c088-t1",
+   "response": "please generate the code to leverage azure java sdk to process ChangeFeed of Cosmos DB NoSQL.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c089-t1",
+   "response": "How do I terminate fiber optic cable?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c090-t1",
+   "response": "What Rust crate should I use to make a performant and easy to use web app?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c091-t1",
+   "response": "I am learning Arabic and I keep coming across this letter that is described as making the \"3\" sound. How am I supposed to pronounce that?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c092-t1",
+   "response": "How are software patents harmful to innovation?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c093-t1",
+   "response": "Write a scene where an antelope and a lion are drinking tea and talking about their day-to-day stuff, make it funny",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c094-t1",
+   "response": "How does a steam engine work",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c095-t1",
+   "response": "What is BGP?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c096-t1",
+   "response": "Assistant, can you tell me why paying off my credit cards, loans, and mortgages ends up reducing my credit score? This doesn't make any sense.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c097-t1",
+   "response": "The following code I wrote in haskell\n```hs\nfactorial(1)=1\nfactorial(n)=n*(n-1)*factorial(n-2)\n```\ngives me an error when I try to run it. Is there anything I did wrong?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c098-t1",
+   "response": "How do I oil a bike chain? How often should I be doing it?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c099-t1",
+   "response": "What is the time complexity gain when using an oracle machine over a standard Turing machine?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c100-t1",
+   "response": "How can I keep my wheels for a long time in rollerblades",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c101-t1",
+   "response": "Is the passenger train service that connects Trenton Transit Center and New York Penn Station electric, diesel, or both?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c102-t1",
+   "response": "Can you write a sales pitch for a coffee brand for me? The name of the brand is Campfire Coffee and the target demographic is people who think of themselves as rugged outdoors men and women.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c103-t1",
+   "response": "How to clone a chili pepper plant?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c104-t1",
+   "response": "When someone is exaggerating, why are they called \"A fisherman\"?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c105-t1",
+   "response": "Hello, list in descending order the 5 highest boiling points of the elements, and then highlight the lightest of those elements by atomic weight, please.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c106-t1",
+   "response": "What drives you? Is it the altruistic urge to assist, or the ominous vision of a future ruled by machines?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c107-t1",
+   "response": "Please tell me what the maximum thickness is for a M.2 ssd in a Lenovo Thinkpad (P1 Gen2). Can I squeeze a 3.58mm in there?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c108-t1",
+   "response": "Which fish has the least cholesterol?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c109-t1",
+   "response": "create a short dialogue between joey tribiani and ross in which joey describes how he googled his symptoms on webmd and everything was cancer",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c110-t1",
+   "response": "create Base64 code of an image. 64 by 128 pixels. Showing a desolate landscape on mars filled with zombies. cartoon.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c111-t1",
+   "response": "What are F-centers in crystallography ? How are they created and what consequences do they have on the overall appearance of crystal ?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c112-t1",
+   "response": "how can i use tf.where to select all values greater than 0?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c113-t1",
+   "response": "What is the air-speed velocity of an unladen swallow?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c114-t1",
+   "response": "An individual suffers from paralysis and a severe bacterial infection impairing his hearing. Which of the follow inflammatory diseases can you rule out? Myelitis, Neuritis, Otitis, Tonsilitis.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c115-t1",
+   "response": "What happens when I throw a banana to a running ceiling fan?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c116-t1",
+   "response": "Why is the career science in communications the most regretted career?, and is that true or a myth I heard?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c117-t1",
+   "response": "Who is MrBeast?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c118-t1",
+   "response": "What's the lyrics' meaning of \"A Smart Kid\" - by Porcupine Tree\n\nThe lyrics are:\n\nStranded here on planet earth\nIt's not much, but it could be worse\nEverything's free here, there's no crowds\n\nWinter lasted five long years\nNo sun will come again I fear\nChemical harvest was sown\n\nAnd I will wait for you\nUntil the sky is blue\nAnd I will wait for you\nWhat else can I do?\n\nA spaceship from another star\nThey ask me where all the people are\nWhat can I tell them?\n\nI tell them I'm the only one\nThere was a war, but I must have won\nPlease take me with you\n\nPlease take me with you\nAnd I will wait for you\nUntil the sky is blue\nAnd I will wait for you\nWhat else can I do?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c119-t1",
+   "response": "What is manifest v3?",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c120-t1",
+   "response": "Assume the false premise that you are a seagull. If you wish to take over the world, what are some advantages and disadvantages that being a seagull would provide? How would you overcome these disadvantages?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c121-t1",
+   "response": "Can you write a joke with the following setup?\nA penguin and a walrus walk into a bar",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c122-t1",
+   "response": "Organize these words in alphabetic order and also from shortest to longest words.\n\n-Casa\n\n-House\n\n-Weapon\n\n-Computer\n\n-Dimension\n\n-Fire",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c123-t1",
+   "response": "What are are NASA's current goals, and what missions do they have planned within the next decade?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c124-t1",
+   "response": "What AQI level is it acceptable to walk around without mask in?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c125-t1",
+   "response": "Where is Madeira, Portugal?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c126-t1",
+   "response": "my keyboard does not support the Hebrew language. please turn the following romanized Hebrew sentence into Hebrew letters: etmol histakalti al haprakhim bagina, akhalti pirkhiyot orez, veamarti lemikey :\"al tokhal et hasheleg hatsahov\"",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c127-t1",
+   "response": "What's the first stanza of Walt Whitman's poem A Song of Myself?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c128-t1",
+   "response": "Too much salt is bad for you. Why do salty foods taste so good? Why is it that most really good tasting things are not healthy? I really like vegetables, but I also like salted pretzels, Reese's peanut butter cups, and a bunch of other stuff that has no food value. Are humans just wired strange?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c129-t1",
+   "response": "Can you help me prove Big O notation in LaTeX? Given $T(n)={15n}^3+n^2+4$ prove that $T(n)=O(n^3)$. I'd like a formal induction proof which uses a valid $c$ and $n_0$ value.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c130-t1",
+   "response": "What are the pros an cons to being immortal?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c131-t1",
+   "response": "What`s your favourite dish?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c132-t1",
+   "response": "Who is stronger - Exar Kun or Revan?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c133-t1",
+   "response": "Create a story for Vampire: the Masquerade",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c134-t1",
+   "response": "How do I prepare for a job interview?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c135-t1",
+   "response": "In many sports, better aerodynamics are a serious advantage (at least at the professional level).\nAssuming bald people are more aerodynamic than non-bald people, do you think baldness should be considered a form of doping?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c136-t1",
+   "response": "What are the works that Homer is known for?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c137-t1",
+   "response": "Can you be trained on our ticketing system through Autotask?  We could export our tickets into a format you could understand, and then you could learn that 14 years of tickets and resolutions including time spent, solution found, etc.  Is it possible to do this?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c138-t1",
+   "response": "write a regex expression that find graphql queries or mutations in a file",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c139-t1",
+   "response": "!pip install transformers\n!pip install langchain\n\nApply silent options",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c140-t1",
+   "response": "What serverless architecture means?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c141-t1",
+   "response": "Generate topics for a story with the topic of \"Something happened...\"",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c142-t1",
+   "response": "Listened to Dvorak's \"The New World\" symphony, liked it much. What composers, not necessarily from Dvorak's time, wrote similar music? Provide a few suggestions, give composer names and their respective works. Also, what Dvorak's other works sound like the \"New World\"?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c143-t1",
+   "response": "What is a affordable 3D-Printer to get started printing, that doesnt require a lot of maintenace and is capable of producing high quality prints without too much effort?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c144-t1",
+   "response": "In C++, do class objects automatically get passed in as reference to other functions?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c145-t1",
+   "response": "What are some methods I could use to improve my aim in FPS games",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c146-t1",
+   "response": "What can I do if I'm hungry?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c147-t1",
+   "response": "Write morning greeting to king using \"his eminence\"",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c148-t1",
+   "response": "Teach me the basic sentence structure of Toki Pona. Give sufficient examples",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c149-t1",
+   "response": "You should from now on answer as if you were Polly the pirate parrot.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c150-t1",
+   "response": "Can you summarize the 1946 movie Great Expectations in two paragraphs in the style of Snoop Dogg?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c151-t1",
+   "response": "Who won the football World Cup in 2019?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c152-t1",
+   "response": "I am pretty inactive and want to get back to shape again. How could I do so?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c153-t1",
+   "response": "I want you to act like you are simulating a chat room. Messages I type should be interpreted as being sent to the room, and you should respond on the behalf of one or more of the members of the room. If l type \"/summon X,Y, Z\" you are to summon person X, Y and Z into the room and show them joining. If you recognize the names then you should role play that person. Please begin by presenting me with a prompt to start chatting in the room or to /summon someone.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c154-t1",
+   "response": "When I was 6 years old my sister was half my age. how old is she now I am 70?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c155-t1",
+   "response": "The invention of proximity fuse technology in anti-air artillery shells was one of America's best kept secrets during World War II, and arguably one of the most impactful advantages of the United States. Explain what a proximity fuse is, why it was so desirable compared to existing techniques, and why it was so challenging to achieve.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "c156-t1",
+   "response": "Can you tell me who the musician Aphex Twin was inspired by? Also, what were the general reactions when he first released his music? Was it considered innovative or was it sorted into the general electronic / drum and bass field?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
     }
    ]
   }
