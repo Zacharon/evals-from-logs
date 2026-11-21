@@ -165,6 +165,21 @@ def test_help_works(command, capsys):
     assert "--json" in capsys.readouterr().out
 
 
+def test_cut_off_emoji_is_a_bad_line_not_a_traceback(tmp_path, capsys):
+    # Real logs hold emoji cut in half, which arrive as a lone surrogate escape.
+    # It cannot be written as UTF-8, so it must fail as a named line before any artifact is written.
+    log = write_log(tmp_path / "owner.jsonl")
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write('{"id":"cut","prompt":"refund my box \\ud83d","response":"ok"}\n')
+    out = tmp_path / "o"
+    assert main(["mine", "--input", str(log), "--out", str(out)]) == 1
+    error = capsys.readouterr().err
+    assert "owner.jsonl line 13" in error and "surrogate" in error
+    assert not out.exists()
+    assert main(["mine", "--input", str(log), "--skip-invalid", "--out", str(out), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["stats"]["skipped"] == 1
+
+
 def test_mine_refuses_to_erase_review_decisions(tmp_path, capsys):
     log = write_log(tmp_path / "owner.jsonl")
     out = tmp_path / "out"

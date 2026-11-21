@@ -42,6 +42,13 @@ def _parse_line(line: str) -> LogRecord:
     for field in ("ts", "source"):
         if field in obj and not isinstance(obj[field], str):
             raise ValueError(f"field '{field}' must be a string when present")
+    for field in ("id", "prompt", "response", "ts", "source"):
+        # An emoji cut in half arrives as a lone surrogate escape. It is valid JSON, but it
+        # cannot be written as UTF-8, so the artifacts could not be saved later.
+        try:
+            obj.get(field, "").encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError(f"field '{field}' has an unpaired surrogate (often a cut-off emoji)") from None
     return LogRecord(obj["id"], obj["prompt"], obj["response"], obj.get("ts", ""), obj.get("source", ""))
 
 
