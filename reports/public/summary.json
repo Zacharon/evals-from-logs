@@ -26,6 +26,7 @@
    "distinct_prompts": 300,
    "replies_per_prompt": 1
   },
+  "public_windows_path_redactions": 2,
   "export_sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c",
   "sample_sha256": "130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129",
   "selected_root_ids": [
@@ -330,8 +331,7 @@
    "d64057aa-6d43-4db5-b918-45c721b7ab7d",
    "0f427451-059d-409a-9d65-ab3b95d73b65"
   ],
-  "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened.",
-  "public_windows_path_redactions": 2
+  "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened."
  },
  "suite_sha256": "1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e",
  "runs": [

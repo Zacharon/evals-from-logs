@@ -21,7 +21,8 @@ from .suite import validate_suite
 def replace_suite(path: Path, suite: dict, expected: str) -> str:
     """Validate before writing, recheck the digest, and clean up failed writes."""
     validate_suite(suite)
-    payload = (json.dumps(suite, indent=2) + "\n").encode("utf-8")
+    # Same layout as pipeline.dump_json, so one decision is a small diff of a mined suite.
+    payload = (json.dumps(suite, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
     temp_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -38,14 +39,26 @@ def replace_suite(path: Path, suite: dict, expected: str) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def read_rubric(path: Path) -> object:
+    """Read a replacement rubric. A leading byte-order mark is accepted, as for suites."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise InputError(f"cannot read rubric {path}: {exc}") from None
+
+
 def review(args: argparse.Namespace) -> dict:
     """Apply one accept/edit/reject decision to the inspected suite revision."""
     path = Path(args.suite)
+    if not args.reviewer.strip() or not args.note.strip():
+        raise InputError("--reviewer and --note must not be blank: a decision needs a label and a reason")
+    # Hash tools differ in letter case (PowerShell prints upper case), so compare in lower case.
+    expected = args.expected.strip().lower()
     try:
         raw = path.read_bytes()
         suite = validate_suite(json.loads(raw.decode("utf-8-sig")))
         digest = hashlib.sha256(raw).hexdigest()
-        if args.expected != digest:
+        if expected != digest:
             raise InputError("stale suite: inspect it and supply its current SHA256")
         matches = [test for test in suite["tests"] if test["id"] == args.id]
         if len(matches) != 1:
@@ -55,7 +68,7 @@ def review(args: argparse.Namespace) -> dict:
         if args.decision == "edit":
             if not args.rubric:
                 raise InputError("edit requires --rubric JSON file")
-            test["rubric"] = json.loads(Path(args.rubric).read_text(encoding="utf-8"))
+            test["rubric"] = read_rubric(Path(args.rubric))
         elif args.rubric:
             raise InputError("--rubric requires edit")
         test["review_status"] = args.decision

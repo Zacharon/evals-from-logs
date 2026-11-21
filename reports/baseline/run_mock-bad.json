@@ -3,6 +3,7 @@
  "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
  "model": "mock-bad",
  "tests": 25,
+ "skipped_rejected": 0,
  "passed": 1,
  "errors": 0,
  "pass_rate": 0.04,

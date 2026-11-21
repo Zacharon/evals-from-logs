@@ -76,7 +76,7 @@ def test_public_path_redaction_preserves_membership_and_other_text():
 def test_committed_public_sample_matches_provenance():
     import hashlib
 
-    root = Path("data/public")
+    root = Path(__file__).resolve().parent.parent / "data" / "public"
     provenance = json.loads((root / "provenance.json").read_text(encoding="utf-8"))
     raw = (root / "oasst1.jsonl").read_bytes()
     rows = [json.loads(line) for line in raw.splitlines()]

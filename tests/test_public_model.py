@@ -1,6 +1,7 @@
 """A listed model is not a successful run; failures get separate evidence."""
 
 import json
+import urllib.error
 
 import pytest
 
@@ -65,3 +66,15 @@ def test_live_run_aborts_after_three_consecutive_errors(monkeypatch):
         model.complete("Hello")
     assert model.completed == 3
     assert len(model.events) == 3
+
+
+def test_unreachable_server_is_a_readable_error_and_writes_nothing(local_run, tmp_path, monkeypatch, capsys):
+    """No Ollama on the machine is the usual case for a reader; it must not be a traceback."""
+    def refused(resource):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(runner, "read_ollama", refused)
+    assert runner.main(local_run) == 1
+    assert "could not reach Ollama" in capsys.readouterr().err
+    assert not (tmp_path / "model.json").exists()
+    assert not (tmp_path / "model_attempt.json").exists()

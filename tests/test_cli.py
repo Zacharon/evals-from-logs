@@ -1,5 +1,6 @@
 """The command line, as a person or an agent would use it, in a real subprocess."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -162,3 +163,46 @@ def test_help_works(command, capsys):
         main(command)
     assert exc.value.code == 0
     assert "--json" in capsys.readouterr().out
+
+
+def test_mine_refuses_to_erase_review_decisions(tmp_path, capsys):
+    log = write_log(tmp_path / "owner.jsonl")
+    out = tmp_path / "out"
+    mine_args = ["mine", "--input", str(log), "--out", str(out)]
+    assert main(mine_args + ["--json"]) == 0
+    suite_file = Path(json.loads(capsys.readouterr().out)["suite_path"])
+    assert main(mine_args) == 0  # output nobody has reviewed may be regenerated
+    capsys.readouterr()
+    test_id = json.loads(suite_file.read_text(encoding="utf-8"))["tests"][0]["id"]
+    assert main([
+        "review", "--suite", str(suite_file), "--id", test_id, "--decision", "reject",
+        "--expected", hashlib.sha256(suite_file.read_bytes()).hexdigest(),
+        "--reviewer", "automated test fixture", "--note", "not human grading",
+    ]) == 0
+    capsys.readouterr()
+    reviewed = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert main(mine_args) == 1
+    assert "review decisions" in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == reviewed
+
+
+@pytest.mark.parametrize("weight", ["abc", -1, True, None])
+def test_run_refuses_a_bad_weight_with_a_readable_message(tmp_path, capsys, weight):
+    suite = json.loads((ROOT / "baseline" / "handwritten_suite.json").read_text(encoding="utf-8"))
+    suite["tests"][0]["weight"] = weight
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    assert main(["run", "--suite", str(path), "--model", "mock-echo"]) == 1
+    assert "weight" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("command,expected", [
+    (["review", "--help"], "suite file to change"),
+    (["gate", "--help"], "stored run to compare against"),
+])
+def test_review_and_gate_help_describe_their_arguments(command, expected, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(command)
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert expected in out and "print JSON" in out

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -66,17 +67,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--suite", type=Path, default=Path("reports/public/06_suite.json"))
     parser.add_argument("--out", type=Path, default=Path("reports/public/model.json"))
     args = parser.parse_args(argv)
-    installed = read_ollama("tags")["models"]
-    matches = [model for model in installed if model["name"] == args.model and not model.get("remote_host")]
-    if len(matches) != 1:
-        parser.error("model must already be installed locally; cloud models are excluded")
+    try:
+        installed = read_ollama("tags")["models"]
+        matches = [model for model in installed if model["name"] == args.model and not model.get("remote_host")]
+        if len(matches) != 1:
+            parser.error("model must already be installed locally; cloud models are excluded")
+        ollama_version = read_ollama("version")["version"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        # URLError and timeouts are OSError. Nothing was asked of a model, so no record is written.
+        print(
+            f"error: could not reach Ollama at {OLLAMA_URL} or read its reply ({type(exc).__name__}: {exc}). "
+            "Nothing was run and no record was written. "
+            "Start a local Ollama server with the model installed, then retry.",
+            file=sys.stderr,
+        )
+        return 1
     selected = matches[0]
     suite = load_suite(args.suite)
     metadata = {
         "model": args.model,
         "model_digest": selected["digest"],
         "model_details": selected["details"],
-        "ollama_version": read_ollama("version")["version"],
+        "ollama_version": ollama_version,
         "suite_sha256": hashlib.sha256(args.suite.read_bytes()).hexdigest(),
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "temperature": 0,

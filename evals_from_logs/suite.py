@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -61,6 +62,10 @@ def validate_suite(suite: object) -> dict:
         where = f"test {index} ({test.get('id', 'no id') if isinstance(test, dict) else 'not an object'})"
         if not isinstance(test, dict) or not isinstance(test.get("prompt"), str) or not isinstance(test.get("id"), str):
             raise InputError(f"{where}: needs string 'id' and 'prompt'")
+        if "weight" in test:
+            weight = test["weight"]
+            if type(weight) not in (int, float) or not math.isfinite(weight) or weight < 0:
+                raise InputError(f"{where}: 'weight' must be a finite number, zero or more")
         rubric = test.get("rubric")
         if not isinstance(rubric, dict) or not isinstance(rubric.get("required_behaviour"), str) or rubric["required_behaviour"] not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
@@ -102,8 +107,10 @@ def run_suite(suite: dict, model: Model) -> dict:
     total_weight = 0.0
     passed_weight = 0.0
     default_weight = 1.0 / len(suite["tests"])
+    skipped = 0
     for test in suite["tests"]:
         if test.get("review_status") == "reject":
+            skipped += 1
             continue
         weight = float(test.get("weight", default_weight))
         total_weight += weight
@@ -129,6 +136,8 @@ def run_suite(suite: dict, model: Model) -> dict:
         "suite_status": suite.get("status", ""),
         "model": model.name,
         "tests": len(results),
+        # Rejecting a failing test raises the pass rate, so the run says how many were left out.
+        "skipped_rejected": skipped,
         "passed": n_passed,
         "errors": errors,
         "pass_rate": round(n_passed / len(results), 4),

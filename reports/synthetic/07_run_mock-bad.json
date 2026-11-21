@@ -3,6 +3,7 @@
  "suite_status": "DRAFT - needs human review",
  "model": "mock-bad",
  "tests": 59,
+ "skipped_rejected": 0,
  "passed": 1,
  "errors": 0,
  "pass_rate": 0.0169,

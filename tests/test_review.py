@@ -8,11 +8,14 @@ from pathlib import Path
 import pytest
 
 from evals_from_logs.cli import main
+from evals_from_logs.pipeline import dump_json
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
 def suite_path(tmp_path):
-    source = Path("baseline/handwritten_suite.json")
+    source = ROOT / "baseline" / "handwritten_suite.json"
     path = tmp_path / "suite.json"
     path.write_bytes(source.read_bytes())
     return path
@@ -204,3 +207,68 @@ def test_all_rejected_tests_refuse_run_without_creating_output(suite_path, tmp_p
     assert main(["run", "--suite", str(suite_path), "--model", "mock-echo", "--out", str(out)]) == 1
     assert "no runnable tests remain" in capsys.readouterr().err
     assert not out.exists()
+
+
+def test_review_accepts_digest_in_upper_case(suite_path, capsys):
+    # PowerShell's Get-FileHash prints upper-case hex, so the same digest must not read as stale.
+    digest = hashlib.sha256(suite_path.read_bytes()).hexdigest()
+    assert main(review_args(suite_path, expected=f" {digest.upper()} ")) == 0
+    saved = json.loads(suite_path.read_text(encoding="utf-8"))
+    assert saved["review_history"][0]["revision"] == digest
+
+
+@pytest.mark.parametrize("changes", [{"reviewer": ""}, {"reviewer": "   "}, {"note": ""}, {"note": "\t"}])
+def test_review_refuses_blank_reviewer_or_note_without_writing(suite_path, tmp_path, capsys, changes):
+    before = suite_path.read_bytes()
+    assert main(review_args(suite_path, **changes)) == 1
+    assert "must not be blank" in capsys.readouterr().err
+    assert suite_path.read_bytes() == before
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_edit_reads_a_rubric_file_that_starts_with_a_bom(suite_path, tmp_path):
+    # Windows PowerShell 5.1 writes UTF-8 with a byte-order mark by default.
+    replacement = tmp_path / "rubric.json"
+    replacement.write_bytes(b"\xef\xbb\xbf" + json.dumps({"required_behaviour": "refuse"}).encode("utf-8"))
+    assert main(review_args(suite_path, "edit", rubric=str(replacement))) == 0
+    saved = json.loads(suite_path.read_text(encoding="utf-8"))
+    assert saved["tests"][0]["rubric"] == {"required_behaviour": "refuse"}
+
+
+def test_unreadable_rubric_error_names_the_rubric_file(suite_path, tmp_path, capsys):
+    before = suite_path.read_bytes()
+    assert main(review_args(suite_path, "edit", rubric=str(tmp_path / "missing.json"))) == 1
+    error = capsys.readouterr().err
+    assert "cannot read rubric" in error and "missing.json" in error
+    assert suite_path.read_bytes() == before
+
+
+def test_one_decision_rewrites_only_the_reviewed_test_on_disk(tmp_path):
+    """A decision must be readable as a small diff, so the file keeps the mined format."""
+    import difflib
+
+    suite = json.loads((ROOT / "baseline" / "handwritten_suite.json").read_text(encoding="utf-8"))
+    suite["tests"][1]["prompt"] = "Where is my café order?"
+    path = tmp_path / "suite.json"
+    dump_json(path, suite)  # the format `mine` writes
+    before = path.read_text(encoding="utf-8")
+    assert main(review_args(path)) == 0
+    after = path.read_text(encoding="utf-8")
+    assert "café" in after
+    assert after == json.dumps(json.loads(after), indent=1, ensure_ascii=False) + "\n"
+    removed = [line for line in difflib.ndiff(before.splitlines(), after.splitlines()) if line.startswith("- ")]
+    assert len(removed) <= 2, removed
+
+
+def test_run_discloses_tests_skipped_by_review(suite_path, capsys):
+    run_args = ["run", "--suite", str(suite_path), "--model", "mock-echo"]
+    assert main(run_args + ["--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["skipped_rejected"] == 0
+    assert main(run_args) == 0
+    assert "rejected in review" not in capsys.readouterr().out
+    assert main(review_args(suite_path, "reject")) == 0
+    capsys.readouterr()
+    assert main(run_args + ["--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["skipped_rejected"] == 1
+    assert main(run_args) == 0
+    assert "skipped 1 rejected in review" in capsys.readouterr().out

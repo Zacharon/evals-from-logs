@@ -12,7 +12,7 @@ from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
 from .models import LLMModel, get_model
-from .pipeline import dump_json, mine, write_artifacts
+from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
 from .suite import load_suite, run_suite
@@ -21,9 +21,10 @@ from .suite import load_suite, run_suite
 def cmd_mine(args: argparse.Namespace) -> dict:
     records, load_stats = load_logs(args.input, skip_invalid=args.skip_invalid)
     name = args.name or Path(args.input[0]).stem
+    out_dir = Path(args.out) if args.out else Path("runs") / name
+    refuse_reviewed_suite(out_dir)  # before the slow stages; write_artifacts checks again
     drafter = make_llm_drafter(LLMModel()) if args.drafter == "llm" else None
     artifacts = mine(records, name=name, drafter=drafter)
-    out_dir = Path(args.out) if args.out else Path("runs") / name
     paths = write_artifacts(artifacts, out_dir)
     tests = artifacts["suite"]["tests"]
     thin = sum(1 for t in tests if not t["rubric"]["must_mention"]["terms"] and t["rubric"]["required_behaviour"] != "refuse")
@@ -95,19 +96,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--json", action="store_true", help="print JSON")
 
     p_review = commands.add_parser("review", help="record a local reviewer decision; reviewer label is not authenticated")
-    p_review.add_argument("--suite", required=True, metavar="FILE")
+    p_review.add_argument("--suite", required=True, metavar="FILE", help="suite file to change in place")
     p_review.add_argument("--id", required=True, help="test id in the inspected suite")
     p_review.add_argument("--decision", required=True, choices=["accept", "edit", "reject"])
-    p_review.add_argument("--expected", required=True, help="SHA256 of the inspected suite file")
+    p_review.add_argument("--expected", required=True, metavar="SHA256",
+                          help="SHA256 of the suite file you inspected, in either letter case")
     p_review.add_argument("--reviewer", required=True, help="local label, not a verified identity")
     p_review.add_argument("--note", required=True, help="reason for the decision")
     p_review.add_argument("--rubric", metavar="FILE", help="full replacement rubric JSON (edit only)")
     p_review.add_argument("--json", action="store_true", help="print JSON")
 
     p_gate = commands.add_parser("gate", help="fail when pass rate falls below a stored run")
-    p_gate.add_argument("--baseline", required=True)
-    p_gate.add_argument("--current", required=True)
-    p_gate.add_argument("--json", action="store_true")
+    p_gate.add_argument("--baseline", required=True, metavar="FILE", help="stored run to compare against (from run --out)")
+    p_gate.add_argument("--current", required=True, metavar="FILE", help="stored run of the same suite to check")
+    p_gate.add_argument("--json", action="store_true", help="print JSON")
     return parser
 
 

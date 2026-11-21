@@ -49,6 +49,8 @@ def render_run(result: dict, max_failures: int = 10) -> str:
         f"  errors: {result['errors']}",
         f"  failed checks: {result['failed_checks'] or 'none'}",
     ]
+    if result.get("skipped_rejected"):
+        lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
     failed = [r for r in result["results"] if not r["passed"]]
     if failed:
         lines.append(f"  first failures (up to {max_failures}):")
