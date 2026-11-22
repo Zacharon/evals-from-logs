@@ -139,7 +139,7 @@ This proves the request and response format and the drafting path. It says nothi
 
 Public OpenAssistant sample added with source revision and Apache-2.0 attribution. This is crowdsourced conversation evidence, not production usage. Root messages omit parent_id; first fetch failed and was corrected. Static-demo generation initially failed on module import and Windows cp1252 decoding; module invocation and explicit UTF-8 corrected both.
 
-Review and regression commands now exist. No human review was performed. Section 3 and the open owner decisions are unchanged. Historical ?not verified? and out-of-scope entries above describe their dated runs.
+Review and regression commands now exist. No human review was performed. Section 3 and the open owner decisions are unchanged. Historical "not verified" and out-of-scope entries above describe their dated runs.
 
 Capability evidence: text/JSON share handlers and local suite state; stale review hashes are rejected; before/after decision receipts are stored with state using atomic replace. Scope is a trusted single-user filesystem, with no authenticated reviewer. Recovery and concurrent-write guarantees are PARTIAL: no lock, retry key, or guarded Undo. This is a bounded local candidate, not feature-standard certification. Hosted, human acceptance and independent review NOT RUN.
 
@@ -171,3 +171,37 @@ The first seeded fetch succeeded. A later fetch failed with a network-unreachabl
 The first local-model attempt had no output cap and was cancelled after slow progress. A separate capped attempt also stalled. Those client-only cancellations produced no complete run or score, and their progress lines do not prove successful responses. An 8-token chat-completions diagnostic and a native Ollama diagnostic each timed out at 15 seconds. No Ollama server or resident model was stopped or unloaded. The runner now checks responsiveness first and records unavailable/incomplete status separately from successful results; it aborts after three consecutive model errors. A future completed model run still needs human-reviewed rubrics before its rate means much.
 
 Visual evidence is separate: a 390-pixel dark-mode HTML rendering was inspected, without console messages. Native browser inspection was blocked when the tool could not determine the current browser URL confidently. This does not count as browser acceptance. No human review, hosted run, push or publishing occurred.
+
+
+## Review findings and fixes, 2026-11-20
+
+An AI agent (Claude) reviewed this branch before merge, reading it the way a hiring engineer would, and fixed what it found. It is a model review of AI-written work. It is not an owner correction, an owner review or human grading. Section 3 and the open owner decisions are unchanged.
+
+**What held up at commit `e88a2be`, before any fix.** Two fresh clones on Windows, one with Python 3.11.15 and one with 3.13.15, each with a new environment: install, `python demo.py` (exit 0) and `python -m pytest` (232 passed). The demo and `python -m scripts.build_public_demo` left the working tree unchanged on both. `python -m scripts.fetch_public` downloaded the pinned export again and reproduced `data/public/oasst1.jsonl`, the licence and the upstream README byte for byte. GitHub Actions run 44029522900 passed on the pushed branch at that commit, on Python 3.11 and 3.13. A scan of every tracked file and of all history for private project names, local paths and personal email found none. The owner's name appears in the licence and in commit metadata with a GitHub no-reply address, as intended.
+
+**What was wrong.** Each item was found by running a documented command as written, not by reading tests. The tests that existed used fixtures that never met these cases.
+
+1. `review` refused a correct digest as "stale suite" when it was in upper case. PowerShell's `Get-FileHash` prints upper case, and this repository was built on Windows. The digest is now compared in lower case.
+2. `review` accepted a blank reviewer and a blank note, so a decision could be stored with no label and no reason. Both are now refused.
+3. One decision rewrote the whole suite file in a different layout. One `accept` on the public suite added 9,707 lines and removed 9,490, so nobody could see by diff what a reviewer had changed. Review now writes the layout `mine` writes.
+4. Running `mine` again into the same folder erased every review decision without a word, because decisions live in the suite file that `mine` overwrites. `mine` now refuses and says why.
+5. `run` skipped rejected tests without saying so. Rejecting one failing test moved the echo control on the public suite from 84 of 169 (49.7%) to 84 of 168 (50.0%) with nothing in the output to show it. A run now reports `skipped_rejected`.
+6. A suite with a non-numeric `weight` ended `run` in a traceback. This is older code, already on `main`. The README says errors are readable. The suite check now covers it.
+7. `python -m scripts.run_public_model` ended in a traceback when no Ollama server was running, which is the normal case on a reader's machine. It now prints an error, exits 1 and writes no record.
+8. A replacement rubric file starting with a byte-order mark was refused, and the error for an unreadable rubric named the suite file. Windows PowerShell 5.1 writes that mark by default.
+9. `gate --help` and parts of `review --help` listed arguments with no description.
+10. Three test files used paths relative to the current directory, so they failed when pytest was started from another folder.
+11. The committed `data/public/provenance.json` was not what `scripts.fetch_public` writes. One key sat in a different position, which matches the 2026-11-11 note that it was patched after a failed re-fetch. The content was the same. The file is now the script's own output.
+12. This file had a pair of quotation marks damaged into question marks in the 2026-11-11 section. Fixed. No other text in that section changed.
+13. A log line holding half of an emoji (an unpaired surrogate escape such as `\ud83d`) is valid JSON, so the loader accepted it, and `mine` then ended in a traceback while saving, after writing two of its six files. This is older code, already on `main`, and it is the kind of line real logs contain. The loader now reports it as a bad line with its file and line number, and `--skip-invalid` skips it.
+
+**How the fixes were checked.** The tests were written first. Eighteen new test cases failed on the unfixed code and pass on the fixed code; the loop records with both runs are kept outside the repository. One of the reviewer's own changes was wrong on the first try: it moved the Ollama version request ahead of the cloud-model refusal, and the existing test for that refusal failed. The order was restored instead of touching the test. No existing test was weakened, skipped or deleted.
+
+**What the fixes changed in committed evidence.** Every stored run gained one key, `skipped_rejected`, with the value 0. That is one added line in each of seven run files and nine in `reports/summary.json`. `reports/public/summary.json` changed only because it embeds the provenance file from item 11. No count or pass rate changed. The README table and the public-run paragraph are byte for byte what they were.
+
+**New limits, stated plainly.**
+
+- The guard in item 4 only knows about decisions stored inside `06_suite.json`. It does not protect a suite that was copied elsewhere, and there is still no lock, no signed reviewer and no undo.
+- `demo.py` stops with that same refusal, as a traceback, if someone reviews a committed suite under `reports/` and then runs the demo. Review a copy.
+- `gate` still compares pass rates only. It refuses runs whose test ids differ, which includes a run made after a rejection, but it cannot tell that a rubric was edited to be easier.
+- `reports/public/model_attempt.json` is a record of the 2026-11-11 attempt and was written by an earlier version of the runner. Its note says "One local pass", which reads as if a pass happened. None did. The record is left as it was written, and the current runner says "Intended local pass".

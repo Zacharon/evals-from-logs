@@ -40,6 +40,8 @@ python -m pytest      # or: make test
 python -m evals_from_logs mine --input <file> [--out DIR] [--drafter deterministic|llm] [--skip-invalid] [--json]
 python -m evals_from_logs run --suite <file> --model mock-good|mock-bad|mock-echo|llm [--out FILE] [--json]
 python -m evals_from_logs report [--dir reports] [--json]
+python -m evals_from_logs review --suite <file> --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]
+python -m evals_from_logs gate --baseline <file> --current <file> [--json]
 ```
 
 Each command prints text, or JSON with `--json`, from the same result. Errors are readable and exit non-zero.
@@ -60,7 +62,7 @@ JSONL in UTF-8, one object per line. This is the exact format `--input` accepts:
 | `ts` | string | no | Kept out of the analysis |
 | `source` | string | no | Copied into the scrub artifact |
 
-Other fields are ignored. A bad line stops the run and names the file and line, unless you pass `--skip-invalid`. `--input` takes several files.
+Other fields are ignored. A bad line stops the run and names the file and line, unless you pass `--skip-invalid`. Text that cannot be stored as UTF-8, such as half of an emoji, counts as a bad line. `--input` takes several files.
 
 ### Using real logs
 
@@ -163,24 +165,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 3. Try small local embeddings for prompt clustering, to reduce the reliance on responses.
 4. Hand-label intents on the real logs, to get a coverage comparison that is not self-authored.
 
-## Layout
-
-```
-baseline/           product description and hand-written suite (first commit)
-data/               synthetic logs, sibling logs, ground truth (scoring only)
-evals_from_logs/    pipeline, adapter, CLI. scoring.py and evaluation.py use truth
-scripts/            deterministic generator, optional live LLM check
-reports/            committed output of demo.py
-tests/              stages, negative controls, CLI, repository hygiene
-```
-
-MIT License. See [LICENSE](LICENSE).
-
-## What broke and how it was caught
-
-[DIRECTION.md](DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible. That owner decision remains open.
-
-During this extension, the public export omitted root parent IDs (fetcher failed with KeyError); Windows default decoding failed on human text (explicit UTF-8 fixed it); pytest temp permissions required a fresh Workspace temp directory. These are builder findings, not owner corrections.
+## Public-conversation run
 
 <!-- public-numbers:start (written by scripts.build_public_demo) -->
 The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 89 thin non-refusal drafts. Echo passes 84/169 (49.7%), with 0 model errors. This exposes weak checks; it does not establish accuracy or coverage.
@@ -191,8 +176,42 @@ No completed real-model score is available. The installed `gemma2:2b` on Ollama 
 No human rubric grading, labelled intent coverage or owner production-log result is claimed.
 <!-- public-numbers:end -->
 
+[docs/index.html](docs/index.html) shows this run as a static page. It is a local file: clone the repository and open it in a browser. GitHub shows its source instead, and no hosted copy exists.
+
+Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, echo control, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
+
+`scripts.run_public_model` needs a local Ollama server. Without one it prints an error, exits 1 and writes no record.
+
+## Review and regression gate
+
 Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
+
+- `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
+- A blank `--reviewer` or `--note` is refused.
+- A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
+- `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
+- `run` reports how many rejected tests it left out, as `skipped_rejected` in JSON and a line in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
 
 Store a run with `run --out baseline.json`; compare with `python -m evals_from_logs gate --baseline baseline.json --current current.json [--json]`. A lower pass rate exits 1; equal rates exit 0. Test IDs must match; this does not fingerprint prompt/rubric contents, so keep the suite fixed.
 
-Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, echo control, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
+## What broke and how it was caught
+
+[DIRECTION.md](DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible. That owner decision remains open.
+
+During this extension, the public export omitted root parent IDs (fetcher failed with KeyError); Windows default decoding failed on human text (explicit UTF-8 fixed it); pytest temp permissions required a fresh Workspace temp directory. These are builder findings, not owner corrections.
+
+A review on 2026-11-20 ran the documented commands as written and found failure paths the tests had missed: a correct SHA256 in upper case was refused as stale, mining again silently erased review decisions, a run did not say it had skipped rejected tests, and three commands ended in a traceback, one of them on a log line holding half of an emoji. The list, the fixes and what is still open are in DIRECTION.md under "Review findings and fixes, 2026-11-20". That was a model review, not an owner review.
+
+## Layout
+
+```
+baseline/           product description and hand-written suite (first commit)
+data/               synthetic logs, sibling logs, ground truth (scoring only), public/ sample with provenance
+docs/               static page for the public run, its transcript, verification notes
+evals_from_logs/    pipeline, adapter, review, gate, CLI. scoring.py and evaluation.py use truth
+scripts/            deterministic generator, optional live LLM check, public sample fetch, rebuild and model run
+reports/            committed output of demo.py, and of scripts.build_public_demo under public/
+tests/              stages, negative controls, CLI, review, gate, public sample, repository hygiene
+```
+
+MIT License. See [LICENSE](LICENSE).
