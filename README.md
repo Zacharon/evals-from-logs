@@ -22,7 +22,7 @@ It takes a JSONL file of prompt and response logs and writes a draft eval suite:
 
 Every rubric is a **DRAFT that needs human review**. A rubric holds a required behaviour (answer, refuse, ask for details, escalate), terms a correct answer should mention, and forbidden patterns.
 
-Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. A term needs agreement across at least two distinct clean responses. Terms that appear in the test's own prompt are dropped, so repeating the question does not pass. That holds only for tests with content terms. A test with none checks behaviour alone, and repeating the question can pass it: the echo control does so on the public run, and the counts are below.
+Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. A term needs agreement across at least two distinct clean responses. Terms that appear in the test's own prompt are dropped, so repeating the question does not pass. That holds only for tests with content terms. A test with none checks only behaviour and forbidden patterns, and repeating the question can pass it: the echo control does so on the public run, and the counts are below.
 
 ## Run it
 
