@@ -258,7 +258,7 @@ def readme_block(summary: dict) -> str:
         ("Held-out traffic coverage, mined (mean of splits)", pct(hold["mined_traffic_coverage"]["mean"])),
         ("Held-out traffic coverage, hand-written (mean of splits)", pct(hold["handwritten_traffic_coverage"]["mean"])),
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
-        ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
+        ("Tests with no content terms, not counting refusals", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
         ("Cluster behaviour matches the expected behaviour of its main intent", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
         ("Test behaviour matches its own source prompt", f"{s['test_behaviour']['matching']} of {s['test_behaviour']['set']}, with {s['test_behaviour']['left_for_human']} left for a human and counted in pass rates"),

@@ -284,22 +284,25 @@ def test_ordinary_weights_give_the_same_rounded_rate_as_plain_division(tmp_path,
     assert run["traffic_weighted_pass_rate"] == round(13 / (13 + 19), 4) == 0.4062
 
 
-@pytest.mark.parametrize("outcomes, expected", [
+@pytest.mark.parametrize("cases, expected", [
     # Plain sums would give passed 1e308 over an infinite total: 0.0.
-    (["pass", "fail"], 0.5),
+    ([("pass", 1e308), ("fail", 1e308)], 0.5),
     # Plain sums would give an infinite passed weight over an infinite total: NaN.
-    (["pass", "pass", "fail"], 0.6667),
+    ([("pass", 1e308), ("pass", 1e308), ("fail", 1e308)], 0.6667),
+    # Unequal weights: a fallback that ignored weight differences would give 0.5.
+    ([("pass", 1.2e308), ("fail", 8e307)], 0.6),
 ])
-def test_overflowing_weights_give_the_true_weighted_rate(tmp_path, capsys, outcomes, expected):
+def test_overflowing_weights_give_the_true_weighted_rate(tmp_path, capsys, cases, expected):
     # The fallback that scales weights when their sum overflows must give the right rate,
-    # not only a finite one. Equal weights make the weighted rate equal the plain pass rate.
+    # not only a finite one.
+    outcomes = [outcome for outcome, _ in cases]
     tests = []
-    for index, outcome in enumerate(outcomes):
+    for index, (outcome, weight) in enumerate(cases):
         prompt = f"{outcome}-{index}"
         rubric = {"required_behaviour": "any"}
         if outcome == "fail":
             rubric["forbidden_patterns"] = [{"pattern": "fail", "why": "fixture"}]
-        tests.append({"id": prompt, "prompt": prompt, "weight": 1e308, "rubric": rubric})
+        tests.append({"id": prompt, "prompt": prompt, "weight": weight, "rubric": rubric})
     path = tmp_path / "suite.json"
     path.write_text(json.dumps({"schema_version": 1, "suite": "overflow", "status": "DRAFT", "tests": tests}), encoding="utf-8")
     assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 0

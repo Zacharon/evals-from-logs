@@ -117,7 +117,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Held-out traffic coverage, mined (mean of splits) | 85.7% |
 | Held-out traffic coverage, hand-written (mean of splits) | 89.0% |
 | mock-good / mock-bad / mock-echo pass rate, mined suite | 83.0% / 1.7% / 18.6% |
-| Tests with no content terms | 14 of 59 |
+| Tests with no content terms, not counting refusals | 14 of 59 |
 | Fake PII removed | 15 of 17 |
 | Cluster behaviour matches the expected behaviour of its main intent | 36 of 39 |
 | Test behaviour matches its own source prompt | 54 of 57, with 2 left for a human and counted in pass rates |
