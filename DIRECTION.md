@@ -199,6 +199,19 @@ An AI agent (Claude) reviewed this branch before merge, reading it the way a hir
 
 **What the fixes changed in committed evidence.** Every stored run gained one key, `skipped_rejected`, with the value 0. That is one added line in each of seven run files and nine in `reports/summary.json`. `reports/public/summary.json` changed only because it embeds the provenance file from item 11. No count or pass rate changed. The README table and the public-run paragraph are byte for byte what they were.
 
+**Fresh-clone results after the fixes, at commit `9f838a9`.** Each run cloned the repository, made a new environment, installed `requirements.txt`, then ran `python demo.py`, `python -m pytest` and `python -m scripts.build_public_demo`.
+
+| Machine | Python | Demo exit | Tests | Working tree after demo and rebuild |
+|---|---|---|---|---|
+| Windows, pip | 3.11.15 | 0 | 250 passed | clean |
+| Windows, pip | 3.13.15 | 0 | 1 failed, 249 passed; rerun 250 passed | clean |
+| Ubuntu 24.04 under WSL, uv | 3.11.18 | 0 | 250 passed | clean |
+| Ubuntu 24.04 under WSL, uv | 3.13.18 | 0 | 250 passed | clean |
+
+The Windows 3.13 failure was `tests/test_cli.py::test_run_as_a_module_in_a_subprocess`, an older test that starts the CLI in a subprocess with a 60-second limit. That run took 476 seconds against 198 on 3.11, because other work was loading the machine. The child process had already exited with the expected code. In a new clone the test then passed three times alone, taking 97 to 174 seconds each, and the full suite passed. The test was left as it is. On a loaded machine it can time out.
+
+The tests also pass when pytest is started from the `tests` folder. This is not GitHub Actions: CI has not run on these commits, because they are not pushed.
+
 **New limits, stated plainly.**
 
 - The guard in item 4 only knows about decisions stored inside `06_suite.json`. It does not protect a suite that was copied elsewhere, and there is still no lock, no signed reviewer and no undo.
