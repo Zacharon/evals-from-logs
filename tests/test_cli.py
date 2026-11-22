@@ -137,7 +137,8 @@ def test_run_as_a_module_in_a_subprocess(tmp_path):
     assert json.loads(done.stdout)["stats"]["records"] == 12
     bad = subprocess.run(
         [sys.executable, "-m", "evals_from_logs", "run", "--suite", "x", "--model", "not-a-model"],
-        cwd=ROOT, capture_output=True, text=True, timeout=60,
+        # Same limit as the call above: 60 s timed out once while other work loaded the machine.
+        cwd=ROOT, capture_output=True, text=True, timeout=120,
     )
     assert bad.returncode != 0 and "invalid choice" in bad.stderr
 
@@ -281,6 +282,30 @@ def test_ordinary_weights_give_the_same_rounded_rate_as_plain_division(tmp_path,
     run = json.loads(capsys.readouterr().out)
     assert run["passed"] == 1
     assert run["traffic_weighted_pass_rate"] == round(13 / (13 + 19), 4) == 0.4062
+
+
+@pytest.mark.parametrize("outcomes, expected", [
+    # Plain sums would give passed 1e308 over an infinite total: 0.0.
+    (["pass", "fail"], 0.5),
+    # Plain sums would give an infinite passed weight over an infinite total: NaN.
+    (["pass", "pass", "fail"], 0.6667),
+])
+def test_overflowing_weights_give_the_true_weighted_rate(tmp_path, capsys, outcomes, expected):
+    # The fallback that scales weights when their sum overflows must give the right rate,
+    # not only a finite one. Equal weights make the weighted rate equal the plain pass rate.
+    tests = []
+    for index, outcome in enumerate(outcomes):
+        prompt = f"{outcome}-{index}"
+        rubric = {"required_behaviour": "any"}
+        if outcome == "fail":
+            rubric["forbidden_patterns"] = [{"pattern": "fail", "why": "fixture"}]
+        tests.append({"id": prompt, "prompt": prompt, "weight": 1e308, "rubric": rubric})
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps({"schema_version": 1, "suite": "overflow", "status": "DRAFT", "tests": tests}), encoding="utf-8")
+    assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 0
+    run = json.loads(capsys.readouterr().out)
+    assert run["passed"] == outcomes.count("pass")
+    assert run["traffic_weighted_pass_rate"] == expected
 
 
 def test_deeply_nested_damaged_suite_is_a_readable_json_error(tmp_path, capsys):

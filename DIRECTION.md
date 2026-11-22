@@ -252,3 +252,9 @@ This was the third and last repair cycle allowed for this review.
 
 - The Known limits line says the count of tests with no content terms "is in the table". The table's 14 of 59 leaves out the five refusal tests; 19 of 59 tests have no content terms in all. This wording was already on `main`.
 - The weight tests do not catch a removed overflow fallback. With the fallback replaced by plain sums, two tests weighted `1e308` give a weighted rate of 0.0 or NaN, and the tests still pass. The code is right today; a future change could break it unnoticed.
+
+**Follow-up, 2026-11-22.** The owner pushed and merged the branch after CI passed on Python 3.11 and 3.13, and asked for both open findings to be fixed and for the subprocess timeout described in the 2026-11-20 review section to be raised.
+
+- The Known limits line now says the table's count leaves out refusal tests: on the synthetic suite, 14 of 59 tests are thin and 5 more are refusals, so 19 of 59 have no content terms in all. The generated table row is unchanged.
+- A new test runs suites of equal 1e308 weights where one of two and two of three tests pass, and asserts weighted rates of 0.5 and 0.6667. With the overflow fallback replaced by plain sums, both cases failed (0.0 and NaN); with the fallback, both pass.
+- The second subprocess call in 	est_run_as_a_module_in_a_subprocess now has the same 120-second limit as the first, instead of 60 seconds. This changes a test from before the sprint at the owner's request; what it asserts is unchanged.

@@ -150,7 +150,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 ## Known limits
 
 - **A shared wrong answer reaches the draft.** If most logged responses repeat the same wrong fact, consensus accepts it. The generator plants this case on `double_charge`, and the report shows the terms that got through.
-- **Weak tests exist.** Tests with no content terms check only behaviour and forbidden patterns, which is why `mock-echo` passes some. The count is in the table.
+- **Weak tests exist.** Tests with no content terms check only behaviour and forbidden patterns, which is why `mock-echo` passes some. The table's count leaves out refusal tests, which never have content terms: on the synthetic suite 14 of 59 tests are thin and 5 more are refusals, so 19 of 59 have no content terms in all.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
