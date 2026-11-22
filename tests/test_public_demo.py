@@ -46,6 +46,35 @@ def test_an_incomplete_run_is_not_described_as_a_failed_preflight():
     assert "inference was unavailable" in public_numbers(summary)  # committed wording unchanged
 
 
+def test_rebuild_transcript_names_an_incomplete_run(tmp_path, monkeypatch):
+    """End to end through build(): the generated transcript and docs, not only the helper."""
+    import hashlib
+    import shutil
+
+    import scripts.build_public_demo as builder
+
+    for folder in ("reports/public", "data/public"):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "public_demo.html", tmp_path / "scripts" / "public_demo.html")
+    for name in ("README.md", "DIRECTION.md"):
+        shutil.copy(ROOT / name, tmp_path / name)
+    public = tmp_path / "reports" / "public"
+    attempt = json.loads((public / "model_attempt.json").read_text(encoding="utf-8"))
+    attempt.update(status="incomplete", error="1 of 169 model requests failed; no score recorded")
+    attempt["execution"]["suite_sha256"] = hashlib.sha256((public / "06_suite.json").read_bytes()).hexdigest()
+    (public / "model_attempt.json").write_text(json.dumps(attempt), encoding="utf-8")
+    mined = (public / "mine.json").read_text(encoding="utf-8")
+    # The mining stages are covered elsewhere; this test is about what the rebuild writes.
+    monkeypatch.setattr(builder, "invoke_cli", lambda args, transcript: mined if args[0] == "mine" else "")
+    monkeypatch.chdir(tmp_path)
+    builder.build()
+    transcript = (tmp_path / "docs" / "TRANSCRIPT.txt").read_text(encoding="utf-8")
+    assert "Incomplete local-model run" in transcript
+    assert "Failed local-model preflight" not in transcript
+    assert "the run did not complete" in (tmp_path / "README.md").read_text(encoding="utf-8")
+
+
 def test_public_text_is_escaped_before_becoming_html():
     test = {
         "id": "one", "prompt": '<script>alert("untrusted")</script>',

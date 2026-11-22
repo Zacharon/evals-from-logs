@@ -62,9 +62,9 @@ def refuse_reviewed_suite(out_dir: Path) -> None:
         return
     try:
         suite = json.loads(path.read_bytes().decode("utf-8-sig"))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:  # RecursionError: very deeply nested damage
         raise InputError(
-            f"{path.as_posix()} exists but cannot be read as a suite ({exc}), so it may hold review decisions "
+            f"{path.as_posix()} exists but cannot be read as a suite ({type(exc).__name__}: {exc}), so it may hold review decisions "
             "that writing a new suite would erase. Move or delete it, or choose another --out folder."
         ) from None
     tests = suite.get("tests") if isinstance(suite, dict) else None

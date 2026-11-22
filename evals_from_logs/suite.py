@@ -120,8 +120,9 @@ def run_suite(suite: dict, model: Model) -> dict:
     runnable = [test for test in suite["tests"] if test.get("review_status") != "reject"]
     skipped = len(suite["tests"]) - len(runnable)
     weights = [float(test.get("weight", default_weight)) for test in runnable]
-    # Dividing by the largest weight keeps the sums finite; the weighted rate is unchanged.
-    scale = max(weights, default=0.0) or 1.0
+    # Plain sums give the reported rate. Only when they would overflow are weights divided by
+    # the largest one first, which keeps the sums finite (the rate can then differ in the last digit).
+    scale = 1.0 if math.isfinite(sum(weights)) else max(weights)
     for test, raw_weight in zip(runnable, weights):
         weight = raw_weight / scale
         total_weight += weight

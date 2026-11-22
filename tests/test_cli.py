@@ -268,6 +268,33 @@ def test_large_weights_give_a_finite_rate_and_can_still_be_reviewed(tmp_path, ca
     assert isinstance(rate, float) and 0.0 <= rate <= 1.0
 
 
+def test_ordinary_weights_give_the_same_rounded_rate_as_plain_division(tmp_path, capsys):
+    # Scaling must be a fallback for sums that overflow, not a change to ordinary scores.
+    suite = {"schema_version": 1, "suite": "rounding", "status": "DRAFT", "tests": [
+        {"id": "pass", "prompt": "hello", "weight": 13, "rubric": {"required_behaviour": "any"}},
+        {"id": "fail", "prompt": "fail-me", "weight": 19, "rubric": {
+            "required_behaviour": "any", "forbidden_patterns": [{"pattern": "fail-me", "why": "fixture"}]}},
+    ]}
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 0
+    run = json.loads(capsys.readouterr().out)
+    assert run["passed"] == 1
+    assert run["traffic_weighted_pass_rate"] == round(13 / (13 + 19), 4) == 0.4062
+
+
+def test_deeply_nested_damaged_suite_is_a_readable_json_error(tmp_path, capsys):
+    log = write_log(tmp_path / "owner.jsonl")
+    out = tmp_path / "out"
+    out.mkdir()
+    damaged = b'{"review_history":[{"test_id":"x"}],"damaged":' + b"[" * 5000
+    (out / "06_suite.json").write_bytes(damaged)
+    assert main(["mine", "--input", str(log), "--out", str(out), "--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False and "cannot be read" in payload["error"]
+    assert (out / "06_suite.json").read_bytes() == damaged
+
+
 @pytest.mark.parametrize("damaged", [
     b"{",  # unreadable, with no sign of decisions
     b'{"schema_version": 1, "\\u0072eview_history": [{"test_id": "x"}]',  # decisions under escaped keys
