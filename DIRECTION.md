@@ -238,3 +238,12 @@ The tests also pass when pytest is started from the `tests` folder. This is not 
 - Medium. The overflow check summed every weight, including those of rejected tests. A suite that ran before the repair then failed validation, and `review --decision reject`, the way out, failed too. The check was removed. `run` now divides weights by the largest one before adding them, which keeps the sums finite and leaves the weighted rate the same. One test added in the first round asserted the removed behaviour; it was replaced by one that asserts a finite rate, with and without a rejected test. The replaced test was written by the Claude reviewer in the first round, not before this review.
 - Low. The rebuild labelled every stored attempt "Failed local-model preflight", including a run that stopped partway. The label and the public-run sentence now follow the attempt's status. The committed record is a preflight failure, so its wording is unchanged.
 - Low. The README said a test with no content terms checks behaviour alone. It also checks forbidden patterns; the sentence now says so.
+
+**Third review round, 2026-11-21.** A third GPT review checked only `e40dc57` and `9448513`. It confirmed the five new cases fail before them and pass after, that no test from before this sprint was weakened, and that the demo and rebuild leave every tracked file unchanged. It found four low-severity problems, all reproduced and fixed.
+
+- The second-round entry above says dividing by the largest weight "leaves the weighted rate the same". That was too broad: with weights 13 and 19 the rounded rate moved from 0.4062 to 0.4063. `run` now uses plain sums and divides only when the sum would overflow. A test pins the 13 and 19 case.
+- A damaged suite nested thousands of levels deep still ended `mine` in a traceback, with no JSON error for `--json`. It is now the same readable refusal. A test covers it.
+- The test added for the transcript label called the label helper directly, so it would have stayed green if the rebuild stopped using the helper. A new test runs the rebuild itself on a copy of the public files with an incomplete attempt. With the old unconditional label put back, that test failed; with the fix, it passes.
+- The README's Known limits still said tests with no content terms "check behaviour only". They also check forbidden patterns; the line now says so.
+
+This was the third and last repair cycle allowed for this review.
