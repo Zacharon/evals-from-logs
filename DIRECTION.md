@@ -247,3 +247,8 @@ The tests also pass when pytest is started from the `tests` folder. This is not 
 - The README's Known limits still said tests with no content terms "check behaviour only". They also check forbidden patterns; the line now says so.
 
 This was the third and last repair cycle allowed for this review.
+
+**Fourth review, 2026-11-22, and what is still open.** A fourth GPT review checked only `ab8d10d` and `a245678`. It confirmed the three repairs: weights 13 and 19 give 0.4062 again, a deeply nested damaged suite is refused in text and JSON with the file unchanged, and the end-to-end rebuild test fails with the old label put back. It found two low-severity problems. The repair cycle cap was reached, so both are left open:
+
+- The Known limits line says the count of tests with no content terms "is in the table". The table's 14 of 59 leaves out the five refusal tests; 19 of 59 tests have no content terms in all. This wording was already on `main`.
+- The weight tests do not catch a removed overflow fallback. With the fallback replaced by plain sums, two tests weighted `1e308` give a weighted rate of 0.0 or NaN, and the tests still pass. The code is right today; a future change could break it unnoticed.
