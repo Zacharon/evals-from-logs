@@ -78,9 +78,13 @@ def public_numbers(summary: dict) -> str:
         attempt = summary.get("model_attempt")
         if attempt:
             execution = attempt["execution"]
+            outcome = (
+                "the run did not complete" if attempt.get("status") == "incomplete"
+                else "inference was unavailable"
+            )
             lines.append(
                 f"No completed real-model score is available. The installed `{execution['model']}` "
-                f"on Ollama {execution['ollama_version']} was attempted, but inference was unavailable "
+                f"on Ollama {execution['ollama_version']} was attempted, but {outcome} "
                 f"({attempt['error']}); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. "
                 "No resident model was stopped or unloaded."
             )
@@ -99,6 +103,13 @@ def update_public_numbers(path: Path, summary: dict) -> None:
     before, remainder = text.split(start, 1)
     _, after = remainder.split(end, 1)
     path.write_text(before + public_numbers(summary) + after, encoding="utf-8", newline="\n")
+
+
+def attempt_heading(attempt: dict) -> str:
+    """Name a stored attempt by how far it got: a failed preflight or a partial run."""
+    if attempt.get("status") == "incomplete":
+        return "Incomplete local-model run, no score (not re-executed by this rebuild):"
+    return "Failed local-model preflight (not re-executed by this rebuild):"
 
 
 def load_model_run(path: Path, suite: dict, suite_hash: str) -> dict:
@@ -259,7 +270,7 @@ def build() -> dict:
         if attempt["execution"]["suite_sha256"] != suite_hash:
             raise ValueError("stored model attempt belongs to a different suite")
         summary["model_attempt"] = attempt
-        transcript.append("Failed local-model preflight (not re-executed by this rebuild):")
+        transcript.append(attempt_heading(attempt))
         transcript.append(json.dumps(attempt, indent=2))
     dump_json(PUBLIC / "summary.json", summary)
     update_public_numbers(Path("README.md"), summary)

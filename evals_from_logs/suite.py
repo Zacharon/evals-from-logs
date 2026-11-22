@@ -58,7 +58,6 @@ def validate_suite(suite: object) -> dict:
         raise InputError(f"unsupported suite schema_version: {suite.get('schema_version')!r} (expected 1)")
     if not suite["tests"]:
         raise InputError("suite has no tests")
-    total_weight = 0.0
     for index, test in enumerate(suite["tests"]):
         where = f"test {index} ({test.get('id', 'no id') if isinstance(test, dict) else 'not an object'})"
         if not isinstance(test, dict) or not isinstance(test.get("prompt"), str) or not isinstance(test.get("id"), str):
@@ -72,7 +71,6 @@ def validate_suite(suite: object) -> dict:
                 as_float = math.inf
             if not math.isfinite(as_float) or as_float < 0:
                 raise InputError(f"{where}: 'weight' must be a finite number, zero or more")
-            total_weight += as_float
         rubric = test.get("rubric")
         if not isinstance(rubric, dict) or not isinstance(rubric.get("required_behaviour"), str) or rubric["required_behaviour"] not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
@@ -94,8 +92,6 @@ def validate_suite(suite: object) -> dict:
                 re.compile(item["pattern"])
             except (re.error, KeyError, TypeError) as exc:
                 raise InputError(f"{where}: bad forbidden pattern: {exc}") from None
-    if not math.isfinite(total_weight):
-        raise InputError("test weights are too large to add up; use weights such as traffic shares")
     return suite
 
 
@@ -121,12 +117,13 @@ def run_suite(suite: dict, model: Model) -> dict:
     total_weight = 0.0
     passed_weight = 0.0
     default_weight = 1.0 / len(suite["tests"])
-    skipped = 0
-    for test in suite["tests"]:
-        if test.get("review_status") == "reject":
-            skipped += 1
-            continue
-        weight = float(test.get("weight", default_weight))
+    runnable = [test for test in suite["tests"] if test.get("review_status") != "reject"]
+    skipped = len(suite["tests"]) - len(runnable)
+    weights = [float(test.get("weight", default_weight)) for test in runnable]
+    # Dividing by the largest weight keeps the sums finite; the weighted rate is unchanged.
+    scale = max(weights, default=0.0) or 1.0
+    for test, raw_weight in zip(runnable, weights):
+        weight = raw_weight / scale
         total_weight += weight
         try:
             response = model.complete(test["prompt"])

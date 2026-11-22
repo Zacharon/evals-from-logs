@@ -32,6 +32,20 @@ def test_page_refuses_a_model_run_with_inference_errors(tmp_path):
         load_model_run(path, {"tests": [{"id": "one"}]}, "current")
 
 
+def test_an_incomplete_run_is_not_described_as_a_failed_preflight():
+    from scripts.build_public_demo import attempt_heading
+
+    summary = json.loads((ROOT / "reports" / "public" / "summary.json").read_text(encoding="utf-8"))
+    preflight = summary["model_attempt"]
+    assert preflight["status"] == "unavailable"
+    assert attempt_heading(preflight).startswith("Failed local-model preflight")
+    partial = {**preflight, "status": "incomplete", "error": "1 of 169 model requests failed; no score recorded"}
+    assert attempt_heading(partial).startswith("Incomplete local-model run")
+    text = public_numbers({**summary, "model_attempt": partial})
+    assert "did not complete" in text and "unavailable" not in text
+    assert "inference was unavailable" in public_numbers(summary)  # committed wording unchanged
+
+
 def test_public_text_is_escaped_before_becoming_html():
     test = {
         "id": "one", "prompt": '<script>alert("untrusted")</script>',

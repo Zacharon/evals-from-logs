@@ -53,23 +53,24 @@ def refuse_reviewed_suite(out_dir: Path) -> None:
     """Stop before overwriting a suite that holds review decisions.
 
     `review` stores its decisions inside 06_suite.json, so mining into the same
-    folder again would silently erase them. A damaged file is judged by its text:
-    one stray byte must not turn recoverable decisions into "no decisions".
+    folder again would silently erase them. A suite that cannot be read is never
+    overwritten: guessing from damaged text can miss decisions a person could
+    still recover by hand.
     """
     path = out_dir / STAGE_FILES["suite"]
-    try:
-        raw = path.read_bytes()
-    except OSError:
+    if not path.exists():
         return
     try:
-        suite = json.loads(raw.decode("utf-8-sig"))
-    except ValueError:
-        reviewed = b'"review_history"' in raw or b'"review_status"' in raw
-    else:
-        tests = suite.get("tests") if isinstance(suite, dict) else None
-        reviewed = isinstance(suite, dict) and (bool(suite.get("review_history")) or (
-            isinstance(tests, list) and any(isinstance(t, dict) and "review_status" in t for t in tests)
-        ))
+        suite = json.loads(path.read_bytes().decode("utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise InputError(
+            f"{path.as_posix()} exists but cannot be read as a suite ({exc}), so it may hold review decisions "
+            "that writing a new suite would erase. Move or delete it, or choose another --out folder."
+        ) from None
+    tests = suite.get("tests") if isinstance(suite, dict) else None
+    reviewed = isinstance(suite, dict) and (bool(suite.get("review_history")) or (
+        isinstance(tests, list) and any(isinstance(t, dict) and "review_status" in t for t in tests)
+    ))
     if reviewed:
         raise InputError(
             f"{path.as_posix()} holds review decisions, and writing a new suite there would erase them. "

@@ -232,20 +232,56 @@ def write_suite_text(tmp_path, change) -> Path:
     return path
 
 
-def test_run_refuses_weights_too_large_to_add(tmp_path, capsys):
+def test_run_refuses_a_weight_too_large_for_a_float(tmp_path, capsys):
     def huge_integer(suite):
         suite["tests"][0]["weight"] = 0
         return json.dumps(suite).replace('"weight": 0', '"weight": 1' + "0" * 400, 1)
 
-    def overflowing_sum(suite):
+    path = write_suite_text(tmp_path, huge_integer)
+    assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False and "weight" in payload["error"]
+
+
+@pytest.mark.parametrize("reject_second", [False, True])
+def test_large_weights_give_a_finite_rate_and_can_still_be_reviewed(tmp_path, capsys, reject_second):
+    # Each weight is a valid float, but their sum overflows. The rate must stay finite,
+    # and a reviewer must still be able to reject a test in such a suite.
+    def large(suite):
+        suite["tests"] = suite["tests"][:2]
         for test in suite["tests"]:
             test["weight"] = 1e308
 
-    for change in (huge_integer, overflowing_sum):
-        path = write_suite_text(tmp_path, change)
-        assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 1
-        payload = json.loads(capsys.readouterr().out)
-        assert payload["ok"] is False and "weight" in payload["error"]
+    path = write_suite_text(tmp_path, large)
+    if reject_second:
+        second = json.loads(path.read_text(encoding="utf-8"))["tests"][1]["id"]
+        assert main([
+            "review", "--suite", str(path), "--id", second, "--decision", "reject",
+            "--expected", hashlib.sha256(path.read_bytes()).hexdigest(),
+            "--reviewer", "automated test fixture", "--note", "not human grading",
+        ]) == 0
+        capsys.readouterr()
+    assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 0
+    run = json.loads(capsys.readouterr().out)
+    assert run["skipped_rejected"] == (1 if reject_second else 0)
+    rate = run["traffic_weighted_pass_rate"]
+    assert isinstance(rate, float) and 0.0 <= rate <= 1.0
+
+
+@pytest.mark.parametrize("damaged", [
+    b"{",  # unreadable, with no sign of decisions
+    b'{"schema_version": 1, "\\u0072eview_history": [{"test_id": "x"}]',  # decisions under escaped keys
+])
+def test_mine_refuses_any_suite_it_cannot_read(tmp_path, capsys, damaged):
+    # A guard that guesses from damaged text can miss decisions, so an unreadable suite is never overwritten.
+    log = write_log(tmp_path / "owner.jsonl")
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "06_suite.json").write_bytes(damaged)
+    assert main(["mine", "--input", str(log), "--out", str(out)]) == 1
+    assert "cannot be read" in capsys.readouterr().err
+    assert [p.name for p in out.iterdir()] == ["06_suite.json"]
+    assert (out / "06_suite.json").read_bytes() == damaged
 
 
 def test_run_refuses_a_blank_required_term(tmp_path, capsys):
