@@ -208,7 +208,7 @@ An AI agent (Claude) reviewed this branch before merge, reading it the way a hir
 | Ubuntu 24.04 under WSL, uv | 3.11.18 | 0 | 250 passed | clean |
 | Ubuntu 24.04 under WSL, uv | 3.13.18 | 0 | 250 passed | clean |
 
-The Windows 3.13 failure was `tests/test_cli.py::test_run_as_a_module_in_a_subprocess`, an older test that starts the CLI in a subprocess with a 60-second limit. That run took 476 seconds against 198 on 3.11, because other work was loading the machine. The child process had already exited with the expected code. In a new clone the test then passed three times alone, taking 97 to 174 seconds each, and the full suite passed. The test was left as it is. On a loaded machine it can time out.
+The Windows 3.13 failure was `tests/test_cli.py::test_run_as_a_module_in_a_subprocess`, an older test that starts the CLI in a subprocess with a 60-second limit. That run took 476 seconds against 198 on 3.11, because other work was loading the machine. In a new clone the test then passed three times alone, taking 97 to 174 seconds each, and the full suite passed. The test was left as it is. On a loaded machine it can time out.
 
 The tests also pass when pytest is started from the `tests` folder. This is not GitHub Actions: CI has not run on these commits, because they are not pushed.
 
@@ -218,3 +218,16 @@ The tests also pass when pytest is started from the `tests` folder. This is not 
 - `demo.py` stops with that same refusal, as a traceback, if someone reviews a committed suite under `reports/` and then runs the demo. Review a copy.
 - `gate` still compares pass rates only. It refuses runs whose test ids differ, which includes a run made after a rejection, but it cannot tell that a rubric was edited to be easier.
 - `reports/public/model_attempt.json` is a record of the 2026-11-11 attempt and was written by an earlier version of the runner. Its note says "One local pass", which reads as if a pass happened. None did. The record is left as it was written, and the current runner says "Intended local pass".
+
+**Cross-provider review, 2026-11-21.** A GPT model (gpt-6.2-sol, high reasoning effort) reviewed the whole branch at `d28bd06`, read-only, against ten stated claims. It returned "changes requested" with four medium and six low findings, each reproduced. It is a model review, not an owner review. It confirmed that the 18 tests added above fail on the code before the fixes and pass after them. Its findings follow. The first seven are code and each was fixed with a test that failed first. The last three are text and CI changes, which have no test.
+
+- Medium. One stray byte at the end of a reviewed suite made it unparseable, and the guard from item 4 then treated it as holding no decisions, so `mine` erased decisions a person could still have recovered by hand. A damaged suite is now judged by its text.
+- Medium. A rubric term that is blank matched every reply, so an edited rubric could award content credit for nothing. Blank terms are now refused, both by `review` and by `run`.
+- Medium. A suite whose `review_history` was not a list made `review` end in a traceback. It is now a readable error.
+- Medium. If some model requests failed during `scripts.run_public_model`, the runner still wrote `model.json`, and the public rebuild would have shown it as a score, with failed requests counted as failed tests. A run with errors is now kept as an incomplete attempt with no pass rate, and the rebuild refuses a stored run with errors.
+- Low. A weight too large for a float ended `run` in a traceback, and weights whose sum overflowed gave a pass rate of NaN. Both are refused.
+- Low. A suite file that is not UTF-8 ended `run` in a traceback. It is now a readable error.
+- Low. `--max-tokens 0` was refused only after the runner had already sent a request to the model. It is now refused first.
+- Low. The README said repeating the question does not pass. That holds only for tests with content terms; the sentence now says so.
+- Low. The paragraph above said the timed-out child process "had already exited with the expected code". The trace does not show that: return code 1 is what Windows reports after the timeout kills the process, and the expected code is 2. The claim was removed. The reviewer's own error, not caught before review.
+- Low. CI never ran `python -m scripts.build_public_demo`, so a regression in the public rebuild could pass. CI now runs it before printing `git status`. This has not run on GitHub, because nothing is pushed.

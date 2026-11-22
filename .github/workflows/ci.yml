@@ -17,5 +17,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python demo.py
       - run: python -m pytest
-      - name: Show whether the demo changed committed reports
+      - run: python -m scripts.build_public_demo
+      - name: Show whether the demo or the public rebuild changed committed reports
         run: git status --short
