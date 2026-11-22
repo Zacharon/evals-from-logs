@@ -108,6 +108,8 @@ def load_model_run(path: Path, suite: dict, suite_hash: str) -> dict:
         raise ValueError("stored model run is stale; run the local model explicitly on the new suite")
     if [row["id"] for row in model["results"]] != [test["id"] for test in suite["tests"]]:
         raise ValueError("stored model run does not match test identities")
+    if model.get("errors") or any(row.get("error") for row in model["results"]):
+        raise ValueError("stored model run has inference errors; it is an incomplete attempt, not a score")
     return model
 
 

@@ -21,6 +21,17 @@ def test_page_refuses_model_results_from_other_suite(tmp_path, digest, ids, mess
         load_model_run(path, {"tests": [{"id": "one"}]}, "current")
 
 
+def test_page_refuses_a_model_run_with_inference_errors(tmp_path):
+    # A score with failed requests in it is not a model result; it must not reach the page.
+    path = tmp_path / "model.json"
+    path.write_text(json.dumps({
+        "execution": {"suite_sha256": "current"}, "errors": 1,
+        "results": [{"id": "one", "error": "timeout"}],
+    }), encoding="utf-8")
+    with pytest.raises(ValueError, match="errors"):
+        load_model_run(path, {"tests": [{"id": "one"}]}, "current")
+
+
 def test_public_text_is_escaped_before_becoming_html():
     test = {
         "id": "one", "prompt": '<script>alert("untrusted")</script>',

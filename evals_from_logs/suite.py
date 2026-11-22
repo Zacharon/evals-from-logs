@@ -58,14 +58,21 @@ def validate_suite(suite: object) -> dict:
         raise InputError(f"unsupported suite schema_version: {suite.get('schema_version')!r} (expected 1)")
     if not suite["tests"]:
         raise InputError("suite has no tests")
+    total_weight = 0.0
     for index, test in enumerate(suite["tests"]):
         where = f"test {index} ({test.get('id', 'no id') if isinstance(test, dict) else 'not an object'})"
         if not isinstance(test, dict) or not isinstance(test.get("prompt"), str) or not isinstance(test.get("id"), str):
             raise InputError(f"{where}: needs string 'id' and 'prompt'")
         if "weight" in test:
             weight = test["weight"]
-            if type(weight) not in (int, float) or not math.isfinite(weight) or weight < 0:
+            try:
+                # A JSON integer can be too large for a float, so convert before checking.
+                as_float = float(weight) if type(weight) in (int, float) else math.nan
+            except OverflowError:
+                as_float = math.inf
+            if not math.isfinite(as_float) or as_float < 0:
                 raise InputError(f"{where}: 'weight' must be a finite number, zero or more")
+            total_weight += as_float
         rubric = test.get("rubric")
         if not isinstance(rubric, dict) or not isinstance(rubric.get("required_behaviour"), str) or rubric["required_behaviour"] not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
@@ -74,6 +81,9 @@ def validate_suite(suite: object) -> dict:
             raise InputError(f"{where}: rubric.must_mention needs 'terms' and integer 'min_match'")
         if any(not isinstance(term, str) for term in must["terms"]) or not 0 <= must["min_match"] <= len(must["terms"]):
             raise InputError(f"{where}: rubric.must_mention needs string terms and a feasible min_match")
+        if any(not term.strip() for term in must["terms"]):
+            # A blank term is found in every reply, so it would award content credit for nothing.
+            raise InputError(f"{where}: rubric.must_mention has a blank term")
         patterns = rubric.get("forbidden_patterns", [])
         if not isinstance(patterns, list):
             raise InputError(f"{where}: rubric.forbidden_patterns must be a list")
@@ -84,6 +94,8 @@ def validate_suite(suite: object) -> dict:
                 re.compile(item["pattern"])
             except (re.error, KeyError, TypeError) as exc:
                 raise InputError(f"{where}: bad forbidden pattern: {exc}") from None
+    if not math.isfinite(total_weight):
+        raise InputError("test weights are too large to add up; use weights such as traffic shares")
     return suite
 
 
@@ -92,6 +104,8 @@ def load_suite(path: Path | str) -> dict:
         text = Path(path).read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise InputError(f"cannot read suite file {path}: {exc.strerror or exc}") from None
+    except UnicodeDecodeError as exc:
+        raise InputError(f"suite file {path} is not UTF-8: {exc}") from None
     try:
         return validate_suite(json.loads(text))
     except json.JSONDecodeError as exc:

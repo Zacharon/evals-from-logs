@@ -72,7 +72,10 @@ def review(args: argparse.Namespace) -> dict:
         elif args.rubric:
             raise InputError("--rubric requires edit")
         test["review_status"] = args.decision
-        suite.setdefault("review_history", []).append({
+        history = suite.setdefault("review_history", [])
+        if not isinstance(history, list):
+            raise InputError("suite field 'review_history' must be a list of decisions")
+        history.append({
             "test_id": args.id,
             "decision": args.decision,
             "reviewer": args.reviewer,

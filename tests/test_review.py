@@ -260,6 +260,31 @@ def test_one_decision_rewrites_only_the_reviewed_test_on_disk(tmp_path):
     assert len(removed) <= 2, removed
 
 
+@pytest.mark.parametrize("terms", [[""], ["   "], ["refund", ""]])
+def test_review_refuses_a_blank_required_term(suite_path, tmp_path, capsys, terms):
+    # A blank term matches every reply, so it would award content credit for nothing.
+    replacement = tmp_path / "rubric.json"
+    replacement.write_text(json.dumps({
+        "required_behaviour": "any", "must_mention": {"terms": terms, "min_match": len(terms)},
+    }), encoding="utf-8")
+    before = suite_path.read_bytes()
+    assert main(review_args(suite_path, "edit", rubric=str(replacement))) == 1
+    assert "blank" in capsys.readouterr().err
+    assert suite_path.read_bytes() == before
+
+
+@pytest.mark.parametrize("history", [{}, "notes", 3])
+def test_review_refuses_a_suite_whose_history_is_not_a_list(tmp_path, capsys, history):
+    suite = json.loads((ROOT / "baseline" / "handwritten_suite.json").read_text(encoding="utf-8"))
+    suite["review_history"] = history
+    path = tmp_path / "suite.json"
+    dump_json(path, suite)
+    before = path.read_bytes()
+    assert main(review_args(path)) == 1
+    assert "review_history" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
 def test_run_discloses_tests_skipped_by_review(suite_path, capsys):
     run_args = ["run", "--suite", str(suite_path), "--model", "mock-echo"]
     assert main(run_args + ["--json"]) == 0

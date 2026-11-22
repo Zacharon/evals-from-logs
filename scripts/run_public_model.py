@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--suite", type=Path, default=Path("reports/public/06_suite.json"))
     parser.add_argument("--out", type=Path, default=Path("reports/public/model.json"))
     args = parser.parse_args(argv)
+    if args.max_tokens <= 0:
+        parser.error("--max-tokens must be a positive integer")  # before any request
     try:
         installed = read_ollama("tags")["models"]
         matches = [model for model in installed if model["name"] == args.model and not model.get("remote_host")]
@@ -124,10 +126,21 @@ def main(argv: list[str] | None = None) -> int:
         print(str(exc))
         return 1
     metadata["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    if result["errors"]:
+        # Failed requests count as failed tests in a run, so a partial run would read as a
+        # low score. Keep it as an incomplete attempt without a pass rate instead.
+        dump_json(args.out.with_name("model_attempt.json"), {
+            "status": "incomplete", "execution": metadata,
+            "intended_tests": len(suite["tests"]), "errors": result["errors"],
+            "error": f"{result['errors']} of {result['tests']} model requests failed; no score recorded",
+            "events": model.events,
+        })
+        print(f"{result['errors']} of {result['tests']} model requests failed; no score recorded")
+        return 1
     result["execution"] = metadata
     dump_json(args.out, result)
     print(render_run(result))
-    return 1 if result["errors"] else 0
+    return 0
 
 
 if __name__ == "__main__":

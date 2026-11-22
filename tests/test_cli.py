@@ -201,6 +201,69 @@ def test_mine_refuses_to_erase_review_decisions(tmp_path, capsys):
     assert {p.name: p.read_bytes() for p in out.iterdir()} == reviewed
 
 
+def test_mine_refuses_an_unreadable_suite_that_holds_review_decisions(tmp_path, capsys):
+    # One stray byte makes the suite unparseable, but its decisions are still recoverable by hand.
+    log = write_log(tmp_path / "owner.jsonl")
+    out = tmp_path / "out"
+    mine_args = ["mine", "--input", str(log), "--out", str(out)]
+    assert main(mine_args) == 0
+    capsys.readouterr()
+    suite_file = out / "06_suite.json"
+    test_id = json.loads(suite_file.read_text(encoding="utf-8"))["tests"][0]["id"]
+    assert main([
+        "review", "--suite", str(suite_file), "--id", test_id, "--decision", "accept",
+        "--expected", hashlib.sha256(suite_file.read_bytes()).hexdigest(),
+        "--reviewer", "automated test fixture", "--note", "not human grading",
+    ]) == 0
+    capsys.readouterr()
+    with suite_file.open("ab") as fh:
+        fh.write(b"{")
+    damaged = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert main(mine_args) == 1
+    assert "review decisions" in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == damaged
+
+
+def write_suite_text(tmp_path, change) -> Path:
+    suite = json.loads((ROOT / "baseline" / "handwritten_suite.json").read_text(encoding="utf-8"))
+    text = change(suite)
+    path = tmp_path / "suite.json"
+    path.write_text(text if isinstance(text, str) else json.dumps(suite), encoding="utf-8")
+    return path
+
+
+def test_run_refuses_weights_too_large_to_add(tmp_path, capsys):
+    def huge_integer(suite):
+        suite["tests"][0]["weight"] = 0
+        return json.dumps(suite).replace('"weight": 0', '"weight": 1' + "0" * 400, 1)
+
+    def overflowing_sum(suite):
+        for test in suite["tests"]:
+            test["weight"] = 1e308
+
+    for change in (huge_integer, overflowing_sum):
+        path = write_suite_text(tmp_path, change)
+        assert main(["run", "--suite", str(path), "--model", "mock-echo", "--json"]) == 1
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["ok"] is False and "weight" in payload["error"]
+
+
+def test_run_refuses_a_blank_required_term(tmp_path, capsys):
+    def blank_term(suite):
+        suite["tests"][0]["rubric"]["must_mention"] = {"terms": [""], "min_match": 1}
+
+    path = write_suite_text(tmp_path, blank_term)
+    assert main(["run", "--suite", str(path), "--model", "mock-echo"]) == 1
+    assert "blank" in capsys.readouterr().err
+
+
+def test_suite_that_is_not_utf8_is_a_readable_error(tmp_path, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_bytes(b"\xff")
+    assert main(["run", "--suite", str(bad), "--model", "mock-echo"]) == 1
+    assert "not UTF-8" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("weight", ["abc", -1, True, None])
 def test_run_refuses_a_bad_weight_with_a_readable_message(tmp_path, capsys, weight):
     suite = json.loads((ROOT / "baseline" / "handwritten_suite.json").read_text(encoding="utf-8"))

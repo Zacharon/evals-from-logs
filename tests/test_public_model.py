@@ -68,6 +68,41 @@ def test_live_run_aborts_after_three_consecutive_errors(monkeypatch):
     assert len(model.events) == 3
 
 
+def test_a_model_error_mid_run_writes_no_score(tmp_path, monkeypatch):
+    """A run with inference errors is incomplete evidence, so it must not become model.json."""
+    suite = tmp_path / "suite.json"
+    suite.write_text(json.dumps({
+        "schema_version": 1, "suite": "fixture", "status": "DRAFT",
+        "tests": [{"id": tid, "prompt": tid, "rubric": {"required_behaviour": "any"}} for tid in ("one", "two")],
+    }), encoding="utf-8")
+    installed = {"name": "fixture", "digest": "fixture-digest", "details": {}}
+    monkeypatch.setattr(runner, "read_ollama", lambda resource: {"models": [installed]} if resource == "tags" else {"version": "v"})
+
+    def flaky(self, prompt):
+        if prompt == "one":
+            raise ModelError("simulated timeout")
+        return "a reply"
+
+    monkeypatch.setattr(runner.LLMModel, "complete", flaky)
+    assert runner.main(["--model", "fixture", "--suite", str(suite), "--out", str(tmp_path / "model.json")]) == 1
+    assert not (tmp_path / "model.json").exists()
+    attempt = json.loads((tmp_path / "model_attempt.json").read_text(encoding="utf-8"))
+    assert attempt["status"] == "incomplete"
+    assert "pass_rate" not in attempt
+    assert attempt["errors"] == 1 and attempt["intended_tests"] == 2
+
+
+@pytest.mark.parametrize("limit", ["0", "-5"])
+def test_invalid_output_cap_is_refused_before_any_request(local_run, monkeypatch, limit):
+    calls = []
+    monkeypatch.setattr(runner, "read_ollama", lambda resource: calls.append(resource) or {})
+    monkeypatch.setattr(runner.LLMModel, "complete", lambda self, prompt: calls.append(prompt) or "OK")
+    with pytest.raises(SystemExit) as exc:
+        runner.main(local_run + ["--max-tokens", limit])
+    assert exc.value.code == 2
+    assert calls == []
+
+
 def test_unreachable_server_is_a_readable_error_and_writes_nothing(local_run, tmp_path, monkeypatch, capsys):
     """No Ollama on the machine is the usual case for a reader; it must not be a traceback."""
     def refused(resource):
