@@ -73,6 +73,8 @@ JSONL in UTF-8, one object per line. This is the exact format `--input` accepts:
 
 Other fields are ignored. A bad line stops the run and names the file and line, unless you pass `--skip-invalid`. Text that cannot be stored as UTF-8, such as half of an emoji, counts as a bad line. `--input` takes several files.
 
+Use opaque IDs and non-sensitive source labels. These values are carried into artifacts as provenance, and the pattern scrub covers prompt and response text.
+
 ### Using real logs
 
 ```
@@ -165,7 +167,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
 - **English only.** The stopwords and the behaviour patterns assume English.
 - **Scale.** Clustering tries every k and holds a full distance matrix. It suits hundreds of records, not millions.
-- **Dedupe runs before the scrub**, as specified, so a retry with an added email or phone number may not merge. The report shows that most missed duplicates are this case. Clustering usually puts them together anyway. Dedupe compares each prompt to the first of each group, so it costs quadratic time.
+- **Dedupe runs before the scrub**, so a retry with an added email or phone number may not merge. Most missed duplicates in the report are this case. Dedupe scores only the first member of each group with overlapping shingles. Heavy overlap can still lead to quadratic work.
 
 ## What I'd do next
 
