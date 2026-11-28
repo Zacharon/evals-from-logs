@@ -126,7 +126,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Held-out traffic coverage, mined (mean of splits) | 85.7% |
 | Held-out traffic coverage, hand-written (mean of splits) | 89.0% |
 | mock-good / mock-bad / mock-echo pass rate, mined suite | 83.0% / 1.7% / 18.6% |
-| Tests with no content terms | 14 of 59 |
+| Non-refusal tests with no content terms | 14 of 59 |
 | Fake PII removed | 15 of 17 |
 | Cluster behaviour matches the expected behaviour of its main intent | 36 of 39 |
 | Test behaviour matches its own source prompt | 54 of 57, with 2 left for a human and counted in pass rates |
@@ -159,7 +159,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 ## Known limits
 
 - **A shared wrong answer reaches the draft.** If most logged responses repeat the same wrong fact, consensus accepts it. The generator plants this case on `double_charge`, and the report shows the terms that got through.
-- **Weak tests exist.** Tests with no content terms check only behaviour and forbidden patterns, which is why `mock-echo` passes some. The count is in the table.
+- **Weak tests exist.** Tests with no content terms check only behaviour and forbidden patterns. Some pass when `mock-echo` repeats the prompt. The count in the table excludes refusal tests, which deliberately have no content terms.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.

@@ -50,6 +50,14 @@ def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: 
     }
 
 
+def count_non_refusal_tests_without_terms(tests: list[dict]) -> int:
+    """Count drafts with no content requirement, excluding deliberate refusals."""
+    return sum(
+        not test["rubric"]["must_mention"]["terms"] and test["rubric"]["required_behaviour"] != "refuse"
+        for test in tests
+    )
+
+
 def validate_suite(suite: object) -> dict:
     """Check a suite's shape, so a bad file fails with a useful message."""
     if not isinstance(suite, dict) or not isinstance(suite.get("tests"), list):

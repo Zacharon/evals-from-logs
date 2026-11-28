@@ -33,7 +33,7 @@ def render_mine(result: dict) -> str:
         f"  duplicate groups:      {stats['groups']} ({stats['exact_duplicates']} exact, {stats['near_duplicates']} near duplicates)",
         f"  clusters:              {stats['clusters']} (k chosen by silhouette, {stats['singletons']} with one record)",
         f"  tests written:         {stats['tests']}",
-        f"  tests with no content terms: {stats['tests_without_content_terms']}",
+        f"  non-refusal tests with no content terms: {stats['tests_without_content_terms']}",
         f"  responses distrusted:  {stats['responses_excluded']}",
         f"Suite: {result['suite_path']}",
         "All rubrics are DRAFTS. Review them before trusting a score.",
@@ -175,7 +175,7 @@ def render_report(summary: dict) -> str:
         lines.append(f"| {name} | {pct(run['pass_rate'])} | {pct(run['traffic_weighted_pass_rate'])} | {pct(base_runs[name]['pass_rate'])} |")
     lines += [
         "",
-        f"Tests with only a behaviour check and no content terms: {s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}. These are weak, which is why mock-echo passes some.",
+        f"Non-refusal tests with no content terms: {s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}. These drafts check behaviour and forbidden patterns. Some pass when the model echoes the prompt.",
         "",
         "## Negative controls",
         "",
@@ -258,7 +258,7 @@ def readme_block(summary: dict) -> str:
         ("Held-out traffic coverage, mined (mean of splits)", pct(hold["mined_traffic_coverage"]["mean"])),
         ("Held-out traffic coverage, hand-written (mean of splits)", pct(hold["handwritten_traffic_coverage"]["mean"])),
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
-        ("Tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
+        ("Non-refusal tests with no content terms", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
         ("Cluster behaviour matches the expected behaviour of its main intent", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
         ("Test behaviour matches its own source prompt", f"{s['test_behaviour']['matching']} of {s['test_behaviour']['set']}, with {s['test_behaviour']['left_for_human']} left for a human and counted in pass rates"),

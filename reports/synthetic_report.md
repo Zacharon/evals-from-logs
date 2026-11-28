@@ -104,7 +104,7 @@ Suite mined from about 70% of records, tested on the rest, over 10 splits. Split
 | mock-bad | 1.7% | 1.0% | 4.0% |
 | mock-echo | 18.6% | 10.8% | 4.0% |
 
-Tests with only a behaviour check and no content terms: 14 of 59. These are weak, which is why mock-echo passes some.
+Non-refusal tests with no content terms: 14 of 59. These drafts check behaviour and forbidden patterns. Some pass when the model echoes the prompt.
 
 ## Negative controls
 

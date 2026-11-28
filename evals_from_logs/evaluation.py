@@ -25,7 +25,7 @@ from .scoring import (
     rubric_poison,
     shuffled_control,
 )
-from .suite import run_suite
+from .suite import count_non_refusal_tests_without_terms, run_suite
 
 # Fixed before the first scored run. A failed control fails the demo.
 GOOD_BAD_MIN_GAP = 0.30
@@ -215,7 +215,6 @@ def evaluate_synthetic(
     shuffle = shuffled_control(cluster_a, truth)
     good = mined_runs["mock-good"]["pass_rate"]
     bad = mined_runs["mock-bad"]["pass_rate"]
-    thin = [t for t in suite["tests"] if not t["rubric"]["must_mention"]["terms"] and t["rubric"]["required_behaviour"] != "refuse"]
 
     robustness = []
     for seed in ROBUSTNESS_SEEDS:
@@ -248,7 +247,7 @@ def evaluate_synthetic(
         "rubrics": {
             **rubric_a["stats"],
             "tests": len(suite["tests"]),
-            "tests_without_content_terms": len(thin),
+            "tests_without_content_terms": count_non_refusal_tests_without_terms(suite["tests"]),
         },
         "bad_response_flags": response_flag_scores(rubric_a, truth),
         "rubric_poison": rubric_poison(scrub_a, cluster_a, rubric_a, truth),

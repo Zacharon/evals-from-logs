@@ -15,7 +15,7 @@ from .models import LLMModel, get_model
 from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
-from .suite import load_suite, run_suite
+from .suite import count_non_refusal_tests_without_terms, load_suite, run_suite
 
 
 def cmd_mine(args: argparse.Namespace) -> dict:
@@ -27,7 +27,6 @@ def cmd_mine(args: argparse.Namespace) -> dict:
     artifacts = mine(records, name=name, drafter=drafter)
     paths = write_artifacts(artifacts, out_dir)
     tests = artifacts["suite"]["tests"]
-    thin = sum(1 for t in tests if not t["rubric"]["must_mention"]["terms"] and t["rubric"]["required_behaviour"] != "refuse")
     return {
         "inputs": [Path(p).name for p in args.input],
         "suite_path": paths["suite"],
@@ -42,7 +41,7 @@ def cmd_mine(args: argparse.Namespace) -> dict:
             "clusters": artifacts["cluster"]["stats"]["clusters"],
             "singletons": artifacts["cluster"]["stats"]["singletons"],
             "tests": len(tests),
-            "tests_without_content_terms": thin,
+            "tests_without_content_terms": count_non_refusal_tests_without_terms(tests),
             "responses_excluded": artifacts["rubrics"]["stats"]["responses_excluded"],
         },
     }
