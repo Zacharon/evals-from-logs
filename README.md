@@ -36,6 +36,15 @@ python -m pytest      # or: make test
 
 `demo.py` regenerates the synthetic data, runs everything, writes `reports/`, and updates the table below. It exits non-zero if a negative control fails. Committed output is in [reports/synthetic_report.md](reports/synthetic_report.md) and [reports/sibling_report.md](reports/sibling_report.md).
 
+To reproduce only the synthetic evidence in a scratch directory, run:
+
+```
+python demo.py --synthetic-out runs/synthetic-demo
+python -m evals_from_logs report --dir runs/synthetic-demo/reports --json
+```
+
+This uses the generated fictional logs, the fictional hand-written baseline, and mock models. The generated data and reports go under the directory you supply. The summary includes the `SYNTHETIC` evidence label and the two negative controls.
+
 ```
 python -m evals_from_logs mine --input <file> [--out DIR] [--drafter deterministic|llm] [--skip-invalid] [--json]
 python -m evals_from_logs run --suite <file> --model mock-good|mock-bad|mock-echo|llm [--out FILE] [--json]
