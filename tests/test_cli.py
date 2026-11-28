@@ -88,6 +88,59 @@ def test_bad_line_names_the_line(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["stats"]["skipped"] == 1
 
 
+def test_mine_preserves_unicode_separators_inside_jsonl_strings(tmp_path, capsys):
+    log = tmp_path / "synthetic.jsonl"
+    prompt = "How do I pause?\u2028On the next cycle.\u0085Please confirm."
+    log.write_text(
+        json.dumps({"id": "synthetic-1", "prompt": prompt, "response": "Pause it next cycle."}, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    assert main(["mine", "--input", str(log), "--out", str(out), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["stats"]["records"] == 1
+    records = json.loads((out / "02_pii_scrub.json").read_text(encoding="utf-8"))["records"]
+    assert records[0]["prompt"] == prompt
+
+
+def test_duplicate_diagnostics_reference_both_locations_without_repeating_id(tmp_path, capsys):
+    id_value = "synthetic-duplicate-value"
+    a = tmp_path / "first.jsonl"
+    b = tmp_path / "second.jsonl"
+    row = json.dumps({"id": id_value, "prompt": "Pause my next cycle.", "response": "Use settings."})
+    a.write_text("\n" + row + "\n", encoding="utf-8")
+    b.write_text(row + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    args = ["mine", "--input", str(a), str(b), "--out", str(out), "--json"]
+    assert main(args) == 1
+    error = json.loads(capsys.readouterr().out)["error"]
+    assert "second.jsonl line 1" in error and "first.jsonl line 2" in error
+    assert id_value not in error
+    assert not out.exists()
+
+    assert main([*args, "--skip-invalid"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["skipped_lines"] == [{
+        "file": "second.jsonl",
+        "line": 1,
+        "reason": "duplicate id (first seen in first.jsonl line 2)",
+    }]
+    assert result["stats"]["records"] == 1
+
+
+def test_over_nested_input_follows_the_invalid_line_policy(tmp_path, capsys):
+    log = tmp_path / "synthetic.jsonl"
+    row = '{"id":"synthetic-1","prompt":"Pause my next cycle.","response":"Use settings."}'
+    log.write_text(row + "\n" + "[" * 30_000 + "]" * 30_000 + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    args = ["mine", "--input", str(log), "--out", str(out), "--json"]
+    assert main(args) == 1
+    assert "synthetic.jsonl line 2: JSON nesting is too deep" in json.loads(capsys.readouterr().out)["error"]
+    assert not out.exists()
+    assert main([*args, "--skip-invalid"]) == 0
+    skipped = json.loads(capsys.readouterr().out)["skipped_lines"]
+    assert skipped == [{"file": "synthetic.jsonl", "line": 2, "reason": "JSON nesting is too deep"}]
+
+
 def test_missing_suite_and_bad_suite(tmp_path, capsys):
     assert main(["run", "--suite", str(tmp_path / "nope.json"), "--model", "mock-good"]) == 1
     assert "cannot read suite" in capsys.readouterr().err

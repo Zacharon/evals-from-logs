@@ -28,6 +28,8 @@ def _parse_line(line: str) -> LogRecord:
         obj = json.loads(line)
     except json.JSONDecodeError as exc:
         raise ValueError(f"not valid JSON ({exc.msg})") from exc
+    except RecursionError:
+        raise ValueError("JSON nesting is too deep") from None
     if not isinstance(obj, dict):
         raise ValueError("expected a JSON object")
     for field in ("id", "prompt", "response"):
@@ -59,7 +61,7 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
     set, in which case it is counted in the stats.
     """
     records: list[LogRecord] = []
-    seen: dict[str, str] = {}
+    seen: dict[str, tuple[str, int]] = {}
     skipped: list[dict] = []
     for raw_path in paths:
         path = Path(raw_path)
@@ -73,13 +75,16 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
             raise InputError(f"cannot read input file: {path}") from None
         except UnicodeDecodeError as exc:
             raise InputError(f"input file is not UTF-8: {path} ({exc})") from None
-        for number, line in enumerate(text.splitlines(), 1):
+        # read_text normalizes CRLF and CR. Unicode separators can occur inside
+        # JSON strings and are not physical JSONL line boundaries.
+        for number, line in enumerate(text.split("\n"), 1):
             if not line.strip():
                 continue
             try:
                 record = _parse_line(line)
                 if record.id in seen:
-                    raise ValueError(f"duplicate id '{record.id}' (first seen in {seen[record.id]})")
+                    first_file, first_line = seen[record.id]
+                    raise ValueError(f"duplicate id (first seen in {first_file} line {first_line})")
             except ValueError as exc:
                 if not skip_invalid:
                     raise InputError(
@@ -88,7 +93,7 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
                     ) from None
                 skipped.append({"file": path.name, "line": number, "reason": str(exc)})
                 continue
-            seen[record.id] = path.name
+            seen[record.id] = (path.name, number)
             records.append(record)
     if not records:
         raise InputError("the input has no valid records")
