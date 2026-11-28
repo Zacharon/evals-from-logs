@@ -6,6 +6,7 @@ import math
 import numpy as np
 import pytest
 
+import evals_from_logs.dedupe as dedupe_module
 from evals_from_logs.cluster import choose_k, cluster, labels_for_k
 from evals_from_logs.dedupe import dedupe
 from evals_from_logs.errors import InputError
@@ -108,6 +109,33 @@ def test_near_dedupe_does_not_chain_through_small_edits():
     chain = ["abcdefghij klmnop qrs", "abcdefghij klmnop xyz", "abcdefghij tuvwxy xyz", "zzzzzzzzzz tuvwxy xyz"]
     out = dedupe([rec(i, t) for i, t in enumerate(chain)], near_threshold=0.5)
     assert all("r3" not in g["member_ids"] or "r0" not in g["member_ids"] for g in out["groups"])
+
+
+def test_near_dedupe_ties_keep_first_canonical_and_exact_aliases():
+    out = dedupe(
+        [rec(1, "abcdef"), rec(2, "uvwxyz"), rec(3, "abcuvw"), rec(4, " ABCUVW! ")],
+        near_threshold=1 / 7,
+    )
+    assert out["groups"] == [
+        {"canonical_id": "r1", "member_ids": ["r1", "r3", "r4"], "exact_ids": ["r4"], "near_ids": ["r3"]},
+        {"canonical_id": "r2", "member_ids": ["r2"], "exact_ids": [], "near_ids": []},
+    ]
+
+
+def test_near_dedupe_skips_scores_for_disjoint_shingles(monkeypatch):
+    calls = 0
+    original = dedupe_module.jaccard
+
+    def count_score(*args):
+        nonlocal calls
+        calls += 1
+        return original(*args)
+
+    monkeypatch.setattr(dedupe_module, "jaccard", count_score)
+    records = [rec(i, f"{i:03}") for i in range(128)]
+    out = dedupe(records, near_threshold=0)
+    assert out["stats"] == {"groups": 128, "exact_duplicates": 0, "near_duplicates": 0}
+    assert calls == 0
 
 
 def test_dedupe_artifact_holds_ids_only():

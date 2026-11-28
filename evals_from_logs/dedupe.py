@@ -6,6 +6,8 @@ PII scrub and its output is written to disk.
 
 from __future__ import annotations
 
+from collections import defaultdict
+
 from .logs import LogRecord
 from .text import normalize
 
@@ -30,6 +32,8 @@ def dedupe(records: list[LogRecord], near_threshold: float = NEAR_THRESHOLD) -> 
     so a chain of small edits cannot merge two unrelated prompts."""
     groups: list[dict] = []
     by_norm: dict[str, dict] = {}
+    canonical_shingles: list[frozenset[str]] = []
+    by_shingle: dict[str, list[int]] = defaultdict(list)
     for record in records:
         norm = normalize(record.prompt)
         if norm in by_norm:
@@ -38,11 +42,14 @@ def dedupe(records: list[LogRecord], near_threshold: float = NEAR_THRESHOLD) -> 
             group["exact_ids"].append(record.id)
             continue
         shingles = _shingles(norm)
+        # Disjoint canonical sets score zero and could never win. Visit the
+        # remaining candidates in creation order to preserve tie-breaking.
+        candidates = {index for shingle in shingles for index in by_shingle.get(shingle, ())}
         best, best_score = None, 0.0
-        for group in groups:
-            score = jaccard(shingles, group["_shingles"])
+        for index in sorted(candidates):
+            score = jaccard(shingles, canonical_shingles[index])
             if score > best_score:
-                best, best_score = group, score
+                best, best_score = groups[index], score
         if best is not None and best_score >= near_threshold:
             best["member_ids"].append(record.id)
             best["near_ids"].append(record.id)
@@ -53,19 +60,21 @@ def dedupe(records: list[LogRecord], near_threshold: float = NEAR_THRESHOLD) -> 
             "member_ids": [record.id],
             "exact_ids": [],
             "near_ids": [],
-            "_shingles": shingles,
         }
+        index = len(groups)
+        for shingle in shingles:
+            by_shingle[shingle].append(index)
+        canonical_shingles.append(shingles)
         groups.append(group)
         by_norm[norm] = group
-    public = [{k: v for k, v in g.items() if not k.startswith("_")} for g in groups]
     return {
         "stage": "dedupe",
         "params": {"near_threshold": near_threshold, "shingle_chars": SHINGLE},
         "input_records": len(records),
-        "groups": public,
+        "groups": groups,
         "stats": {
-            "groups": len(public),
-            "exact_duplicates": sum(len(g["exact_ids"]) for g in public),
-            "near_duplicates": sum(len(g["near_ids"]) for g in public),
+            "groups": len(groups),
+            "exact_duplicates": sum(len(g["exact_ids"]) for g in groups),
+            "near_duplicates": sum(len(g["near_ids"]) for g in groups),
         },
     }
