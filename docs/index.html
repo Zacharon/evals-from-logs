@@ -103,7 +103,7 @@
     <h2 id="source-title">What went in</h2>
     <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not owner production usage.</p>
     <p>Choose 300 distinct prompt texts from 3634 eligible texts by seeded SHA256 ordering (seed <code>20261111</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: 2; membership stayed fixed.</p>
-    <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="../data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="../data/public/LICENSE">Dataset license</a> · <a href="../data/public/SOURCE_README.md">Upstream attribution</a></p>
+    <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
   </section>
   <section id="pipeline" aria-labelledby="pipeline-title">
     <h2 id="pipeline-title">Seven stages, inspectable output</h2>
@@ -115,7 +115,7 @@
 <li><span class="stage-name">Draft</span><strong>156 cluster rubrics</strong><p>28 responses excluded from drafting evidence.</p></li>
 <li><span class="stage-name">Write suite</span><strong>169 draft tests</strong><p>89 non-refusal tests have no content terms.</p></li></ol>
     <p class="signal"><strong>The larger sample exposes weak drafts.</strong> 89 of 169 non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
-    <p class="caption"><a href="../reports/public/mine.json">Mining counts</a> · <a href="../reports/public/03_clusters.json">Clustering candidates</a> · <a href="../reports/public/06_suite.json">Full draft suite</a></p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
   </section>
   <section id="results" aria-labelledby="results-title">
     <h2 id="results-title">What passed the draft checks</h2>
@@ -125,7 +125,7 @@
 <p>0 model errors / draft checks passed</p></div></div>
     <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
     <p class="meta">No completed local-model score for this suite. Attempted gemma2:2b on Ollama 0.34.2; status unavailable: could not reach LLM endpoint at http://localhost:11434/v1: timed out Model digest 8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7. Resident model left running.</p>
-    <p class="caption"><a href="../reports/public/echo.json">Control responses and verdicts</a> · <a href="../reports/public/model_attempt.json">Failed local-model attempt and metadata</a> · <a href="TRANSCRIPT.txt">Captured CLI rebuild</a></p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Control responses and verdicts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/model_attempt.json">Failed local-model attempt and metadata</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured CLI rebuild</a></p>
   </section>
   <section id="drafts" aria-labelledby="drafts-title">
     <h2 id="drafts-title">Read the thing being measured</h2>
@@ -370,7 +370,7 @@
   </section>
   <section aria-labelledby="reproduce-title">
     <h2 id="reproduce-title">Follow the written record</h2>
-    <p><a href="../DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
     <pre>python -m scripts.fetch_public
 python -m scripts.build_public_demo
 # Explicit local-model rerun (requires the installed model):
@@ -380,6 +380,6 @@ python -m scripts.build_public_demo</pre>
     <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: 130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129<br>Suite SHA256: 1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e</p></details>
   </section>
 </main>
-<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="../README.md">repository README</a>.</footer>
+<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="https://github.com/Zacharon/evals-from-logs/blob/main/README.md">repository README</a>.</footer>
 </body>
 </html>

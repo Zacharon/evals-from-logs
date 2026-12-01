@@ -221,8 +221,8 @@ def render_page(summary: dict, suite: dict, runs: list[dict], scrub: dict) -> st
         redactions=provenance["public_windows_path_redactions"],
         model_intro="an installed local model" if model else "an attempted local-model run that did not complete",
         model_link=(
-            '<a href="../reports/public/model.json">Local-model responses and metadata</a>' if model else
-            '<a href="../reports/public/model_attempt.json">Failed local-model attempt and metadata</a>'
+            '<a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/model.json">Local-model responses and metadata</a>' if model else
+            '<a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/model_attempt.json">Failed local-model attempt and metadata</a>'
         ),
         revision=provenance["revision"], stages=stage_html,
         results=render_results(runs), examples=render_examples(suite["tests"], runs),

@@ -103,20 +103,20 @@
     <h2 id="source-title">What went in</h2>
     <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not owner production usage.</p>
     <p>Choose $records distinct prompt texts from $eligible eligible texts by seeded SHA256 ordering (seed <code>$seed</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: $redactions; membership stayed fixed.</p>
-    <p class="meta">Apache-2.0 · pinned revision <code>$revision</code><br><a href="../data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="../data/public/LICENSE">Dataset license</a> · <a href="../data/public/SOURCE_README.md">Upstream attribution</a></p>
+    <p class="meta">Apache-2.0 · pinned revision <code>$revision</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
   </section>
   <section id="pipeline" aria-labelledby="pipeline-title">
     <h2 id="pipeline-title">Seven stages, inspectable output</h2>
     <ol class="pipeline">$stages</ol>
     <p class="signal"><strong>The larger sample exposes weak drafts.</strong> $thin of $tests non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
-    <p class="caption"><a href="../reports/public/mine.json">Mining counts</a> · <a href="../reports/public/03_clusters.json">Clustering candidates</a> · <a href="../reports/public/06_suite.json">Full draft suite</a></p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
   </section>
   <section id="results" aria-labelledby="results-title">
     <h2 id="results-title">What passed the draft checks</h2>
     <div class="results">$results</div>
     <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
     <p class="meta">$model_note</p>
-    <p class="caption"><a href="../reports/public/echo.json">Control responses and verdicts</a> · $model_link · <a href="TRANSCRIPT.txt">Captured CLI rebuild</a></p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Control responses and verdicts</a> · $model_link · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured CLI rebuild</a></p>
   </section>
   <section id="drafts" aria-labelledby="drafts-title">
     <h2 id="drafts-title">Read the thing being measured</h2>
@@ -136,7 +136,7 @@
   </section>
   <section aria-labelledby="reproduce-title">
     <h2 id="reproduce-title">Follow the written record</h2>
-    <p><a href="../DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
     <pre>python -m scripts.fetch_public
 python -m scripts.build_public_demo
 # Explicit local-model rerun (requires the installed model):
@@ -146,6 +146,6 @@ python -m scripts.build_public_demo</pre>
     <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: $sample_hash<br>Suite SHA256: $suite_hash</p></details>
   </section>
 </main>
-<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="../README.md">repository README</a>.</footer>
+<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="https://github.com/Zacharon/evals-from-logs/blob/main/README.md">repository README</a>.</footer>
 </body>
 </html>
