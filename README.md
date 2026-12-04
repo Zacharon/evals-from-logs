@@ -1,8 +1,10 @@
 # evals-from-logs
 
-Test sets mined from real usage, not hand-written. That is the goal of the method.
+Turn JSONL prompt and response logs into draft evaluation suites for human review.
 
-**SYNTHETIC comparisons remain illustrative. A separate public human-conversation run is now available: [open the static demo](docs/index.html).** The owner has not supplied production logs. The pipeline is the deliverable. `--input` takes a real file later with no code change.
+The [hosted demo](https://zacharon.github.io/evals-from-logs/) shows a run on public
+human conversations. The coverage comparisons below use synthetic data. The
+`--input` option accepts your own JSONL file.
 
 The code was written by an AI agent under the owner's direction. See [DIRECTION.md](DIRECTION.md) for the record. The public sample is attributed in [data/public/provenance.json](data/public/provenance.json); other demo data is synthetic.
 
@@ -176,7 +178,8 @@ No completed real-model score is available. The installed `gemma2:2b` on Ollama 
 No human rubric grading, labelled intent coverage or owner production-log result is claimed.
 <!-- public-numbers:end -->
 
-[docs/index.html](docs/index.html) shows this run as a static page. It is a local file: clone the repository and open it in a browser. GitHub shows its source instead, and no hosted copy exists.
+Open the [hosted demo](https://zacharon.github.io/evals-from-logs/) to see this run,
+or open [`docs/index.html`](docs/index.html) locally for an offline copy.
 
 Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, echo control, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
 
