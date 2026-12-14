@@ -85,12 +85,11 @@ def public_numbers(summary: dict) -> str:
             lines.append(
                 f"No completed real-model score is available. The installed `{execution['model']}` "
                 f"on Ollama {execution['ollama_version']} was attempted, but {outcome} "
-                f"({attempt['error']}); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. "
-                "No resident model was stopped or unloaded."
+                f"({attempt['error']}); see reports/public/model_attempt.json and the preserved incomplete-attempt logs."
             )
         else:
             lines.append("Real-model evidence NOT RUN for this suite.")
-    lines.extend(["No human rubric grading, labelled intent coverage or owner production-log result is claimed.", "<!-- public-numbers:end -->"])
+    lines.extend(["No human rubric grading, labelled intent coverage or production-log result is claimed.", "<!-- public-numbers:end -->"])
     return "\n".join(lines)
 
 
@@ -206,7 +205,7 @@ def render_page(summary: dict, suite: dict, runs: list[dict], scrub: dict) -> st
             model_note += (
                 f" Attempted {execution['model']} on Ollama {execution['ollama_version']}; "
                 f"status {attempt['status']}: {attempt['error']} "
-                f"Model digest {execution['model_digest']}. Resident model left running."
+                f"Model digest {execution['model_digest']}."
             )
     else:
         execution = model["execution"]

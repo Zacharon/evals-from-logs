@@ -95,13 +95,13 @@
     <div class="eyebrow">evals-from-logs / public evidence notebook</div>
     <h1>Real conversations.<br>Draft tests.<br>Visible limits.</h1>
     <p class="lead">A JSONL of prompt/reply logs goes in. A runnable evaluation suite comes out. This run turns <strong>300 public human conversations into 169 draft tests</strong>, with an echo control and an attempted local-model run that did not complete.</p>
-    <p>AI-written implementation under owner direction. The decisions, failures and checks are the proof of work.</p>
+    <p>Written by an AI agent under the repository owner's direction. The decisions, failures and checks are recorded in DIRECTION.md.</p>
     <span class="status">No human rubric grading has happened</span>
     <nav aria-label="Evidence sections"><a href="#pipeline">Follow the pipeline</a><a href="#results">Read the results</a><a href="#drafts">Inspect drafts</a><a href="#limits">Understand the limits</a></nav>
   </header>
   <section aria-labelledby="source-title">
     <h2 id="source-title">What went in</h2>
-    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not owner production usage.</p>
+    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not production usage.</p>
     <p>Choose 300 distinct prompt texts from 3634 eligible texts by seeded SHA256 ordering (seed <code>20261111</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: 2; membership stayed fixed.</p>
     <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
   </section>
@@ -124,7 +124,7 @@
 <div class="bar-track" aria-hidden="true"><div class="bar" style="width:49.70%"></div></div>
 <p>0 model errors / draft checks passed</p></div></div>
     <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
-    <p class="meta">No completed local-model score for this suite. Attempted gemma2:2b on Ollama 0.34.2; status unavailable: could not reach LLM endpoint at http://localhost:11434/v1: timed out Model digest 8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7. Resident model left running.</p>
+    <p class="meta">No completed local-model score for this suite. Attempted gemma2:2b on Ollama 0.34.2; status unavailable: could not reach LLM endpoint at http://localhost:11434/v1: timed out Model digest 8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7.</p>
     <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Control responses and verdicts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/model_attempt.json">Failed local-model attempt and metadata</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured CLI rebuild</a></p>
   </section>
   <section id="drafts" aria-labelledby="drafts-title">
@@ -365,7 +365,7 @@
       <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
       <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
       <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
-      <li><strong>No owner acceptance.</strong> The changed-measure framing, private-log input and human rubric review remain open owner decisions.</li>
+      <li><strong>Open questions.</strong> The change of measure after the first result, input from private logs and human rubric review are still open.</li>
     </ul>
   </section>
   <section aria-labelledby="reproduce-title">

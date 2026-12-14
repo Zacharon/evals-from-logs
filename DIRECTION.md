@@ -160,8 +160,8 @@ The public run has 300 records with 300 distinct English human-written root prom
 
 Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
 
-No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. No resident model was stopped or unloaded.
-No human rubric grading, labelled intent coverage or owner production-log result is claimed.
+No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs.
+No human rubric grading, labelled intent coverage or production-log result is claimed.
 <!-- public-numbers:end -->
 
 Builder findings: the larger public sample exposes generic or unrelated cluster terms and many behaviour-only drafts. For example, the first CSV-programming draft requires model-training vocabulary; that is a builder observation, not human grading or an owner correction. No thresholds, rubric terms or sample seed were tuned to improve the control result. Response blending and silhouette selection remain unchanged.

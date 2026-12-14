@@ -2,9 +2,9 @@
 
 Turn JSONL prompt and response logs into draft evaluation suites for human review.
 
-**SYNTHETIC DATA** powers the coverage comparisons below. The separate
-[public demo](docs/index.html) uses real, publicly released conversations.
-Use `--input` to evaluate your own JSONL file.
+**See it run:** the [hosted page](https://Zacharon.github.io/evals-from-logs/) shows the pipeline on 300 real, publicly released conversations. An echo control passes 49.7% of the draft tests, which shows how many checks are weak.
+
+**SYNTHETIC DATA** powers the coverage comparisons below. The public run is described under [Public-conversation run](#public-conversation-run). Use `--input` to evaluate your own JSONL file.
 
 The code was written by an AI agent under the owner's direction. See [DIRECTION.md](DIRECTION.md) for the record. The public sample is attributed in [data/public/provenance.json](data/public/provenance.json); other demo data is synthetic.
 
@@ -143,7 +143,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 
 ## What it does NOT do
 
-- It has processed public crowdsourced human conversations, not owner production usage.
+- It has been run on public crowdsourced conversations, not on production logs.
 - It does not judge truth. The grader checks keywords, behaviour patterns and forbidden regexes. A wrong sentence that uses the right words passes.
 - It does not produce trustworthy rubrics without review. They are drafts.
 - It does not guarantee privacy. The scrub is a pattern filter.
@@ -162,7 +162,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 
 ## What I'd do next
 
-1. Run it on the owner's real logs, and replace this section with what broke.
+1. Run it on real production logs, and replace this section with what broke.
 2. Have a person review a sample of rubrics, and measure how many survive.
 3. Try small local embeddings for prompt clustering, to reduce the reliance on responses.
 4. Hand-label intents on the real logs, to get a coverage comparison that is not self-authored.
@@ -174,8 +174,8 @@ The public run has 300 records with 300 distinct English human-written root prom
 
 Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
 
-No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs. No resident model was stopped or unloaded.
-No human rubric grading, labelled intent coverage or owner production-log result is claimed.
+No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs.
+No human rubric grading, labelled intent coverage or production-log result is claimed.
 <!-- public-numbers:end -->
 
 Open [`docs/index.html`](docs/index.html) locally to view this run offline.
@@ -198,11 +198,11 @@ Store a run with `run --out baseline.json`; compare with `python -m evals_from_l
 
 ## What broke and how it was caught
 
-[DIRECTION.md](DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible. That owner decision remains open.
+[DIRECTION.md](DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible.
 
-During this extension, the public export omitted root parent IDs (fetcher failed with KeyError); Windows default decoding failed on human text (explicit UTF-8 fixed it); pytest temp permissions required a fresh Workspace temp directory. These are builder findings, not owner corrections.
+While the public-conversation run was being added, the public export omitted root parent IDs (the fetcher failed with KeyError), Windows default decoding failed on human text (explicit UTF-8 fixed it), and pytest temp permissions required a fresh temp directory.
 
-A review on 2026-11-20 ran the documented commands as written and found failure paths the tests had missed: a correct SHA256 in upper case was refused as stale, mining again silently erased review decisions, a run did not say it had skipped rejected tests, and three commands ended in a traceback, one of them on a log line holding half of an emoji. The list, the fixes and what is still open are in DIRECTION.md under "Review findings and fixes, 2026-11-20". That was a model review, not an owner review.
+A review on 2026-11-20 ran the documented commands as written and found failure paths the tests had missed: a correct SHA256 in upper case was refused as stale, mining again silently erased review decisions, a run did not say it had skipped rejected tests, and three commands ended in a traceback, one of them on a log line holding half of an emoji. The list, the fixes and what is still open are in DIRECTION.md under "Review findings and fixes, 2026-11-20". That was a model review, not a human review.
 
 ## Layout
 
