@@ -31,7 +31,7 @@ def mine(records: list[LogRecord], name: str = "mined", drafter=None) -> dict:
     cluster_artifact = cluster(scrub_artifact, dedupe_artifact)
     sample_artifact = sample(scrub_artifact, cluster_artifact)
     rubric_artifact = draft_rubrics(scrub_artifact, cluster_artifact, drafter=drafter)
-    suite = write_suite(cluster_artifact, sample_artifact, rubric_artifact, name)
+    suite = write_suite(scrub_artifact, cluster_artifact, sample_artifact, rubric_artifact, name)
     return {
         "dedupe": dedupe_artifact,
         "scrub": scrub_artifact,

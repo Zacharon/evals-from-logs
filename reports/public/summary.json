@@ -8,7 +8,9 @@
   "clusters": 156,
   "singletons": 72,
   "tests": 169,
-  "tests_without_content_terms": 89,
+  "tests_without_content_terms": 27,
+  "tests_held_back": 32,
+  "traffic_held_back": 0.1795,
   "responses_excluded": 28
  },
  "provenance": {
@@ -29,6 +31,13 @@
   "public_windows_path_redactions": 2,
   "export_sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c",
   "sample_sha256": "130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129",
+  "other_replies": {
+   "file": "oasst1_other_replies.jsonl",
+   "records": 298,
+   "sha256": "024437bc40b70213482a984cf518f496d47900fdbcbd9cb6f8ab6523755c788c",
+   "public_windows_path_redactions": 0,
+   "selection": "For each sampled prompt, the direct English human reply with the lowest SHA256(seed:heldout:message_id), leaving out the mined reply and exact copies of it. Prompts with no second reply are absent. Mining never reads this file."
+  },
   "selected_root_ids": [
    "558d6c91-f887-4653-98ea-ffe485ac68d5",
    "9d777219-404d-44ff-abcb-2679082db689",
@@ -333,49 +342,101 @@
   ],
   "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened."
  },
- "suite_sha256": "1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e",
+ "suite_sha256": "8fdffa79dc3cd334b620b291a8021051b1969fb2e0a872a41bf00040df3cc8d7",
+ "controls": {
+  "before": {
+   "tests": 169,
+   "counted": 169,
+   "tests_held_back": 0,
+   "traffic_held_back": 0,
+   "repeats_prompt": {
+    "passed": 84,
+    "tried": 169,
+    "rate": 0.497
+   },
+   "stock_reply": {
+    "passed": 85,
+    "tried": 169,
+    "rate": 0.503
+   },
+   "other_topic": {
+    "passed": 248,
+    "tried": 507,
+    "rate": 0.4892
+   },
+   "same_prompt": {
+    "passed": 99,
+    "tried": 169,
+    "rate": 0.5858
+   }
+  },
+  "before_same_tests": {
+   "tests": 137,
+   "counted": 137,
+   "tests_held_back": 0,
+   "traffic_held_back": 0,
+   "repeats_prompt": {
+    "passed": 66,
+    "tried": 137,
+    "rate": 0.4818
+   },
+   "stock_reply": {
+    "passed": 65,
+    "tried": 137,
+    "rate": 0.4745
+   },
+   "other_topic": {
+    "passed": 195,
+    "tried": 411,
+    "rate": 0.4745
+   },
+   "same_prompt": {
+    "passed": 82,
+    "tried": 137,
+    "rate": 0.5985
+   }
+  },
+  "after": {
+   "tests": 169,
+   "counted": 137,
+   "tests_held_back": 32,
+   "traffic_held_back": 0.1795,
+   "repeats_prompt": {
+    "passed": 0,
+    "tried": 137,
+    "rate": 0.0
+   },
+   "stock_reply": {
+    "passed": 0,
+    "tried": 137,
+    "rate": 0.0
+   },
+   "other_topic": {
+    "passed": 15,
+    "tried": 411,
+    "rate": 0.0365
+   },
+   "same_prompt": {
+    "passed": 101,
+    "tried": 137,
+    "rate": 0.7372
+   }
+  },
+  "tests_that_passed_a_repeated_prompt_before": {
+   "total": 84,
+   "strengthened_and_counted": 66,
+   "held_back": 18
+  }
+ },
  "runs": [
   {
    "model": "mock-echo",
-   "passed": 84,
-   "tests": 169,
-   "pass_rate": 0.497,
+   "passed": 0,
+   "tests": 137,
+   "pass_rate": 0.0,
    "errors": 0,
    "artifact": "echo.json"
   }
  ],
- "note": "Draft keyword/behaviour checks, not correctness or labelled coverage. No human rubric grading.",
- "model_attempt": {
-  "status": "unavailable",
-  "execution": {
-   "model": "gemma2:2b",
-   "model_digest": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
-   "model_details": {
-    "parent_model": "",
-    "format": "gguf",
-    "family": "gemma2",
-    "families": [
-     "gemma2"
-    ],
-    "parameter_size": "2.6B",
-    "quantization_level": "Q4_0",
-    "context_length": 8192,
-    "embedding_length": 2304
-   },
-   "ollama_version": "0.34.2",
-   "suite_sha256": "1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e",
-   "started_utc": "2026-11-11T23:17:07.377834+00:00",
-   "temperature": 0,
-   "request_timeout_seconds": 120,
-   "max_tokens": 256,
-   "note": "One local pass through unreviewed deterministic draft rubrics; not model accuracy. No model was pulled, stopped or unloaded."
-  },
-  "intended_tests": 169,
-  "error": "could not reach LLM endpoint at http://localhost:11434/v1: timed out",
-  "diagnostic": {
-   "timeout_seconds": 15,
-   "max_tokens": 8
-  },
-  "note": "Preflight failed; no complete suite score. Earlier client attempts are recorded separately. A listed resident model is not proof of responsive inference."
- }
+ "note": "Draft keyword/behaviour checks, not correctness or labelled coverage. No human rubric grading."
 }

@@ -18,7 +18,7 @@ from evals_from_logs.models import LLMModel
 from evals_from_logs.errors import ModelError
 from evals_from_logs.pipeline import dump_json
 from evals_from_logs.reporting import render_run
-from evals_from_logs.suite import load_suite, run_suite
+from evals_from_logs.suite import live_tests, load_suite, run_suite
 
 OLLAMA_URL = "http://localhost:11434"
 
@@ -86,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     selected = matches[0]
     suite = load_suite(args.suite)
+    count = len(live_tests(suite))
     metadata = {
         "model": args.model,
         "model_digest": selected["digest"],
@@ -107,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         attempt = {
             "status": "unavailable",
             "execution": metadata,
-            "intended_tests": len(suite["tests"]),
+            "intended_tests": count,
             "error": str(exc),
             "diagnostic": {"timeout_seconds": 15, "max_tokens": 8},
             "note": "Preflight failed; no complete suite score. Earlier client attempts are recorded separately. A listed resident model is not proof of responsive inference.",
@@ -115,13 +116,13 @@ def main(argv: list[str] | None = None) -> int:
         dump_json(args.out.with_name("model_attempt.json"), attempt)
         print(json.dumps(attempt, indent=2))
         return 1
-    model = ProgressModel(args.model, len(suite["tests"]), args.max_tokens)
+    model = ProgressModel(args.model, count, args.max_tokens)
     try:
         result = run_suite(suite, model)
     except RunUnavailable as exc:
         dump_json(args.out.with_name("model_attempt.json"), {
             "status": "incomplete", "execution": metadata,
-            "intended_tests": len(suite["tests"]), "error": str(exc), "events": model.events,
+            "intended_tests": count, "error": str(exc), "events": model.events,
         })
         print(str(exc))
         return 1
@@ -131,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         # low score. Keep it as an incomplete attempt without a pass rate instead.
         dump_json(args.out.with_name("model_attempt.json"), {
             "status": "incomplete", "execution": metadata,
-            "intended_tests": len(suite["tests"]), "errors": result["errors"],
+            "intended_tests": count, "errors": result["errors"],
             "error": f"{result['errors']} of {result['tests']} model requests failed; no score recorded",
             "events": model.events,
         })

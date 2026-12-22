@@ -15,7 +15,7 @@ from .models import LLMModel, get_model
 from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
-from .suite import load_suite, run_suite
+from .suite import held_back_stats, load_suite, run_suite
 
 
 def cmd_mine(args: argparse.Namespace) -> dict:
@@ -43,6 +43,7 @@ def cmd_mine(args: argparse.Namespace) -> dict:
             "singletons": artifacts["cluster"]["stats"]["singletons"],
             "tests": len(tests),
             "tests_without_content_terms": thin,
+            **held_back_stats(artifacts["suite"]),
             "responses_excluded": artifacts["rubrics"]["stats"]["responses_excluded"],
         },
     }

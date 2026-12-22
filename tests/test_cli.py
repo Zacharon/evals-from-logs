@@ -14,9 +14,16 @@ from evals_from_logs.cli import main
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def write_log(path, n=12):
+SHORT_ANSWERS = ["Refunds take 5 working days.", "Use the reset link on sign-in.", "Tracking is in your dispatch email."]
+FULL_ANSWERS = [
+    "Refunds return to your original payment card within five working days once our warehouse has scanned the returned box.",
+    "Open the sign-in page, choose the forgotten link, then follow the emailed instructions to create a fresh secret phrase.",
+    "Your dispatch email holds a courier number. Paste it into the carrier website to see the latest depot and delivery window.",
+]
+
+
+def write_log(path, n=12, answers=SHORT_ANSWERS):
     topics = ["refund my box", "reset my password", "track my parcel"]
-    answers = ["Refunds take 5 working days.", "Use the reset link on sign-in.", "Tracking is in your dispatch email."]
     with path.open("w", encoding="utf-8") as fh:
         for i in range(n):
             t = i % 3
@@ -27,7 +34,7 @@ def write_log(path, n=12):
 
 def test_mine_then_run_on_a_file_the_code_has_never_seen(tmp_path, capsys):
     # This is what the owner will do later: a new file, no code change.
-    log = write_log(tmp_path / "owner.jsonl")
+    log = write_log(tmp_path / "owner.jsonl", answers=FULL_ANSWERS)
     out = tmp_path / "out"
     assert main(["mine", "--input", str(log), "--out", str(out), "--json"]) == 0
     mined = json.loads(capsys.readouterr().out)
@@ -36,11 +43,22 @@ def test_mine_then_run_on_a_file_the_code_has_never_seen(tmp_path, capsys):
         assert (out / f"{name}.json").exists()
     assert main(["run", "--suite", mined["suite_path"], "--model", "mock-good", "--json"]) == 0
     run = json.loads(capsys.readouterr().out)
-    assert run["tests"] == mined["stats"]["tests"]
+    assert run["tests"] == mined["stats"]["tests"] - mined["stats"]["tests_held_back"] > 0
+
+
+def test_a_log_with_only_short_replies_says_what_to_do_next(tmp_path, capsys):
+    log = write_log(tmp_path / "owner.jsonl")
+    assert main(["mine", "--input", str(log), "--out", str(tmp_path / "o"), "--json"]) == 0
+    mined = json.loads(capsys.readouterr().out)
+    assert mined["stats"]["tests_held_back"] == mined["stats"]["tests"]
+    assert mined["stats"]["traffic_held_back"] == pytest.approx(1.0, abs=0.001)
+    assert main(["run", "--suite", mined["suite_path"], "--model", "mock-good"]) != 0
+    error = capsys.readouterr().err
+    assert "held back as too weak" in error and "'review'" in error
 
 
 def test_text_and_json_come_from_the_same_result(tmp_path, capsys):
-    log = write_log(tmp_path / "owner.jsonl")
+    log = write_log(tmp_path / "owner.jsonl", answers=FULL_ANSWERS)
     main(["mine", "--input", str(log), "--out", str(tmp_path / "o"), "--json"])
     mined = json.loads(capsys.readouterr().out)
     main(["mine", "--input", str(log), "--out", str(tmp_path / "o")])

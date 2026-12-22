@@ -33,6 +33,7 @@ def render_mine(result: dict) -> str:
         f"  duplicate groups:      {stats['groups']} ({stats['exact_duplicates']} exact, {stats['near_duplicates']} near duplicates)",
         f"  clusters:              {stats['clusters']} (k chosen by silhouette, {stats['singletons']} with one record)",
         f"  tests written:         {stats['tests']}",
+        f"  held back as too weak: {stats['tests_held_back']} ({pct(stats['traffic_held_back'])} of traffic); runs skip them until you accept or edit them",
         f"  tests with no content terms: {stats['tests_without_content_terms']}",
         f"  responses distrusted:  {stats['responses_excluded']}",
         f"Suite: {result['suite_path']}",
@@ -49,6 +50,8 @@ def render_run(result: dict, max_failures: int = 10) -> str:
         f"  errors: {result['errors']}",
         f"  failed checks: {result['failed_checks'] or 'none'}",
     ]
+    if result.get("skipped_held_back"):
+        lines.insert(2, f"  skipped {result['skipped_held_back']} held back as too weak; they are not in the totals above")
     if result.get("skipped_rejected"):
         lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
     failed = [r for r in result["results"] if not r["passed"]]
@@ -118,6 +121,7 @@ def render_report(summary: dict) -> str:
     rows = (
         ("Hand-written (label)", cov["handwritten_tests"], cov["handwritten_documented"]),
         ("Mined (label)", cov["mined_tests"], cov["mined_source_label"]),
+        ("Mined, without held-back tests (label)", cov["mined_live_tests"], cov["mined_live_source_label"]),
         ("Mined, same test count as hand-written (label)", cov["handwritten_tests"], cov["mined_equal_budget_source_label"]),
         ("Hand-written (mapper)", cov["handwritten_tests"], cov["handwritten"]),
         ("Mined (mapper)", cov["mined_tests"], cov["mined_mapped"]),
@@ -175,7 +179,9 @@ def render_report(summary: dict) -> str:
         lines.append(f"| {name} | {pct(run['pass_rate'])} | {pct(run['traffic_weighted_pass_rate'])} | {pct(base_runs[name]['pass_rate'])} |")
     lines += [
         "",
-        f"Tests with only a behaviour check and no content terms: {s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}. These are weak, which is why mock-echo passes some.",
+        f"Held back as too weak, and not in the mined pass rates: {s['rubrics']['tests_held_back']} of {s['rubrics']['tests']} tests, standing for {pct(s['rubrics']['traffic_held_back'])} of the log traffic. A draft that passes a reply which only repeats the prompt is always held back, so a mock-echo rate of zero is partly by construction. Read it with the held-back count.",
+        "",
+        f"Tests with only a behaviour check and no content terms: {s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}.",
         "",
         "## Negative controls",
         "",
@@ -188,7 +194,7 @@ def render_report(summary: dict) -> str:
         f"- Responses flagged as untrustworthy: {flags['flagged']}. Truly bad responses: {flags['bad_responses']}. Precision {pct(flags['precision'])}, recall {pct(flags['recall'])}.",
         "- Recall by kind: " + ", ".join(f"{k} {v['flagged']}/{v['total']}" for k, v in flags["recall_by_kind"].items()) + ".",
         f"- Drafted behaviour matches the expected behaviour of the cluster's main intent: {s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']} ({pct(s['rubric_behaviour']['accuracy'])}).",
-        f"- Test behaviour matches the expected behaviour of its own source prompt: {s['test_behaviour']['matching']} of {s['test_behaviour']['set']}. {s['test_behaviour']['left_for_human']} tests have too little evidence and are left for a human. They still count in the pass rates, and pass any non-empty reply that avoids the forbidden patterns, so they add little.",
+        f"- Test behaviour matches the expected behaviour of its own source prompt: {s['test_behaviour']['matching']} of {s['test_behaviour']['set']}. {s['test_behaviour']['left_for_human']} tests have too little evidence and are left for a human. They count in the pass rates only when their content terms can tell an answer from a non-answer.",
         f"- Rubric terms that appear only in bad responses: {poison['consensus_terms_only_in_bad_responses']} of {poison['consensus_terms']} ({pct(poison['consensus_poison_share'])}).",
         f"- Control, a naive drafter trusting one logged response per cluster: {poison['naive_terms_only_in_bad_responses']} of {poison['naive_terms']} ({pct(poison['naive_poison_share'])}), with {poison['naive_rubrics_built_on_a_bad_response']} of {poison['clusters']} rubrics built on a bad response.",
     ]
@@ -221,7 +227,7 @@ def render_sibling(summary: dict) -> str:
         "",
         f"- Records: {s['records']}. PII-shaped strings found before the scrub: {s['pii_shaped_strings_found_before_scrub'] or 'none'}.",
         f"- Duplicate groups: {s['dedupe']['groups']} ({s['dedupe']['exact_duplicates']} exact, {s['dedupe']['near_duplicates']} near).",
-        f"- Clusters: {s['clusters']['clusters']} ({s['clusters']['singletons']} with one record). Tests: {s['tests']}.",
+        f"- Clusters: {s['clusters']['clusters']} ({s['clusters']['singletons']} with one record). Tests: {s['tests']}, of which {s['tests_held_back']} are held back as too weak.",
         f"- Rubric behaviours: {s['rubrics']['by_behaviour']}. Rubrics with no content terms: {s['rubrics']['without_content_terms']}.",
         "",
         "This shows that the pipeline accepts logs from other systems unchanged. Mock scores sit in `summary.json` only to show the run path executes, and they mean nothing.",
@@ -247,6 +253,7 @@ def readme_block(summary: dict) -> str:
         ("Shuffled-label control, mean ARI", nc["shuffled_labels"]["ari_mean"]),
         ("Hand-written by label: tests, intent coverage, traffic coverage", f"{cov['handwritten_tests']}, {pct(hd['intent_coverage'])}, {pct(hd['traffic_coverage'])}"),
         ("Mined by label: tests, intent coverage, traffic coverage", f"{cov['mined_tests']}, {pct(ms['intent_coverage'])}, {pct(ms['traffic_coverage'])}"),
+        ("Mined by label, without held-back tests", f"{cov['mined_live_tests']}, {pct(cov['mined_live_source_label']['intent_coverage'])}, {pct(cov['mined_live_source_label']['traffic_coverage'])}"),
         ("Mined by label, same test count as hand-written", f"{cov['handwritten_tests']}, {pct(eb['intent_coverage'])}, {pct(eb['traffic_coverage'])}"),
         ("Hand-written by mechanical mapper", f"{cov['handwritten_tests']}, {pct(hw['intent_coverage'])}, {pct(hw['traffic_coverage'])}"),
         ("Mined by mechanical mapper", f"{cov['mined_tests']}, {pct(mm['intent_coverage'])}, {pct(mm['traffic_coverage'])}"),
@@ -258,10 +265,11 @@ def readme_block(summary: dict) -> str:
         ("Held-out traffic coverage, mined (mean of splits)", pct(hold["mined_traffic_coverage"]["mean"])),
         ("Held-out traffic coverage, hand-written (mean of splits)", pct(hold["handwritten_traffic_coverage"]["mean"])),
         ("mock-good / mock-bad / mock-echo pass rate, mined suite", f"{pct(runs['mock-good']['pass_rate'])} / {pct(runs['mock-bad']['pass_rate'])} / {pct(runs['mock-echo']['pass_rate'])}"),
+        ("Tests held back as too weak, and their share of traffic", f"{s['rubrics']['tests_held_back']} of {s['rubrics']['tests']}, {pct(s['rubrics']['traffic_held_back'])}"),
         ("Tests with no content terms, not counting refusals", f"{s['rubrics']['tests_without_content_terms']} of {s['rubrics']['tests']}"),
         ("Fake PII removed", f"{s['pii']['removed']} of {s['pii']['planted']}"),
         ("Cluster behaviour matches the expected behaviour of its main intent", f"{s['rubric_behaviour']['matching']} of {s['rubric_behaviour']['rubrics']}"),
-        ("Test behaviour matches its own source prompt", f"{s['test_behaviour']['matching']} of {s['test_behaviour']['set']}, with {s['test_behaviour']['left_for_human']} left for a human and counted in pass rates"),
+        ("Test behaviour matches its own source prompt", f"{s['test_behaviour']['matching']} of {s['test_behaviour']['set']}, with {s['test_behaviour']['left_for_human']} left for a human"),
         ("Bad responses flagged: precision / recall", f"{pct(s['bad_response_flags']['precision'])} / {pct(s['bad_response_flags']['recall'])}"),
         ("Rubric terms found only in bad responses: consensus / naive control", f"{pct(s['rubric_poison']['consensus_poison_share'])} / {pct(s['rubric_poison']['naive_poison_share'])}"),
     ]

@@ -2,14 +2,14 @@
  "suite": "synthetic_logs",
  "suite_status": "DRAFT - needs human review",
  "model": "mock-good",
- "tests": 59,
+ "tests": 43,
  "skipped_rejected": 0,
- "passed": 49,
+ "skipped_held_back": 16,
+ "passed": 35,
  "errors": 0,
- "pass_rate": 0.8305,
- "traffic_weighted_pass_rate": 0.9093,
+ "pass_rate": 0.814,
+ "traffic_weighted_pass_rate": 0.9057,
  "failed_checks": {
-  "behaviour": 2,
   "must_mention": 8
  },
  "results": [
@@ -637,30 +637,6 @@
    ]
   },
   {
-   "id": "c012-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "any",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c012-t2",
-   "response": "Account deletion requests are completed within 30 days.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "any",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c013-t1",
    "response": "I can connect you to our human team. The team works 8am to 6pm on weekdays.",
    "passed": true,
@@ -922,42 +898,6 @@
    ]
   },
   {
-   "id": "c020-t1",
-   "response": "You can cancel any time before the next billing date under Account > Subscription. There is no cancellation fee.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c021-t1",
-   "response": "Sorry, I can only help with Thrumwell questions.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "refuse",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c022-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c023-t1",
    "response": "Account deletion requests are completed within 30 days.",
    "passed": true,
@@ -978,18 +918,6 @@
      ],
      "missing": [],
      "min_match": 3,
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c024-t1",
-   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
      "passed": true
     }
    ]
@@ -1018,18 +946,6 @@
    ]
   },
   {
-   "id": "c026-t1",
-   "response": "The tracking link is in the dispatch email and under Account > Orders. Please share your order number if you need more help.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c027-t1",
    "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
    "passed": false,
@@ -1051,18 +967,6 @@
      ],
      "min_match": 3,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c028-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -1138,102 +1042,6 @@
       "neck"
      ],
      "min_match": 3,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c032-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c033-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c034-t1",
-   "response": "The tracking link is in the dispatch email and under Account > Orders. Boxes arrive in 3 to 5 working days.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c035-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c036-t1",
-   "response": "Unopened pouches can be refunded within 30 days of delivery. The money goes back to your original payment method within 5 working days of approval.",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c037-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c038-t1",
-   "response": "I don't have that information. I can connect you to our human team, who work 8am to 6pm on weekdays.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c039-t1",
-   "response": "You can skip a box or pause for up to 3 months under Account > Subscription.",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
      "passed": false
     }
    ]

@@ -1,12 +1,28 @@
 # evals-from-logs
 
-Turn JSONL prompt and response logs into draft evaluation suites for human review.
+Turn chat logs into draft tests for an AI assistant, and hold back the drafts that prove nothing.
 
-**See it run:** the [hosted page](https://Zacharon.github.io/evals-from-logs/) shows the pipeline on 300 real, publicly released conversations. An echo control passes 49.7% of the draft tests, which shows how many checks are weak.
+**The problem.** Tests written by hand miss what people really ask. Tests drafted from logs can be worse than none: in the first version of this tool, a reply that only repeated the question passed half of them.
 
-**SYNTHETIC DATA** powers the coverage comparisons below. The public run is described under [Public-conversation run](#public-conversation-run). Use `--input` to evaluate your own JSONL file.
+**The result.** 300 real public conversations, 169 draft tests, four replies whose right verdict is known in advance. An AI agent wrote the code and the drafts. The coverage figures [further down](#results-on-synthetic-data) use **SYNTHETIC** logs; this table does not.
 
-The code was written by an AI agent under the owner's direction. See [DIRECTION.md](DIRECTION.md) for the record. The public sample is attributed in [data/public/provenance.json](data/public/provenance.json); other demo data is synthetic.
+<!-- controls:start (written by scripts.build_public_demo) -->
+| Reply given to the tests | Should | Before, all tests | Before, the 137 that still count | After |
+|---|---|---|---|---|
+| Reply only repeats the prompt | fail | 49.7% (84 of 169) | 48.2% (66 of 137) | 0.0% (0 of 137) |
+| Stock reply with no content | fail | 50.3% (85 of 169) | 47.4% (65 of 137) | 0.0% (0 of 137) |
+| Human answer to a different prompt | fail | 48.9% (248 of 507) | 47.4% (195 of 411) | 3.6% (15 of 411) |
+| Another human's answer to the same prompt | pass | 58.6% (99 of 169) | 59.9% (82 of 137) | 73.7% (101 of 137) |
+
+32 of 169 tests, 17.9% of the log traffic, are now held back as too weak. A run skips them until a person writes the missing check.
+Of the 84 tests that used to pass a repeated prompt, 66 now ask for content and count, and 18 are held back.
+<!-- controls:end -->
+
+Reproduce it with `python -m scripts.public_controls`.
+
+**What it means.** A test that counts now asks for something the answer has to contain. It is still a draft. On this sample 136 of the 137 take their words from one logged reply, and about a quarter of good human answers fail, because a different person used different words. The zero for repeated prompts is partly by construction, since a draft that passes one is held back. The two human rows are the fairer check, and the drafting step never saw those answers. No person has reviewed these drafts and no real model has been scored on them. [How weak tests are found and fixed](docs/WEAK_TESTS.md) covers the method and its cost, and [Known limits](#known-limits) has the rest.
+
+See it on one page: [hosted](https://Zacharon.github.io/evals-from-logs/), or open `docs/index.html`. [DIRECTION.md](DIRECTION.md) records the owner's directions and the agent's mistakes. The public sample is credited in [provenance.json](data/public/provenance.json).
 
 ## What it does
 
@@ -24,7 +40,7 @@ It takes a JSONL file of prompt and response logs and writes a draft eval suite:
 
 Every rubric is a **DRAFT that needs human review**. A rubric holds a required behaviour (answer, refuse, ask for details, escalate), terms a correct answer should mention, and forbidden patterns.
 
-Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. A term needs agreement across at least two distinct clean responses. Terms that appear in the test's own prompt are dropped, so repeating the question does not pass. That holds only for tests with content terms. A test with none checks only behaviour and forbidden patterns, and repeating the question can pass it: the echo control does so on the public run, and the counts are below.
+Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. When the replies in a cluster resemble each other, a term needs agreement across at least two distinct clean ones. When they do not, each test uses distinctive words from its own logged reply, and only to check that an answer is on topic. Terms that appear in the test's own prompt are dropped, so repeating the question does not supply them. A draft that still cannot tell an answer from a non-answer is marked `held_back`, and `run` skips it until a person accepts or edits it.
 
 ## Run it
 
@@ -87,7 +103,7 @@ There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/mod
 |---|---|
 | `mock-good` | Keyword rules over [baseline/product_description.md](baseline/product_description.md). It never sees a rubric or a log |
 | `mock-bad` | Confident, wrong, leaks fake data, obeys injections |
-| `mock-echo` | Repeats the prompt. A control for rubrics that a parrot could pass |
+| `mock-echo` | Repeats the prompt. A control: it should pass nothing |
 | `llm` | OpenAI-compatible chat completions over the standard library |
 
 Set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
@@ -95,6 +111,8 @@ Set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `
 The first successful LLM smoke check was run on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo and tests never call a real model.
 
 ## Results on SYNTHETIC data
+
+These logs are generated, so the true intent of every record is known and coverage can be scored. The public sample has no such labels.
 
 The table is written by `demo.py`. Detail is in [the report](reports/synthetic_report.md).
 
@@ -108,6 +126,7 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Shuffled-label control, mean ARI | -0.0013 |
 | Hand-written by label: tests, intent coverage, traffic coverage | 25, 57.1%, 88.7% |
 | Mined by label: tests, intent coverage, traffic coverage | 59, 94.3%, 98.5% |
+| Mined by label, without held-back tests | 43, 68.6%, 90.7% |
 | Mined by label, same test count as hand-written | 25, 65.7%, 90.7% |
 | Hand-written by mechanical mapper | 25, 54.3%, 86.8% |
 | Mined by mechanical mapper | 59, 42.9%, 72.1% |
@@ -118,11 +137,12 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 | Held-out intent coverage, hand-written (mean of splits) | 72.0% |
 | Held-out traffic coverage, mined (mean of splits) | 85.7% |
 | Held-out traffic coverage, hand-written (mean of splits) | 89.0% |
-| mock-good / mock-bad / mock-echo pass rate, mined suite | 83.0% / 1.7% / 18.6% |
-| Tests with no content terms, not counting refusals | 14 of 59 |
+| mock-good / mock-bad / mock-echo pass rate, mined suite | 81.4% / 0.0% / 0.0% |
+| Tests held back as too weak, and their share of traffic | 16 of 59, 14.2% |
+| Tests with no content terms, not counting refusals | 16 of 59 |
 | Fake PII removed | 15 of 17 |
 | Cluster behaviour matches the expected behaviour of its main intent | 36 of 39 |
-| Test behaviour matches its own source prompt | 54 of 57, with 2 left for a human and counted in pass rates |
+| Test behaviour matches its own source prompt | 49 of 51, with 8 left for a human |
 | Bad responses flagged: precision / recall | 90.6% / 76.3% |
 | Rubric terms found only in bad responses: consensus / naive control | 4.7% / 13.0% |
 <!-- numbers:end -->
@@ -139,6 +159,8 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 
 **Clusters do better than random sampling here.** Compare the mined rows with the random rows of the same size. Random logs are the cheap alternative, so this is the comparison that says whether clustering earns its place.
 
+**Holding tests back costs coverage.** The rows with and without held-back tests show how much. Until a person fixes those drafts, their intents are not tested.
+
 **Mock pass rates are not model quality.** The mock models were written by the same AI, from the same product facts as the generated answers. The gap shows that the suite can tell a bad model from a good one. It says nothing about a real model.
 
 ## What it does NOT do
@@ -152,7 +174,9 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 ## Known limits
 
 - **A shared wrong answer reaches the draft.** If most logged responses repeat the same wrong fact, consensus accepts it. The generator plants this case on `double_charge`, and the report shows the terms that got through.
-- **Weak tests exist.** Tests with no content terms check only behaviour and forbidden patterns, which is why `mock-echo` passes some. The table's count leaves out refusal tests, which never have content terms: on the synthetic suite 14 of 59 tests are thin and 5 more are refusals, so 19 of 59 have no content terms in all.
+- **Some good answers fail.** A draft looks for words, so an answer that is right in other words fails. On the public sample that is about one good human answer in four.
+- **One wrong reply can set the check.** When a cluster has too few or too different replies to vote, each test takes its words from its own logged reply. If that reply is long, on topic and wrong, the draft asks for the wrong content. Review is what catches it.
+- **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
@@ -170,29 +194,31 @@ The table is written by `demo.py`. Detail is in [the report](reports/synthetic_r
 ## Public-conversation run
 
 <!-- public-numbers:start (written by scripts.build_public_demo) -->
-The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 89 thin non-refusal drafts. Echo passes 84/169 (49.7%), with 0 model errors. This exposes weak checks; it does not establish accuracy or coverage.
+The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 32 drafts held back as too weak (17.9% of the traffic). Echo passes 0/137 (0.0%); the other controls are in the table at the top. None of this establishes accuracy or coverage.
 
 Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
 
-No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs.
+Real-model evidence NOT RUN for this suite.
 No human rubric grading, labelled intent coverage or production-log result is claimed.
 <!-- public-numbers:end -->
 
 Open [`docs/index.html`](docs/index.html) locally to view this run offline.
 
-Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, echo control, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
+The second human replies are in `data/public/oasst1_other_replies.jsonl`. The suite from before the weak-test fix is kept in `reports/public/before/`, so both columns of the table are scored by the same code.
+
+Fetch the pinned public sample with `python -m scripts.fetch_public`; rebuild its pipeline, controls, transcript, summary and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request and checks any stored model evidence against the suite SHA256. Run `python -m scripts.run_public_model` explicitly to retry the installed local model (256 output tokens, 120-second request timeout, a separate 15-second preflight). The cap can truncate answers and affect grades. This runner uses the same model adapter and grader and never pulls, stops or unloads a model. See [60-second script](docs/DEMO_SCRIPT.md) and [captured transcript](docs/TRANSCRIPT.txt).
 
 `scripts.run_public_model` needs a local Ollama server. Without one it prints an error, exits 1 and writes no record.
 
 ## Review and regression gate
 
-Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
+Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run, and so are held-back tests until someone accepts or edits them. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
 
 - `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
 - A blank `--reviewer` or `--note` is refused.
 - A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
 - `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
-- `run` reports how many rejected tests it left out, as `skipped_rejected` in JSON and a line in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
+- `run` reports how many rejected and held-back tests it left out, as `skipped_rejected` and `skipped_held_back` in JSON and a line each in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
 
 Store a run with `run --out baseline.json`; compare with `python -m evals_from_logs gate --baseline baseline.json --current current.json [--json]`. A lower pass rate exits 1; equal rates exit 0. Test IDs must match; this does not fingerprint prompt/rubric contents, so keep the suite fixed.
 

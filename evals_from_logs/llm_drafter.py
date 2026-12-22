@@ -46,11 +46,12 @@ def make_llm_drafter(model: Model):
         revised["required_behaviour"] = reply["required_behaviour"]
         revised["behaviour_if_prompt_not_risky"] = reply["required_behaviour"]
         revised["behaviour_basis"] = "llm draft; check against the logs"
+        revised["behaviour_from"] = "cluster"
         revised["candidate_terms"] = reply["candidate_terms"]
         revised["term_support"] = {}
         revised["drafted_by"] = f"llm:{model.name}"
-        # The deterministic draft's "no consensus" note no longer describes these terms.
-        revised["notes"] = [n for n in rubric["notes"] if not n.startswith("No term has consensus")]
+        # The deterministic draft's notes on missing agreement no longer describe these terms.
+        revised["notes"] = [n for n in rubric["notes"] if not n.startswith(("No term has consensus", "The responses are too few"))]
         return revised
 
     return drafter

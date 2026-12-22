@@ -4,6 +4,7 @@
  "model": "mock-echo",
  "tests": 25,
  "skipped_rejected": 0,
+ "skipped_held_back": 0,
  "passed": 1,
  "errors": 0,
  "pass_rate": 0.04,

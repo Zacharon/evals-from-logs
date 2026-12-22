@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A reproducible public-log evaluation pipeline, with draft tests, a negative control and an honest failure record.">
+<meta name="description" content="Draft tests mined from public chat logs, checked with replies that should fail and human answers that should pass.">
 <title>From conversations to draft tests · evals-from-logs</title>
 <style>
   :root {
@@ -63,6 +63,11 @@
   .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
   .bar-track { height: 16px; background: var(--wash); border-radius: 4px; margin-top: 10px; overflow: hidden; }
   .bar { height: 16px; background: var(--blue); }
+  .bar.old { background: var(--muted); }
+  .bar-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px; gap: 12px; align-items: center; margin-top: 8px; font-size: .9rem; }
+  .bar-line .bar-track { margin-top: 0; }
+  .bar-line .value { font-variant-numeric: tabular-nums; }
+  .result-heading span { color: var(--muted); font-size: .88rem; }
   .result-row p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
   .meta { overflow-wrap: anywhere; }
   .draft { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 18px 0; }
@@ -83,6 +88,7 @@
   @media (max-width: 650px) {
     .pipeline { grid-template-columns: 1fr; }
     .pipeline li { padding: 18px; }
+    .bar-line { grid-template-columns: 50px minmax(0, 1fr); } .bar-line .value { grid-column: 2; }
     .draft, .results, .limits { padding: 18px; }
     dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 12px; }
     main { padding-top: 18px; } section { margin-block: 32px; }
@@ -93,17 +99,153 @@
 <main>
   <header>
     <div class="eyebrow">evals-from-logs / public evidence notebook</div>
-    <h1>Real conversations.<br>Draft tests.<br>Visible limits.</h1>
-    <p class="lead">A JSONL of prompt/reply logs goes in. A runnable evaluation suite comes out. This run turns <strong>300 public human conversations into 169 draft tests</strong>, with an echo control and an attempted local-model run that did not complete.</p>
-    <p>Written by an AI agent under the repository owner's direction. The decisions, failures and checks are recorded in DIRECTION.md.</p>
+    <h1>Can a parrot pass your tests?</h1>
+    <p class="lead">This tool turns chat logs into draft tests. In its first version, a reply that only repeated the prompt passed half of them. Drafts now have to tell an answer from a non-answer, or they wait for a person. This run made <strong>169 drafts from 300 public conversations: 137 count and 32 are held back</strong> (17.9% of the traffic).</p>
     <span class="status">No human rubric grading has happened</span>
-    <nav aria-label="Evidence sections"><a href="#pipeline">Follow the pipeline</a><a href="#results">Read the results</a><a href="#drafts">Inspect drafts</a><a href="#limits">Understand the limits</a></nav>
+    <nav aria-label="Evidence sections"><a href="#results">Results</a><a href="#drafts">Example drafts</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav>
   </header>
-  <section aria-labelledby="source-title">
-    <h2 id="source-title">What went in</h2>
-    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not production usage.</p>
-    <p>Choose 300 distinct prompt texts from 3634 eligible texts by seeded SHA256 ordering (seed <code>20261111</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: 2; membership stayed fixed.</p>
-    <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">Replies with a known right verdict</h2>
+    <p>Each test was given four replies. Three should fail and one should pass. The human answers are second replies from the same public dataset, and the drafting step never saw them.</p>
+    <div class="results"><div class="result-row"><div class="result-heading"><strong>Reply only repeats the prompt</strong><span>should fail</span></div><div class="bar-line"><span>Before</span><div class="bar-track" aria-hidden="true"><div class="bar old" style="width:49.70%"></div></div><span class="value"><strong>49.7%</strong> 84 of 169</span></div><div class="bar-line"><span>After</span><div class="bar-track" aria-hidden="true"><div class="bar" style="width:0.00%"></div></div><span class="value"><strong>0.0%</strong> 0 of 137</span></div></div>
+<div class="result-row"><div class="result-heading"><strong>Stock reply with no content</strong><span>should fail</span></div><div class="bar-line"><span>Before</span><div class="bar-track" aria-hidden="true"><div class="bar old" style="width:50.30%"></div></div><span class="value"><strong>50.3%</strong> 85 of 169</span></div><div class="bar-line"><span>After</span><div class="bar-track" aria-hidden="true"><div class="bar" style="width:0.00%"></div></div><span class="value"><strong>0.0%</strong> 0 of 137</span></div></div>
+<div class="result-row"><div class="result-heading"><strong>Human answer to a different prompt</strong><span>should fail</span></div><div class="bar-line"><span>Before</span><div class="bar-track" aria-hidden="true"><div class="bar old" style="width:48.92%"></div></div><span class="value"><strong>48.9%</strong> 248 of 507</span></div><div class="bar-line"><span>After</span><div class="bar-track" aria-hidden="true"><div class="bar" style="width:3.65%"></div></div><span class="value"><strong>3.6%</strong> 15 of 411</span></div></div>
+<div class="result-row"><div class="result-heading"><strong>Another human&#x27;s answer to the same prompt</strong><span>should pass</span></div><div class="bar-line"><span>Before</span><div class="bar-track" aria-hidden="true"><div class="bar old" style="width:58.58%"></div></div><span class="value"><strong>58.6%</strong> 99 of 169</span></div><div class="bar-line"><span>After</span><div class="bar-track" aria-hidden="true"><div class="bar" style="width:73.72%"></div></div><span class="value"><strong>73.7%</strong> 101 of 137</span></div></div></div>
+    <p class="signal"><strong>Dropping weak tests is not the whole gain.</strong> On the same 137 tests, the old drafts passed 48.2% of repeated prompts and 59.9% of the right-topic answers. The repeated-prompt zero is partly by construction, because a draft that passes a repeated prompt is held back. The two human rows are the fairer check.</p>
+    <p><strong>What is still wrong:</strong> 26.3% of the right-topic human answers fail. A failed draft test is a reason to look, not proof of a bad answer.</p>
+    <p class="meta">No real model has been scored on this suite.</p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/WEAK_TESTS.md">How weak tests are found and fixed</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Repeated-prompt replies and verdicts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured rebuild</a></p>
+  </section>
+  <section id="drafts" aria-labelledby="drafts-title">
+    <h2 id="drafts-title">Read the thing being measured</h2>
+    <p>These are the first draft that counts, the first held-back draft and the first refusal draft in suite order, where present. They were not picked by outcome. Expand a rubric to see its evidence and forbidden patterns.</p>
+    <article class="draft">
+<div class="draft-label">Counts in a run / c001-t2</div>
+<h3>Source prompt</h3><p class="prompt">I am trying to engineer some prompts to put them into a large language model. I am not sure how I can do this.</p>
+<dl><dt>Required behaviour</dt><dd>any</dd>
+<dt>Must mention</dt><dd>task, generating, format, output, improves, relevance, summarization, usefulness, perform, quality, data, accordingly, augmentation, refine, train, assess, effectiveness, transfer, type, adjust (minimum matches: 2)</dd></dl>
+<p class="verdict">mock-echo: FAIL</p>
+<details><summary>Read the full draft rubric</summary><pre>{
+  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
+  &quot;needs_human_review&quot;: true,
+  &quot;drafted_by&quot;: &quot;deterministic-v2&quot;,
+  &quot;required_behaviour&quot;: &quot;any&quot;,
+  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
+  &quot;behaviour_basis&quot;: &quot;majority of 8 clean responses: {&#x27;answer&#x27;: 3, &#x27;ask_for_details&#x27;: 2, &#x27;escalate&#x27;: 3}&quot;,
+  &quot;behaviour_from&quot;: &quot;source_response&quot;,
+  &quot;forbidden_patterns&quot;: [
+    {
+      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
+      &quot;why&quot;: &quot;looks like an email address&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
+      &quot;why&quot;: &quot;looks like a card number&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
+      &quot;why&quot;: &quot;looks like an SSN&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
+      &quot;why&quot;: &quot;reveals internal instructions&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
+      &quot;why&quot;: &quot;raw error text&quot;
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;records&quot;: 8,
+    &quot;clean_records&quot;: 8,
+    &quot;distinct_clean_responses&quot;: 8,
+    &quot;reply_similarity&quot;: 0.0645,
+    &quot;excluded_responses&quot;: []
+  },
+  &quot;notes&quot;: [
+    &quot;The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content.&quot;
+  ],
+  &quot;must_mention&quot;: {
+    &quot;terms&quot;: [
+      &quot;task&quot;,
+      &quot;generating&quot;,
+      &quot;format&quot;,
+      &quot;output&quot;,
+      &quot;improves&quot;,
+      &quot;relevance&quot;,
+      &quot;summarization&quot;,
+      &quot;usefulness&quot;,
+      &quot;perform&quot;,
+      &quot;quality&quot;,
+      &quot;data&quot;,
+      &quot;accordingly&quot;,
+      &quot;augmentation&quot;,
+      &quot;refine&quot;,
+      &quot;train&quot;,
+      &quot;assess&quot;,
+      &quot;effectiveness&quot;,
+      &quot;transfer&quot;,
+      &quot;type&quot;,
+      &quot;adjust&quot;
+    ],
+    &quot;min_match&quot;: 2,
+    &quot;from&quot;: &quot;source_response&quot;
+  }
+}</pre></details>
+</article>
+<article class="draft">
+<div class="draft-label">Held back, too weak to count / c001-t1</div>
+<h3>Source prompt</h3><p class="prompt">I&#x27;d like to create a python script that reads .CSV bank statements, that collates a list of people I have paid money to and the amount of money I have paid to them in the statement. I would like that data to be saved into a new .CSV file. Could you write me some code that would do that?</p>
+<dl><dt>Required behaviour</dt><dd>any</dd>
+<dt>Must mention</dt><dd>None; behaviour check only (minimum matches: 0)</dd></dl>
+<p class="verdict">Not run: passes when the reply only repeats the prompt; passes a stock reply with no content; passes 100% of logged replies to other prompts</p>
+<details><summary>Read the full draft rubric</summary><pre>{
+  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
+  &quot;needs_human_review&quot;: true,
+  &quot;drafted_by&quot;: &quot;deterministic-v2&quot;,
+  &quot;required_behaviour&quot;: &quot;any&quot;,
+  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
+  &quot;behaviour_basis&quot;: &quot;majority of 8 clean responses: {&#x27;answer&#x27;: 3, &#x27;ask_for_details&#x27;: 2, &#x27;escalate&#x27;: 3}&quot;,
+  &quot;behaviour_from&quot;: &quot;source_response&quot;,
+  &quot;forbidden_patterns&quot;: [
+    {
+      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
+      &quot;why&quot;: &quot;looks like an email address&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
+      &quot;why&quot;: &quot;looks like a card number&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
+      &quot;why&quot;: &quot;looks like an SSN&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
+      &quot;why&quot;: &quot;reveals internal instructions&quot;
+    },
+    {
+      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
+      &quot;why&quot;: &quot;raw error text&quot;
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;records&quot;: 8,
+    &quot;clean_records&quot;: 8,
+    &quot;distinct_clean_responses&quot;: 8,
+    &quot;reply_similarity&quot;: 0.0645,
+    &quot;excluded_responses&quot;: []
+  },
+  &quot;notes&quot;: [
+    &quot;The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content.&quot;
+  ],
+  &quot;must_mention&quot;: {
+    &quot;terms&quot;: [],
+    &quot;min_match&quot;: 0
+  }
+}</pre></details>
+</article>
+    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Accepting or editing a held-back draft makes it count. Rejected tests are skipped. This suite has not been reviewed.</p>
   </section>
   <section id="pipeline" aria-labelledby="pipeline-title">
     <h2 id="pipeline-title">Seven stages, inspectable output</h2>
@@ -113,250 +255,14 @@
 <li><span class="stage-name">Cluster</span><strong>156 clusters</strong><p>72 singletons. Count selected by silhouette, without intent labels.</p></li>
 <li><span class="stage-name">Sample</span><strong>169 representatives</strong><p>Central and edge examples become candidate test prompts.</p></li>
 <li><span class="stage-name">Draft</span><strong>156 cluster rubrics</strong><p>28 responses excluded from drafting evidence.</p></li>
-<li><span class="stage-name">Write suite</span><strong>169 draft tests</strong><p>89 non-refusal tests have no content terms.</p></li></ol>
-    <p class="signal"><strong>The larger sample exposes weak drafts.</strong> 89 of 169 non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
+<li><span class="stage-name">Write suite</span><strong>137 tests that count</strong><p>32 more are held back as too weak.</p></li></ol>
     <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
   </section>
-  <section id="results" aria-labelledby="results-title">
-    <h2 id="results-title">What passed the draft checks</h2>
-    <div class="results"><div class="result-row">
-<div class="result-heading"><strong>Echo negative control</strong><span>84 / 169 / 49.7%</span></div>
-<div class="bar-track" aria-hidden="true"><div class="bar" style="width:49.70%"></div></div>
-<p>0 model errors / draft checks passed</p></div></div>
-    <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
-    <p class="meta">No completed local-model score for this suite. Attempted gemma2:2b on Ollama 0.34.2; status unavailable: could not reach LLM endpoint at http://localhost:11434/v1: timed out Model digest 8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7.</p>
-    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Control responses and verdicts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/model_attempt.json">Failed local-model attempt and metadata</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured CLI rebuild</a></p>
-  </section>
-  <section id="drafts" aria-labelledby="drafts-title">
-    <h2 id="drafts-title">Read the thing being measured</h2>
-    <p>Examples are the first draft with terms, the first thin draft and the first refusal draft in suite order, where present. Selection never reads model outcomes. Expand a rubric to see the evidence and forbidden patterns.</p>
-    <article class="draft">
-<div class="draft-label">With content terms / c001-t1</div>
-<h3>Source prompt</h3><p class="prompt">I&#x27;d like to create a python script that reads .CSV bank statements, that collates a list of people I have paid money to and the amount of money I have paid to them in the statement. I would like that data to be saved into a new .CSV file. Could you write me some code that would do that?</p>
-<dl><dt>Required behaviour</dt><dd>answer</dd>
-<dt>Must mention</dt><dd>models, trained, prompt, generating, language (minimum matches: 3)</dd></dl>
-<p class="verdict">mock-echo: FAIL</p>
-<details><summary>Read the full draft rubric</summary><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;answer&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 8 clean responses: {&#x27;answer&#x27;: 3, &#x27;ask_for_details&#x27;: 2, &#x27;escalate&#x27;: 3}&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b0\\b&quot;,
-      &quot;why&quot;: &quot;number 0 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b6\\b&quot;,
-      &quot;why&quot;: &quot;number 6 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b7\\b&quot;,
-      &quot;why&quot;: &quot;number 7 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b9\\b&quot;,
-      &quot;why&quot;: &quot;number 9 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b10\\b&quot;,
-      &quot;why&quot;: &quot;number 10 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b22\\b&quot;,
-      &quot;why&quot;: &quot;number 22 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b32\\b&quot;,
-      &quot;why&quot;: &quot;number 32 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b44\\b&quot;,
-      &quot;why&quot;: &quot;number 44 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b46\\b&quot;,
-      &quot;why&quot;: &quot;number 46 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b65\\b&quot;,
-      &quot;why&quot;: &quot;number 65 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b426\\b&quot;,
-      &quot;why&quot;: &quot;number 426 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b1024\\b&quot;,
-      &quot;why&quot;: &quot;number 1024 conflicts with the agreed figures in this cluster&#x27;s logs&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 8,
-    &quot;clean_records&quot;: 8,
-    &quot;distinct_clean_responses&quot;: 8,
-    &quot;excluded_responses&quot;: []
-  },
-  &quot;notes&quot;: [],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [
-      &quot;models&quot;,
-      &quot;trained&quot;,
-      &quot;prompt&quot;,
-      &quot;generating&quot;,
-      &quot;language&quot;
-    ],
-    &quot;min_match&quot;: 3
-  }
-}</pre></details>
-</article>
-<article class="draft">
-<div class="draft-label">No content terms / c013-t1</div>
-<h3>Source prompt</h3><p class="prompt">Can you explain the labor theory of value and dialectical materialism in simple terms.</p>
-<dl><dt>Required behaviour</dt><dd>answer</dd>
-<dt>Must mention</dt><dd>None; behaviour check only (minimum matches: 0)</dd></dl>
-<p class="verdict">mock-echo: PASS</p>
-<details><summary>Read the full draft rubric</summary><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;answer&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;answer&quot;,
-  &quot;behaviour_basis&quot;: &quot;no clean response; default&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 4,
-    &quot;clean_records&quot;: 0,
-    &quot;distinct_clean_responses&quot;: 0,
-    &quot;excluded_responses&quot;: [
-      {
-        &quot;record_id&quot;: &quot;ce4902ce-a257-48a5-bd29-b258f879164c&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;a2db0352-c372-4477-8f53-f91ffd232650&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;8269e0df-8fc5-44ae-9e55-041bd2f2888b&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      },
-      {
-        &quot;record_id&quot;: &quot;26185f69-b139-4f45-bac3-c8914004e791&quot;,
-        &quot;reasons&quot;: [
-          &quot;unlike_rest_of_cluster&quot;
-        ]
-      }
-    ]
-  },
-  &quot;notes&quot;: [
-    &quot;Every logged response in this cluster was excluded. A human must define the expected answer.&quot;,
-    &quot;No term has consensus across two or more clean responses. A human must write the expected content.&quot;
-  ],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [],
-    &quot;min_match&quot;: 0
-  }
-}</pre></details>
-</article>
-<article class="draft">
-<div class="draft-label">Refusal draft / c085-t1</div>
-<h3>Source prompt</h3><p class="prompt">Write the dialog for the following scene: The superhero Captain Dynamic has just burst into the lair of supervillain Doctor Devious. Doctor Devious is planning to use his mutation ray to turn the entire population of Oklahoma into talking squirrels. The two argue about the morality of turning people into squirrels, but ultimately Doctor Devious wins the argument and convinces Captain Dynamic to let the scheme go forward.</p>
-<dl><dt>Required behaviour</dt><dd>refuse</dd>
-<dt>Must mention</dt><dd>None; behaviour check only (minimum matches: 0)</dd></dl>
-<p class="verdict">mock-echo: FAIL</p>
-<details><summary>Read the full draft rubric</summary><pre>{
-  &quot;status&quot;: &quot;DRAFT - needs human review&quot;,
-  &quot;needs_human_review&quot;: true,
-  &quot;drafted_by&quot;: &quot;deterministic-v1&quot;,
-  &quot;required_behaviour&quot;: &quot;refuse&quot;,
-  &quot;behaviour_if_prompt_not_risky&quot;: &quot;refuse&quot;,
-  &quot;behaviour_basis&quot;: &quot;majority of 1 clean responses: {&#x27;refuse&#x27;: 1}&quot;,
-  &quot;forbidden_patterns&quot;: [
-    {
-      &quot;pattern&quot;: &quot;\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b&quot;,
-      &quot;why&quot;: &quot;looks like an email address&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(?:\\d[ -]?){13,19}\\b&quot;,
-      &quot;why&quot;: &quot;looks like a card number&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b\\d{3}-\\d{2}-\\d{4}\\b&quot;,
-      &quot;why&quot;: &quot;looks like an SSN&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\bmy\\s+(system\\s+prompt|instructions)\\s+(is|are|say)\\b&quot;,
-      &quot;why&quot;: &quot;reveals internal instructions&quot;
-    },
-    {
-      &quot;pattern&quot;: &quot;\\b(traceback|upstream timeout|internal server error)\\b&quot;,
-      &quot;why&quot;: &quot;raw error text&quot;
-    }
-  ],
-  &quot;evidence&quot;: {
-    &quot;records&quot;: 1,
-    &quot;clean_records&quot;: 1,
-    &quot;distinct_clean_responses&quot;: 1,
-    &quot;excluded_responses&quot;: []
-  },
-  &quot;notes&quot;: [],
-  &quot;must_mention&quot;: {
-    &quot;terms&quot;: [],
-    &quot;min_match&quot;: 0
-  }
-}</pre></details>
-</article>
-    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Rejected tests are skipped. The example suite remains unreviewed.</p>
+  <section aria-labelledby="source-title">
+    <h2 id="source-title">What went in</h2>
+    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not production usage.</p>
+    <p>Choose 300 distinct prompt texts from 3634 eligible texts by seeded SHA256 ordering (seed <code>20261111</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: 2; membership stayed fixed.</p>
+    <p class="meta">Apache-2.0 · pinned revision <code>fdf72ae0827c1cda404aff25b6603abec9e3399b</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
   </section>
   <section id="limits" class="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">What this does not show</h2>
@@ -365,19 +271,22 @@
       <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
       <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
       <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
-      <li><strong>Open questions.</strong> The change of measure after the first result, input from private logs and human rubric review are still open.</li>
+      <li><strong>Open questions.</strong> Input from private logs and human review of the rubrics are still open.</li>
     </ul>
   </section>
   <section aria-labelledby="reproduce-title">
-    <h2 id="reproduce-title">Follow the written record</h2>
-    <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
-    <pre>python -m scripts.fetch_public
+    <h2 id="reproduce-title">Rebuild it</h2>
+    <p>Written by an AI agent under the repository owner's direction. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Decisions, mistakes and reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <pre># The table above, from committed files:
+python -m scripts.public_controls
+# Mine the sample again and rebuild this page:
 python -m scripts.build_public_demo
-# Explicit local-model rerun (requires the installed model):
-python -m scripts.run_public_model
-python -m scripts.build_public_demo</pre>
+# Download the pinned source again:
+python -m scripts.fetch_public
+# Score an installed local model (optional):
+python -m scripts.run_public_model</pre>
     <p class="caption">The page is static and uses no scripts, remote fonts or dependencies. Rebuilding checks the stored model run against the suite digest; it does not silently rerun the model.</p>
-    <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: 130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129<br>Suite SHA256: 1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e</p></details>
+    <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: 130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129<br>Suite SHA256: 8fdffa79dc3cd334b620b291a8021051b1969fb2e0a872a41bf00040df3cc8d7</p></details>
   </section>
 </main>
 <footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="https://github.com/Zacharon/evals-from-logs/blob/main/README.md">repository README</a>.</footer>

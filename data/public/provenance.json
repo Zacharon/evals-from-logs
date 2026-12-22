@@ -16,6 +16,13 @@
   "public_windows_path_redactions": 2,
   "export_sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c",
   "sample_sha256": "130d2c21a197f3b79e4690ed7941e770f36dcdd744572d08874dc15f426a1129",
+  "other_replies": {
+    "file": "oasst1_other_replies.jsonl",
+    "records": 298,
+    "sha256": "024437bc40b70213482a984cf518f496d47900fdbcbd9cb6f8ab6523755c788c",
+    "public_windows_path_redactions": 0,
+    "selection": "For each sampled prompt, the direct English human reply with the lowest SHA256(seed:heldout:message_id), leaving out the mined reply and exact copies of it. Prompts with no second reply are absent. Mining never reads this file."
+  },
   "selected_root_ids": [
     "558d6c91-f887-4653-98ea-ffe485ac68d5",
     "9d777219-404d-44ff-abcb-2679082db689",

@@ -25,7 +25,7 @@ from .scoring import (
     rubric_poison,
     shuffled_control,
 )
-from .suite import run_suite
+from .suite import held_back_stats, live_tests, run_suite
 
 # Fixed before the first scored run. A failed control fails the demo.
 GOOD_BAD_MIN_GAP = 0.30
@@ -118,6 +118,8 @@ def coverage_comparison(
         "handwritten": coverage(_map_tests(hand, mapper, 0.20), rows),
         "mined_mapped": coverage(_map_tests(mined, mapper, 0.20), rows),
         "mined_source_label": coverage(_direct(mined, truth), rows),
+        "mined_live_tests": len(live_tests(mined_suite)),
+        "mined_live_source_label": coverage(_direct(live_tests(mined_suite), truth), rows),
         "mined_equal_budget_mapped": coverage(_map_tests(budget, mapper, 0.20), rows),
         "mined_equal_budget_source_label": coverage(_direct(budget, truth), rows),
         "random_logs_equal_to_mined_size": {
@@ -249,6 +251,7 @@ def evaluate_synthetic(
             **rubric_a["stats"],
             "tests": len(suite["tests"]),
             "tests_without_content_terms": len(thin),
+            **held_back_stats(suite),
         },
         "bad_response_flags": response_flag_scores(rubric_a, truth),
         "rubric_poison": rubric_poison(scrub_a, cluster_a, rubric_a, truth),
@@ -287,6 +290,7 @@ def summarize_other_logs(artifacts: dict, runs: dict[str, dict], pii_scan: dict)
         "chosen_k": artifacts["cluster"]["selection"]["chosen_k"],
         "rubrics": artifacts["rubrics"]["stats"],
         "tests": len(artifacts["suite"]["tests"]),
+        **held_back_stats(artifacts["suite"]),
         "models": {k: _strip_results(v) for k, v in runs.items()},
         "caveat": "Too small to conclude anything, no ground truth, and the mock models know nothing about these products, so their scores are meaningless here.",
     }

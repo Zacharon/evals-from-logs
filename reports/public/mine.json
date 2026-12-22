@@ -21,7 +21,9 @@
   "clusters": 156,
   "singletons": 72,
   "tests": 169,
-  "tests_without_content_terms": 89,
+  "tests_without_content_terms": 27,
+  "tests_held_back": 32,
+  "traffic_held_back": 0.1795,
   "responses_excluded": 28
  }
 }
