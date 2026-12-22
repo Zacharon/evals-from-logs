@@ -92,7 +92,7 @@
   </section>
   <section id="tests" aria-labelledby="tests-title">
     <h2 id="tests-title">Are the tests any good?</h2>
-    <p>In the first version, a reply that only repeated the question passed half of them. Now a draft has to tell an answer from a non-answer, or it waits for a person. Of $tests drafts from $records public conversations, $counted count and $held are held back ($held_traffic of the traffic). Four replies with a known right verdict show the difference:</p>
+    <p>In the first version, a reply that only repeated the question passed half of them. Now a draft has to tell an answer from a non-answer, or it waits for a person. Of $tests drafts from $records public conversations, $counted count and $held are held back ($held_traffic of the traffic). Replies that should fail, and one that should pass, show the difference:</p>
     $controls
     <p>Dropping weak tests is not the whole gain. On the same $counted tests, the old drafts passed $same_echo of repeated prompts and $same_right of right-topic human answers. The zero for repeated prompts is partly by construction, because a draft that passes one is held back. The two human rows are the fairer check.</p>
     <p><strong>Still wrong:</strong> $wrong_fail of right-topic human answers fail, so a pass rate here is not accuracy. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/WEAK_TESTS.md">How weak tests are found and fixed</a></p>

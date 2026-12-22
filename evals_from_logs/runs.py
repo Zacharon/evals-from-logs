@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -54,11 +56,47 @@ def ask(model: Model, prompt: str, sleep: Callable[[float], None] = time.sleep) 
     for attempt in range(1, ATTEMPTS + 1):
         try:
             return (asker(prompt) if asker else Reply(model.complete(prompt))), attempt
-        except TransientModelError:
-            if attempt == ATTEMPTS:
+        except ModelError as exc:
+            exc.attempts = attempt
+            if attempt == ATTEMPTS or not isinstance(exc, TransientModelError):
                 raise
             sleep(BACKOFF_SECONDS * 2 ** (attempt - 1))
     raise AssertionError("unreachable")
+
+
+def write_whole(path: Path, text: str) -> None:
+    """Replace a file in one step. A crash or a full disk leaves the old file as it was,
+    never half of the new one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path = Path(os.path.realpath(path))  # write through a link instead of replacing it
+    if path.exists() and not path.is_file():  # a device such as /dev/stdout cannot be replaced
+        path.write_text(text, encoding="utf-8", newline="\n")
+        return
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with open(handle, "w", encoding="utf-8", newline="\n") as file:
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(name, path)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+
+
+def dump_run(path: Path, run: dict) -> None:
+    """Write a run with one result per line, so a run of 60 tests is about 100 lines to
+    review and one changed reply is a one-line diff. Still one ordinary JSON document."""
+    header = {key: value for key, value in run.items() if key != "results"}
+    opening = json.dumps({**header, "results": []}, indent=1, ensure_ascii=False).removesuffix("[]\n}")
+    rows = ",\n".join("  " + json.dumps(row, ensure_ascii=False) for row in run["results"])
+    write_whole(path, f"{opening}[\n{rows}\n ]\n}}\n")
+
+
+def endpoint_id(model: Model) -> str | None:
+    """Tells one server from another without storing its address, which can be private."""
+    url = getattr(model, "base_url", None)
+    return hashlib.sha256(url.rstrip("/").encode("utf-8")).hexdigest()[:16] if url else None
 
 
 class Journal:
@@ -74,11 +112,8 @@ class Journal:
                     f"{path.as_posix()} holds an unfinished run. Add --resume to finish it, or delete that file to start again."
                 )
             self.replies = self._read(header)
-        path.parent.mkdir(parents=True, exist_ok=True)
         # Write afresh: a line cut short by a crash must not swallow the next one.
-        with path.open("w", encoding="utf-8", newline="\n") as handle:
-            for row in [header, *self.replies.values()]:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        write_whole(path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in [header, *self.replies.values()]))
 
     def _read(self, header: dict) -> dict[str, dict]:
         rows = []
@@ -123,6 +158,8 @@ def collect(
                 reply, attempts = ask(model, test["prompt"], sleep)
             except ModelError as exc:
                 row = {"id": test["id"], "error": str(exc)}
+                if exc.attempts > 1:
+                    row["attempts"] = exc.attempts
                 failed_in_a_row += 1
             else:
                 row = {"id": test["id"], "response": reply.text, **reply.usage()}

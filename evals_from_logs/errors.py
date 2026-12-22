@@ -12,6 +12,8 @@ class InputError(EvalsError):
 class ModelError(EvalsError):
     """A model could not be configured or reached."""
 
+    attempts = 1  # how many times the request was sent before giving up
+
 
 class TransientModelError(ModelError):
     """A model request failed in a way that may pass: worth asking again."""

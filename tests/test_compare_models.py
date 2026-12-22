@@ -64,7 +64,13 @@ def test_each_row_says_what_the_gate_decided(folder):
 
 
 def edit_verdict(run):
-    run["results"][0]["passed"] = not run["results"][0]["passed"]
+    """A forgery that agrees with itself: verdict, checks and total all changed. Only grading
+    the stored reply again can catch it."""
+    row = run["results"][0]
+    row["passed"] = not row["passed"]
+    for check in row["checks"]:
+        check["passed"] = row["passed"]
+    run["passed"] += 1 if row["passed"] else -1
 
 
 def other_suite(run):

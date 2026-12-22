@@ -22,10 +22,19 @@ BOOTSTRAP_SEED = 0
 MIN_CHANGED = next(n for n in range(1, 100) if 2 * 0.5**n < ALPHA)  # 6
 
 
+def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict:
+    """JSON readers keep the last of two equal keys, so a second "passed" would win unseen."""
+    found = dict(pairs)
+    if len(found) != len(pairs):
+        repeated = next(key for i, (key, _) in enumerate(pairs) if key in dict(pairs[:i]))
+        raise ValueError(f"'{repeated}' appears twice in one object")
+    return found
+
+
 def load_run(path: Path) -> dict:
     """Read a stored run, and refuse one that cannot support a comparison."""
     try:
-        run = json.loads(path.read_text(encoding="utf-8"))
+        run = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_repeated_keys)
     except (OSError, ValueError, RecursionError) as exc:
         raise InputError(f"cannot read run {path}: {exc}") from None
     rows = run.get("results") if isinstance(run, dict) else None
@@ -48,7 +57,29 @@ def load_run(path: Path) -> dict:
         )
     if any(type(row.get("passed")) is not bool for row in rows):
         raise InputError(f"{path}: each result needs a true or false 'passed'")
+    _check_adds_up(path, run)
     return run
+
+
+def _check_adds_up(path: Path, run: dict) -> None:
+    """A file that was cut short, merged or edited by hand rarely agrees with itself."""
+    rows = run["results"]
+    for row in rows:
+        checks = row.get("checks")
+        if (
+            not isinstance(checks, list) or not checks
+            or any(not isinstance(check, dict) or type(check.get("passed")) is not bool for check in checks)
+            or row["passed"] != all(check["passed"] for check in checks)
+        ):
+            raise InputError(f"{path}: {row['id']}: 'passed' does not match its own checks, so the file was changed or damaged")
+    declared = {key: (run.get(key), found) for key, found in (
+        ("tests", len(rows)), ("passed", sum(row["passed"] for row in rows)), ("errors", 0),
+    )}
+    if "sample" in run:
+        declared["sample"] = (run["sample"].get("tests") if isinstance(run["sample"], dict) else None, len(rows))
+    for key, (said, found) in declared.items():
+        if type(said) is not int or said != found:
+            raise InputError(f"{path}: the file says {key}: {said}, but its results give {found}, so it was changed or damaged")
 
 
 def load_must_pass(path: Path, known: set[str]) -> list[str]:
@@ -59,6 +90,8 @@ def load_must_pass(path: Path, known: set[str]) -> list[str]:
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot read must-pass list {path}: {exc}") from None
     ids = [text for line in lines if (text := line.split("#", 1)[0].strip())]
+    if not ids:
+        raise InputError(f"{path}: the must-pass list names no test, so it would protect nothing. Add ids or drop --must-pass.")
     unknown = [test_id for test_id in ids if test_id not in known]
     if unknown:
         raise InputError(f"{path}: not in these runs: {', '.join(unknown)}. Held-back and rejected tests are never run.")

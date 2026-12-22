@@ -76,13 +76,13 @@ There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/mod
 | `ollama:NAME` | A model already installed in a local [Ollama](https://ollama.com), at `OLLAMA_HOST` or the default port. It never downloads one |
 | `llm` | Any OpenAI-compatible chat completions server, over the standard library |
 
-For `llm`, set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. No key is written to a run file. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
+For `llm`, set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. No key or server address is written to a run file. An address that holds a user name, a password or a query is refused. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
 
 The first successful LLM smoke check was run on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo, the tests and CI never call a real model.
 
 ### What a run file holds
 
-- For each test: the reply, the verdict, each check, how long the reply took, prompt and output tokens, why the reply stopped, and how many attempts it needed.
+- For each test: the reply exactly as the model wrote it, the verdict, each check, how long the reply took, prompt and output tokens, why the reply stopped, and how many attempts it needed.
 - For the run: model name, model digest and server version (Ollama), system prompt, temperature, seed, token limits, start and finish time, and p50, p95 and total for time and tokens.
 - A fingerprint of the tests (prompts and the rubric fields the grader reads) and the version of the grader. [The gate](GATE.md) needs both.
 
@@ -90,10 +90,10 @@ Time covers the attempt that worked. Failed attempts are counted, not timed. The
 
 ### When something fails
 
-- A timeout, a dropped connection, HTTP 408, 429 or 5xx is tried again, up to 3 attempts. Other errors are not.
+- A timeout, a dropped connection, a reply cut off in transit, HTTP 408, 429 or 5xx is tried again, up to 3 attempts. Other errors are not. An error also records how many attempts it took.
 - A test with no reply is an **error**. It is never counted as a pass or a fail, the command exits non-zero, and the gate refuses the file.
 - After 3 tests in a row fail, the run stops. The server is probably down.
-- Finished replies are saved in `<out>.partial` as they arrive. Run the same command with `--resume` to ask only the rest. It refuses if the model, settings or tests changed.
+- Finished replies are saved in `<out>.partial` as they arrive. Run the same command with `--resume` to ask only the rest. It refuses if the model, settings, tests or server address changed; the address is kept only as a hash. The file is removed once the result is saved, so a full disk at the end costs no replies.
 
 ### Trying a change
 
@@ -117,6 +117,7 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 - **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
+- **Replies from `run` are not scrubbed.** A model that repeats personal data has it stored in the run file. Read the file before you commit it.
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
 - **English only.** The stopwords and the behaviour patterns assume English.
 - **Scale.** Clustering tries every k and holds a full distance matrix. It suits hundreds of records, not millions.

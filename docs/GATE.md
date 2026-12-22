@@ -74,7 +74,10 @@ It exits 2, and says what to do, when:
 - the runs were graded by different versions of the grader
 - either file was written before runs carried a fingerprint
 - either run has a test with a model error, so it is not finished
-- the must-pass list names a test that is not in the runs, since a typo would protect nothing
+- a verdict disagrees with its own checks, a total disagrees with the results, or a key appears twice in one object
+- the must-pass list names a test that is not in the runs, or names none at all, since either would protect nothing
+
+The check for contradictions catches a file that was cut short, merged badly or edited in one place. It is not proof against a careful forgery. `scripts.compare_models` shows the stronger check: it grades every stored reply again.
 
 The fingerprint covers what decides a verdict: prompt, required behaviour, required words and forbidden patterns. Editing a note or a weight does not change it. `GRADING_VERSION` in `rubrics.py` goes up when the grader's code changes a verdict, and a test fails if someone forgets.
 

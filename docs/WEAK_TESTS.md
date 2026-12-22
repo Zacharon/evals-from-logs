@@ -4,7 +4,7 @@ A draft test is weak when it passes a reply that answers nothing. This page cove
 
 ## The main table
 
-Each test was given four replies whose right verdict is known in advance.
+Each test was given six replies: a repeat of its prompt, a stock reply, three human answers to other prompts, and one other human's answer to the same prompt.
 
 <!-- controls:start (written by scripts.build_public_demo) -->
 | Reply given to the tests | Should | Before, all tests | Before, the 137 that still count | After |
@@ -34,7 +34,7 @@ Reproduce it with `python -m scripts.public_controls`.
 
 ## How it was measured
 
-The table uses four replies per test. Two are nonsense, one is a human answer to a different prompt, and one is another human's answer to the same prompt. The human answers come from the same public dataset (`data/public/oasst1_other_replies.jsonl`), and mining never reads them.
+Two of the six replies are nonsense and should fail. So should the three human answers to other prompts, taken from fixed places further down the list. The last one is treated as a good answer because a person wrote it for that prompt; nobody checked that it is right. The human answers come from the same public dataset (`data/public/oasst1_other_replies.jsonl`), and mining never reads them.
 
 The rules and thresholds were chosen on two other samples of 300 from the dataset. The committed sample was scored once, after they were fixed.
 
@@ -53,7 +53,7 @@ For the least number of distinctive words, 4, 6, 8, 10, 12 and 15 were tried. 15
 
 ## How to read it
 
-- **The zero for repeated prompts is partly by construction.** A draft that passes one is held back. Read it next to the number held back.
+- **The two zeros are by construction.** A draft that passes a repeated prompt or the stock reply is held back. Read it next to the number held back.
 - **Holding tests back is not the whole gain.** The middle column of the main table scores the old drafts of the same tests that count now. They passed almost as many bad replies as the full old suite.
 - **The human rows are the fair check.** No draft was kept or dropped because of them.
 

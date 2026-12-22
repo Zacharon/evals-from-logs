@@ -8,10 +8,10 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
-from .errors import InputError
+from .errors import EvalsError, InputError
 from .models import Model
 from .rubrics import (
     ANY_BEHAVIOUR,
@@ -25,7 +25,7 @@ from .rubrics import (
     response_problems,
     word_spread,
 )
-from .runs import Journal, collect, pick_sample, suite_fingerprint, usage_totals
+from .runs import Journal, collect, dump_run, endpoint_id, pick_sample, suite_fingerprint, usage_totals
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
@@ -201,7 +201,7 @@ def run_suite(
     """Run every test through the model and grade it. Weights default to equal.
 
     A test the model failed to answer is an error: `passed` is None and it is in neither
-    rate. With `out`, finished replies are journalled beside it until the run completes.
+    rate. With `out`, finished replies are journalled beside it until the result is saved there.
     """
     validate_suite(suite)
     runnable = live_tests(suite)
@@ -217,10 +217,10 @@ def run_suite(
         model.prepare()
     settings = model.settings() if hasattr(model, "settings") else None
     fingerprint = suite_fingerprint(runnable)
-    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    started = datetime.now(UTC).isoformat(timespec="seconds")
     journal = None
     if out is not None:
-        header = {"suite_fingerprint": fingerprint, "model": model.name, "settings": settings}
+        header = {"suite_fingerprint": fingerprint, "model": model.name, "settings": settings, "endpoint": endpoint_id(model)}
         journal = Journal(out.with_name(out.name + ".partial"), header, resume)
     reused = len(journal.replies) if journal else 0
     rows = collect(runnable, model, journal, sleep, progress)
@@ -234,9 +234,9 @@ def run_suite(
     # Plain sums give the reported rate. Only when they would overflow are weights divided by
     # the largest one first, which keeps the sums finite (the rate can then differ in the last digit).
     scale = 1.0 if math.isfinite(sum(weights)) else max(weights)
-    for test, row, raw_weight in zip(runnable, rows, weights):
+    for test, row, raw_weight in zip(runnable, rows, weights, strict=True):
         if "error" in row:
-            results.append({"id": test["id"], "passed": None, "error": row["error"], "checks": []})
+            results.append({**row, "passed": None, "checks": []})
             continue
         weight = raw_weight / scale
         total_weight += weight
@@ -273,10 +273,18 @@ def run_suite(
         # Only real models: a clock time in a mock run would make stored reports differ on every rebuild.
         result["settings"] = settings
         result["started_utc"] = started
-        result["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        result["finished_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
         result["replies_reused_from_interrupted_run"] = reused
         result["usage"] = usage_totals(results)
     result["results"] = results
-    if journal and not errors:
-        journal.close()
+    if journal:
+        try:
+            dump_run(out, result)
+        except OSError as exc:
+            raise EvalsError(
+                f"could not save {out.as_posix()}: {exc}. Every finished reply is kept in {journal.path.as_posix()}: "
+                "fix the problem, then add --resume to save the result without asking again."
+            ) from None
+        if not errors:
+            journal.close()
     return result

@@ -10,11 +10,13 @@ product, so its scores mean nothing on logs from another system.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Protocol
@@ -132,6 +134,20 @@ class MockEcho:
         return prompt
 
 
+def _check_address(url: str, variable: str) -> None:
+    """Refuse an address that cannot work or that carries a secret. The message never
+    repeats the address, because error text ends up in logs and stored runs."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        usable = parts.scheme in {"http", "https"} and bool(parts.hostname) and (parts.port is None or parts.port > 0)
+    except ValueError:
+        usable = False
+    if not usable or re.search(r"[\s\x00-\x1f\x7f]", url):
+        raise ModelError(f"{variable} must be an address such as http://localhost:11434")
+    if "@" in parts.netloc or parts.query or parts.fragment:
+        raise ModelError(f"{variable} must hold only the address: no user name, password, ? or #. Put a key in LLM_API_KEY.")
+
+
 def _request_json(url: str, payload: dict | None, timeout: float, api_key: str = "") -> tuple[dict, float]:
     """Send one request. Returns the JSON body and the time it took in milliseconds."""
     request = urllib.request.Request(
@@ -145,13 +161,18 @@ def _request_json(url: str, payload: dict | None, timeout: float, api_key: str =
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = json.loads(response.read().decode("utf-8"))
+    except http.client.HTTPException as exc:
+        raise TransientModelError(f"the reply from the LLM endpoint was cut off or garbled ({type(exc).__name__})") from exc
     except urllib.error.HTTPError as exc:
         kind = TransientModelError if exc.code in {408, 429} or exc.code >= 500 else ModelError
         raise kind(f"LLM endpoint returned HTTP {exc.code}: {exc.reason}") from exc
     except OSError as exc:  # URLError and timeouts are OSError
-        raise TransientModelError(f"could not reach LLM endpoint at {url}: {exc}") from exc
+        reason = str(getattr(exc, "reason", None) or exc).replace(urllib.parse.urlsplit(url).hostname or url, "<host>")
+        raise TransientModelError(f"could not reach the LLM endpoint: {reason}. Check LLM_BASE_URL (or OLLAMA_HOST)") from exc
     except ValueError as exc:
         raise ModelError("LLM endpoint did not return JSON") from exc
+    if not isinstance(body, dict):
+        raise ModelError("LLM endpoint did not return a JSON object")
     return body, round((time.perf_counter() - started) * 1000, 1)
 
 
@@ -198,6 +219,7 @@ class LLMModel:
                 "the llm model needs LLM_BASE_URL and LLM_MODEL set (LLM_API_KEY is optional). "
                 "Example: LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=<name>"
             )
+        _check_address(self.base_url, "LLM_BASE_URL")
 
     def settings(self) -> dict:
         """The URL is left out: it can name a private host."""
@@ -261,6 +283,7 @@ class OllamaModel:
         self.system = system
         self.timeout = timeout
         self.base_url = base_url or ollama_url()
+        _check_address(self.base_url, "OLLAMA_HOST")
         self.options = {"temperature": temperature, "seed": seed, "num_predict": max_tokens, "num_ctx": context_tokens}
         self.options = {key: value for key, value in self.options.items() if value is not None}
         self.identity: dict = {}

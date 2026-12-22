@@ -13,12 +13,17 @@ def make_run(verdicts: str, **changes) -> dict:
     """One letter per test: P passed, F failed."""
     run = {
         "suite": "test", "suite_fingerprint": "abc", "grading_version": 1, "model": "m",
+        "tests": len(verdicts), "passed": verdicts.count("P"), "errors": 0,
         "results": [
             {"id": f"t{i}", "passed": letter == "P", "checks": [{"check": "must_mention", "passed": letter == "P"}]}
             for i, letter in enumerate(verdicts)
         ],
     }
     return {**run, **changes}
+
+
+def row(test_id: str, **changes) -> dict:
+    return {"id": test_id, "passed": True, "checks": [{"check": "behaviour", "passed": True}], **changes}
 
 
 def write(path: Path, content) -> str:
@@ -120,6 +125,22 @@ def test_a_typo_in_the_must_pass_list_is_refused(tmp_path, capsys):
     assert "t99" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("text", ["", "\n\n", "# t0\n  # t1\n"])
+def test_a_must_pass_list_that_names_no_test_is_refused(tmp_path, capsys, text):
+    """An empty list protects nothing, and it would look exactly like a pass."""
+    critical = write(tmp_path / "critical.txt", text)
+    assert run_gate(tmp_path, make_run("PP"), make_run("FP"), "--must-pass", critical) == 2
+    assert "names no test" in capsys.readouterr().err
+
+
+def test_dropping_the_same_tests_from_both_files_is_refused(tmp_path, capsys):
+    """Both files keep one test that newly fails, which alone is "can't tell" and would pass."""
+    before, after = make_run("P" * 60), make_run("F" * 60)
+    before["results"], after["results"] = before["results"][:1], after["results"][:1]
+    assert run_gate(tmp_path, before, after) == 2
+    assert "says tests: 60, but its results give 1" in capsys.readouterr().err
+
+
 def test_a_settings_change_is_named(tmp_path, capsys):
     before = make_run("PP", settings={"model": "m", "system": None, "seed": 0})
     after = make_run("PP", settings={"model": "m", "system": "Be brief.", "seed": 0})
@@ -167,11 +188,21 @@ BAD_RUNS = [
     (make_run("PP", suite_fingerprint="other"), "used different tests"),
     (make_run("PP", grading_version=2), "different versions of the grader"),
     (old_run(), "written by an older version"),
-    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t1", "passed": None, "error": "timeout"}]}, "--resume"),
-    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t9", "passed": True}]}, "same tests"),
-    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t0", "passed": True}]}, "appears twice"),
-    ({**make_run("PP"), "results": [{"id": "t0", "passed": 1}, {"id": "t1", "passed": True}]}, "true or false"),
+    ({**make_run("PP"), "results": [row("t0"), {"id": "t1", "passed": None, "error": "timeout"}]}, "--resume"),
+    ({**make_run("PP"), "results": [row("t0"), row("t9")]}, "same tests"),
+    ({**make_run("PP"), "results": [row("t0"), row("t0")]}, "appears twice"),
+    ({**make_run("PP"), "results": [row("t0", passed=1), row("t1")]}, "true or false"),
     ({**make_run("PP"), "results": [None]}, "string test id"),
+    # A verdict that its own checks contradict, and totals the results do not add up to.
+    ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[{"check": "behaviour", "passed": False}])]}, "t1: 'passed' does not match"),
+    ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[])]}, "t1: 'passed' does not match"),
+    ({**make_run("PP"), "results": [row("t0"), {"id": "t1", "passed": True}]}, "t1: 'passed' does not match"),
+    (make_run("PP", tests=60), "says tests: 60, but its results give 2"),
+    (make_run("PP", passed=1), "says passed: 1, but its results give 2"),
+    (make_run("PP", errors=1), "says errors: 1, but its results give 0"),
+    (make_run("PP", sample={"tests": 60, "of": 137, "seed": 0}), "says sample: 60, but its results give 2"),
+    ({key: value for key, value in make_run("PP").items() if key != "tests"}, "says tests: None"),
+    (json.dumps(make_run("PP")).replace('"passed": true', '"passed": false, "passed": true', 1), "'passed' appears twice"),
     (make_run(""), "no results"),
     ("[]", "not a stored run"),
     ("{", "cannot read"),

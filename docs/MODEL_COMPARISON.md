@@ -16,7 +16,7 @@ Real local models on the public tests, compared with the gate. The questions, th
 `python -m scripts.compare_models` prints this table again from the committed replies in `reports/public/models/`. It grades every reply again and stops if any verdict differs from the stored one.
 
 - **The gate caught both real changes.** Swapping in the smaller model and asking for one-sentence answers were both called worse and blocked.
-- **It stayed quiet twice when nothing had changed.** At temperature 0 the repeat gave the same 60 replies, word for word. With random sampling on, 10 verdicts moved and the pass rate fell 3.3 points by luck. The gate called that no clear difference. This repository's old gate compared two pass rates and blocked any drop, so it would have blocked that one.
+- **It stayed quiet twice when nothing had changed.** At temperature 0 the repeat gave the same 60 replies, word for word. With random sampling on, 10 verdicts moved and the pass rate fell 3.3 points with nothing else changed. The gate called that no clear difference. This repository's old gate compared two pass rates and blocked any drop, so it would have blocked that one.
 - **The tests are the weak part.** An AI review found that many failed replies were fine, and that many bad replies had passed. Details are below.
 
 ## Against the plan

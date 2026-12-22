@@ -13,11 +13,10 @@ import pytest
 
 from evals_from_logs import runs
 from evals_from_logs.cli import main
-from evals_from_logs.errors import InputError, ModelError, TransientModelError
+from evals_from_logs.errors import EvalsError, InputError, ModelError, TransientModelError
 from evals_from_logs.models import MockEcho, Reply, get_model
-from evals_from_logs.pipeline import dump_run
 from evals_from_logs.rubrics import GRADING_VERSION, PLEASANTRY, grade
-from evals_from_logs.runs import suite_fingerprint
+from evals_from_logs.runs import dump_run, suite_fingerprint
 from evals_from_logs.suite import live_tests, load_suite, run_suite
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,7 +148,8 @@ def test_a_passing_problem_is_retried_and_counted():
 
 def test_retries_are_bounded_and_a_lasting_problem_is_not_retried():
     busy = Scripted({"question 0": [TransientModelError("busy") for _ in range(9)]})
-    assert run_suite(suite_of(1), busy, sleep=no_wait)["errors"] == 1
+    result = run_suite(suite_of(1), busy, sleep=no_wait)
+    assert result["errors"] == 1 and result["results"][0]["attempts"] == 3
     assert len(busy.asked) == 3
     wrong = Scripted({"question 0": [ModelError("HTTP 400")]})
     assert run_suite(suite_of(1), wrong, sleep=no_wait)["errors"] == 1
@@ -170,7 +170,8 @@ def test_an_interrupted_run_resumes_without_asking_again(tmp_path):
     assert resumed["replies_reused_from_interrupted_run"] == 3
     assert resumed["passed"] == resumed["tests"] == 6
     assert resumed["results"][0]["latency_ms"] == 100.0  # measured in the first run
-    assert list(tmp_path.iterdir()) == []  # the journal is removed once the run is complete
+    assert json.loads(out.read_text(encoding="utf-8")) == resumed
+    assert list(tmp_path.iterdir()) == [out]  # the journal is removed once the run is saved
 
 
 def test_a_line_cut_short_by_a_crash_is_asked_again(tmp_path):
@@ -216,6 +217,55 @@ def test_a_dead_server_stops_the_run_early_and_keeps_the_replies(tmp_path):
         run_suite(suite_of(9), model, out=out)
     assert len(model.asked) == 5
     assert len((tmp_path / "run.json.partial").read_text(encoding="utf-8").splitlines()) == 3  # header and two replies
+
+
+def test_resume_refuses_another_server_and_does_not_store_its_address(tmp_path):
+    """The same model name on another server can be another model."""
+    out = tmp_path / "run.json"
+    first, second = Scripted({"question 2": [KeyboardInterrupt()]}), Scripted()
+    first.base_url, second.base_url = "http://private-box:1/v1", "http://other-box:1/v1"
+    with pytest.raises(KeyboardInterrupt):
+        run_suite(suite_of(4), first, out=out)
+    assert "private-box" not in (tmp_path / "run.json.partial").read_text(encoding="utf-8")
+    with pytest.raises(InputError, match="different endpoint"):
+        run_suite(suite_of(4), second, out=out, resume=True)
+    assert second.asked == []
+    second.base_url = "http://private-box:1/v1/"
+    assert run_suite(suite_of(4), second, out=out, resume=True)["passed"] == 4
+
+
+def broken_replace(source, target):
+    raise OSError("disk full")
+
+
+def test_a_crash_while_resuming_keeps_the_finished_replies(tmp_path, monkeypatch):
+    out = tmp_path / "run.json"
+    with pytest.raises(KeyboardInterrupt):
+        run_suite(suite_of(4), Scripted({"question 2": [KeyboardInterrupt()]}), out=out)
+    before = (tmp_path / "run.json.partial").read_bytes()
+    monkeypatch.setattr("os.replace", broken_replace)
+    with pytest.raises(OSError):
+        run_suite(suite_of(4), Scripted(), out=out, resume=True)
+    assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == {"run.json.partial": before}
+
+
+def test_a_failed_save_keeps_the_replies_and_the_old_file(tmp_path, monkeypatch):
+    out = tmp_path / "run.json"
+    out.write_text("the last run", encoding="utf-8")
+
+    class LastQuestionFillsTheDisk(Scripted):
+        def ask(self, prompt):
+            if prompt == "question 3":
+                monkeypatch.setattr("os.replace", broken_replace)
+            return super().ask(prompt)
+
+    with pytest.raises(EvalsError, match="could not save .*disk full.*--resume"):
+        run_suite(suite_of(4), LastQuestionFillsTheDisk(), out=out)
+    assert out.read_text(encoding="utf-8") == "the last run"
+    monkeypatch.undo()
+    again = Scripted()
+    assert run_suite(suite_of(4), again, out=out, resume=True)["passed"] == 4
+    assert again.asked == [] and list(tmp_path.iterdir()) == [out]
 
 
 # ---- the Ollama adapter, against a local stub
@@ -350,5 +400,6 @@ def test_a_saved_run_is_the_same_data_with_one_result_per_line(tmp_path):
     assert json.loads(path.read_text(encoding="utf-8")) == result
     lines = path.read_text(encoding="utf-8").splitlines()
     assert sum(line.startswith('  {"id": ') for line in lines) == len(result["results"])
-    dump_run(path, {**result, "results": []})
-    assert json.loads(path.read_text(encoding="utf-8")) == {**result, "results": []}
+    for odd in ({**result, "results": []}, {**result, "summary": {"results": []}}, {"results": []}):
+        dump_run(path, odd)
+        assert json.loads(path.read_text(encoding="utf-8")) == odd

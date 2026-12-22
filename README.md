@@ -17,7 +17,7 @@ An AI agent wrote the code, the tests and the reviews under the owner's directio
 | Nothing: qwen3:0.6b twice with random sampling on | 63.3% to 60.0% | 6 / 4 | p = 0.7539 | **No clear difference**, passes | 6.0 s to 5.9 s |
 <!-- models:end -->
 
-"Broke" is a test that passed before and fails now. The last row fell 3.3 points by luck alone; a gate that compares two pass rates would have blocked it. The predictions were [written first](docs/MODEL_COMPARISON_PLAN.md).
+"Broke" is a test that passed before and fails now. The last row fell 3.3 points with nothing changed but the random sampling; a gate that compares two pass rates would have blocked it. The predictions were [written first](docs/MODEL_COMPARISON_PLAN.md).
 
 **Read the second row with care.** An AI agent, not a person, read 15 of the failed one-sentence replies. Seven were bad. Eight were fine, such as "A carbon atom has 6 protons", but missed the words the test looks for. So the change did hurt, and the tests overstate how much. In a blind read of 20 pairs the agent also preferred gemma2:2b, but 7 of 18 bad replies had passed. [Full comparison](docs/MODEL_COMPARISON.md).
 
@@ -50,7 +50,7 @@ If a run is cut off, repeat the command with `--resume`.
 
 1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A draft that passes a reply with no answer in it is held back until a person fixes it.
 2. **`run`** asks a model every test and stores each reply with its time, tokens, settings and the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
-3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses to compare runs made with different tests or a different grader.
+3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses runs made with different tests or a different grader, and files that contradict themselves.
 
 [GATE.md](docs/GATE.md) explains the rule and shows how small a drop it can miss.
 
@@ -70,8 +70,8 @@ If a run is cut off, repeat the command with `--resume`.
 
 Better than they were, and not good enough to trust alone. In the first version, a reply that only repeated the question passed half of the public tests. Now 32 of 169 drafts are held back as too weak, and of the 137 that count:
 
-- a repeated question passes none, partly by construction
-- a human answer to a different question passes 3.6%
+- a repeated question passes none, by construction: a draft that passes one is held back
+- a human answer to a different question, three tried per test, passes 3.6%
 - a good human answer passes only 73.7%
 
 So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the method and the cost.
@@ -81,7 +81,7 @@ So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the
 - **No person has reviewed the tests.** They look for words, not truth.
 - **Small models, small sample.** 60 of the 137 tests, on one desktop, with most replies cut off at 256 tokens. A true drop of 10 points would be missed about half the time or more. No hosted model was tested.
 - **No production traffic.** The data is 300 crowdsourced conversations ([source and license](data/public/provenance.json)). Coverage is scored only on [SYNTHETIC logs](docs/SYNTHETIC_RESULTS.md).
-- **Pattern scrubbing misses bare names.** Read the output before you share it.
+- **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them.
 - **Hundreds of records, English only.** It will not scale to millions.
 
 ## More

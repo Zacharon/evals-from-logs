@@ -12,9 +12,10 @@ from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
 from .models import LLMModel, get_model
-from .pipeline import dump_run, mine, refuse_reviewed_suite, write_artifacts
+from .pipeline import mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
+from .runs import dump_run
 from .suite import held_back_stats, load_suite, run_suite
 
 
@@ -66,7 +67,7 @@ def cmd_run(args: argparse.Namespace) -> dict:
         sample=args.sample, sample_seed=args.sample_seed,
         progress=(lambda done, total: print(f"{done} of {total}", file=sys.stderr, flush=True)) if real else None,
     )
-    if args.out:
+    if args.out and not real:  # run_suite has already saved a real model's result
         dump_run(Path(args.out), result)
     if result["errors"] == result["tests"]:
         first = result["results"][0]["error"]
@@ -105,7 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--suite", required=True, metavar="FILE")
     p_run.add_argument("--model", required=True,
                        help="mock-good, mock-bad, mock-echo, llm (any chat-completions server), or ollama:NAME for an installed local model")
-    p_run.add_argument("--out", help="also write the full result to this JSON file")
+    p_run.add_argument("--out", help="also write the full result, with every raw reply, to this JSON file")
     p_run.add_argument("--resume", action="store_true", help="finish an interrupted run: ask only the tests with no reply yet")
     system = p_run.add_mutually_exclusive_group()
     system.add_argument("--system", help="system prompt")
