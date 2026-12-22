@@ -1,52 +1,186 @@
-"""Compare stored runs of the same suite and fail on a lower pass rate."""
+"""Compare two stored runs of the same tests and decide whether to block a change.
+
+The rule, and why, is in docs/GATE.md. In short: block when more tests broke than chance
+explains, or when any must-pass test newly fails.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import random
 from pathlib import Path
 
 from .errors import InputError
+from .reporting import gate_markdown
+
+ALPHA = 0.05
+RESAMPLES = 10_000
+BOOTSTRAP_SEED = 0
+# With fewer changed tests than this, even a clean sweep in one direction has p >= ALPHA.
+MIN_CHANGED = next(n for n in range(1, 100) if 2 * 0.5**n < ALPHA)  # 6
 
 
 def load_run(path: Path) -> dict:
-    """Refuse missing, malformed or empty runs before comparing their rates."""
+    """Read a stored run, and refuse one that cannot support a comparison."""
     try:
         run = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise InputError(f"cannot read run {path}: {exc}") from None
-    if not isinstance(run, dict):
-        raise InputError(f"{path}: run must be a JSON object")
-    rate = run.get("pass_rate")
-    if type(rate) not in (int, float) or not 0 <= rate <= 1 or not math.isfinite(rate):
-        raise InputError(f"{path}: invalid pass_rate; expected a finite number from 0 to 1")
-    count = run.get("tests")
-    results = run.get("results")
-    if type(count) is not int or count <= 0 or not isinstance(results, list) or not results:
-        raise InputError(f"{path}: empty or invalid run")
-    if len(results) != count:
-        raise InputError(f"{path}: tests count does not match results")
-    if not isinstance(run.get("suite"), str):
-        raise InputError(f"{path}: run needs a string suite name")
-    if any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in results):
+    rows = run.get("results") if isinstance(run, dict) else None
+    if not isinstance(rows, list) or not rows:
+        raise InputError(f"{path}: not a stored run, or a run with no results")
+    if any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in rows):
         raise InputError(f"{path}: each result needs a string test id")
+    if len({row["id"] for row in rows}) != len(rows):
+        raise InputError(f"{path}: a test id appears twice")
+    if not isinstance(run.get("suite_fingerprint"), str) or "grading_version" not in run:
+        raise InputError(
+            f"{path}: this run does not say which suite content or grading version it used, so it may not be "
+            "comparable. It was written by an older version. Run the suite again to get a file the gate can use."
+        )
+    errors = sum(1 for row in rows if "error" in row)
+    if errors:
+        raise InputError(
+            f"{path}: {errors} of {len(rows)} tests have a model error, so this run is not finished. "
+            "Repeat the run command with --resume to ask only those tests again."
+        )
+    if any(type(row.get("passed")) is not bool for row in rows):
+        raise InputError(f"{path}: each result needs a true or false 'passed'")
     return run
 
 
-def gate(args: argparse.Namespace) -> dict:
-    """Compare rates with identical suite names and ordered test identities.
+def load_must_pass(path: Path, known: set[str]) -> list[str]:
+    """Test ids, one per line. '#' starts a comment. An unknown id is an error, because a
+    typo here would silently protect nothing."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError) as exc:
+        raise InputError(f"cannot read must-pass list {path}: {exc}") from None
+    ids = [text for line in lines if (text := line.split("#", 1)[0].strip())]
+    unknown = [test_id for test_id in ids if test_id not in known]
+    if unknown:
+        raise InputError(f"{path}: not in these runs: {', '.join(unknown)}. Held-back and rejected tests are never run.")
+    return ids
 
-    This does not fingerprint prompts or rubrics. Keep the suite fixed.
-    """
-    baseline = load_run(Path(args.baseline))
-    current = load_run(Path(args.current))
-    baseline_ids = [row["id"] for row in baseline["results"]]
-    current_ids = [row["id"] for row in current["results"]]
-    if baseline["suite"] != current["suite"] or baseline_ids != current_ids:
-        raise InputError("suite/test identities differ")
+
+def mcnemar_p(broke: int, fixed: int) -> float:
+    """Exact two-sided McNemar test. If a change does nothing, each test whose verdict
+    changed was as likely to break as to be fixed: a fair coin. This is the chance of a
+    split at least this uneven."""
+    changed = broke + fixed
+    tail = sum(math.comb(changed, k) for k in range(min(broke, fixed) + 1))
+    return min(1.0, 2 * tail / 2**changed)
+
+
+def bootstrap_interval(differences: list[int]) -> list[float]:
+    """95% interval for the change in pass rate: resample tests, keeping each test's two
+    verdicts together. The seed is fixed, so the same files give the same interval."""
+    draw = random.Random(BOOTSTRAP_SEED)
+    size = len(differences)
+    means = sorted(sum(draw.choices(differences, k=size)) / size for _ in range(RESAMPLES))
+    return [round(means[int(RESAMPLES * 0.025)], 4), round(means[int(RESAMPLES * 0.975) - 1], 4)]
+
+
+def decide(broke: int, fixed: int) -> tuple[str, str]:
+    """The verdict and a plain reason for it."""
+    changed = broke + fixed
+    if not changed:
+        return "no clear difference", "every test gave the same verdict in both runs"
+    if changed < MIN_CHANGED:
+        return "can't tell", (
+            f"only {changed} test{'s' if changed > 1 else ''} changed. With fewer than {MIN_CHANGED}, chance alone "
+            "could explain even a change that all goes one way"
+        )
+    if mcnemar_p(broke, fixed) >= ALPHA:
+        return "no clear difference", f"tests broken: {broke}, tests fixed: {fixed}, a split chance could easily give"
+    return ("worse" if broke > fixed else "better"), f"tests broken: {broke}, tests fixed: {fixed}, more uneven than chance explains"
+
+
+def _side(run: dict) -> dict:
+    passed = sum(1 for row in run["results"] if row["passed"])
+    total = len(run["results"])
     return {
-        "ok": current["pass_rate"] >= baseline["pass_rate"],
-        "baseline": baseline["pass_rate"],
-        "current": current["pass_rate"],
+        "model": run.get("model"), "passed": passed, "tests": total, "pass_rate": round(passed / total, 4),
+        "usage": run.get("usage") or {},
     }
+
+
+def compare(baseline: dict, current: dict, must_pass: list[str] | None = None) -> dict:
+    """Pair the two runs test by test. Raises InputError when they are not comparable."""
+    if baseline["suite_fingerprint"] != current["suite_fingerprint"]:
+        raise InputError(
+            "the two runs used different tests: a prompt or rubric was added, removed or changed. "
+            "A score from one says nothing about the other. Run the old model on the new suite to get a new baseline."
+        )
+    if baseline["grading_version"] != current["grading_version"]:
+        raise InputError(
+            f"the two runs were graded by different versions of the grader ({baseline['grading_version']} and "
+            f"{current['grading_version']}), so a verdict can change with no change in the model. Run the baseline again."
+        )
+    before = {row["id"]: row for row in baseline["results"]}
+    after = {row["id"]: row for row in current["results"]}
+    if before.keys() != after.keys():
+        raise InputError("the two runs do not hold results for the same tests")
+
+    broke = [test_id for test_id in before if before[test_id]["passed"] and not after[test_id]["passed"]]
+    fixed = [test_id for test_id in before if after[test_id]["passed"] and not before[test_id]["passed"]]
+    differences = [after[test_id]["passed"] - before[test_id]["passed"] for test_id in before]
+    verdict, reason = decide(len(broke), len(fixed))
+    critical = must_pass or []
+    critical_broke = [test_id for test_id in critical if test_id in set(broke)]
+    blocked_by = []
+    if verdict == "worse":
+        blocked_by.append("the new run is worse")
+    if critical_broke:
+        blocked_by.append(f"must-pass tests newly fail: {', '.join(critical_broke)}")
+    old, new = baseline.get("settings") or {}, current.get("settings") or {}
+    return {
+        "ok": not blocked_by,
+        "verdict": verdict,
+        "reason": reason,
+        "blocked_by": blocked_by,
+        "baseline": _side(baseline),
+        "current": _side(current),
+        "settings_changed": {
+            key: [old.get(key), new.get(key)] for key in sorted({*old, *new}) if old.get(key) != new.get(key)
+        },
+        "difference": round(sum(differences) / len(differences), 4),
+        "difference_95": bootstrap_interval(differences),
+        "p_value": float(f"{mcnemar_p(len(broke), len(fixed)):.4g}"),
+        "newly_failing": [
+            {"id": test_id, "failed_checks": [c["check"] for c in after[test_id].get("checks", []) if not c["passed"]]}
+            for test_id in broke
+        ],
+        "newly_passing": fixed,
+        "unchanged": {
+            "passing": sum(1 for test_id in before if before[test_id]["passed"] and after[test_id]["passed"]),
+            "failing": sum(1 for test_id in before if not before[test_id]["passed"] and not after[test_id]["passed"]),
+        },
+        "must_pass": {
+            "tests": len(critical), "newly_failing": critical_broke,
+            "failing_in_both": [t for t in critical if not before[t]["passed"] and not after[t]["passed"]],
+        },
+    }
+
+
+def gate(args: argparse.Namespace) -> dict:
+    try:
+        baseline, current = load_run(Path(args.baseline)), load_run(Path(args.current))
+        must_pass = None
+        if args.must_pass:
+            must_pass = load_must_pass(Path(args.must_pass), {row["id"] for row in baseline["results"]})
+        result = compare(baseline, current, must_pass)
+    except InputError as exc:
+        _append(args.markdown, f"## Eval gate: CANNOT COMPARE\n\n{exc}\n")
+        raise
+    _append(args.markdown, gate_markdown(result))
+    return result
+
+
+def _append(path: str | None, text: str) -> None:
+    """Append, because that is how a CI job summary file is meant to be written."""
+    if path:
+        with Path(path).open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)

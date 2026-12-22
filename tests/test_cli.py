@@ -126,8 +126,9 @@ def test_llm_model_without_config_is_a_clear_error(monkeypatch, capsys):
 def test_llm_unreachable_on_every_test_exits_non_zero(monkeypatch, capsys):
     monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")
     monkeypatch.setenv("LLM_MODEL", "m")
-    import evals_from_logs.models as models
+    from evals_from_logs import models, runs
 
+    monkeypatch.setattr(runs, "BACKOFF_SECONDS", 0)
     original = models.LLMModel.__init__
 
     def short_timeout(self, *args, **kwargs):
@@ -137,7 +138,7 @@ def test_llm_unreachable_on_every_test_exits_non_zero(monkeypatch, capsys):
     monkeypatch.setattr(models.LLMModel, "__init__", short_timeout)
     suite = str(ROOT / "baseline" / "handwritten_suite.json")
     assert main(["run", "--suite", suite, "--model", "llm"]) == 1
-    assert "every test failed" in capsys.readouterr().err
+    assert "stopped after 3 tests in a row failed" in capsys.readouterr().err
 
 
 def test_report_without_a_summary_explains_what_to_do(tmp_path, capsys):
@@ -158,7 +159,7 @@ def test_run_as_a_module_in_a_subprocess(tmp_path):
         # Same limit as the call above: 60 s timed out once while other work loaded the machine.
         cwd=ROOT, capture_output=True, text=True, timeout=120,
     )
-    assert bad.returncode != 0 and "invalid choice" in bad.stderr
+    assert bad.returncode != 0 and "unknown model 'not-a-model'" in bad.stderr
 
 
 @pytest.mark.parametrize("name", ["data/synthetic_logs.jsonl", "data/sibling_logs/sql-guardrail.queries.jsonl"])

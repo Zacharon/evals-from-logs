@@ -1,4 +1,7 @@
-"""The one model adapter. Everything that produces a response implements `Model`.
+"""Model adapters. Everything that produces a response implements `Model`.
+
+The mocks only have `complete`. Real models also have `ask`, which returns the reply with
+its latency and token counts, and `settings`, which a run stores so it can be repeated.
 
 `mock-good` answers only from baseline/product_description.md, through keyword
 rules. It never sees a rubric, a cluster or a log. It knows nothing about any other
@@ -10,11 +13,28 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from typing import Protocol
 
-from .errors import ModelError
+from .errors import ModelError, TransientModelError
+
+
+@dataclass
+class Reply:
+    """One response and what it cost. None means the model did not report it."""
+
+    text: str
+    latency_ms: float | None = None
+    prompt_tokens: int | None = None
+    output_tokens: int | None = None
+    stopped: str | None = None  # "length" means the token limit cut the reply off
+
+    def usage(self) -> dict:
+        fields = ("latency_ms", "prompt_tokens", "output_tokens", "stopped")
+        return {name: getattr(self, name) for name in fields if getattr(self, name) is not None}
 
 
 class Model(Protocol):
@@ -112,6 +132,38 @@ class MockEcho:
         return prompt
 
 
+def _request_json(url: str, payload: dict | None, timeout: float, api_key: str = "") -> tuple[dict, float]:
+    """Send one request. Returns the JSON body and the time it took in milliseconds."""
+    request = urllib.request.Request(
+        url,
+        data=None if payload is None else json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    if api_key:
+        request.add_header("Authorization", f"Bearer {api_key}")
+    started = time.perf_counter()
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        kind = TransientModelError if exc.code in {408, 429} or exc.code >= 500 else ModelError
+        raise kind(f"LLM endpoint returned HTTP {exc.code}: {exc.reason}") from exc
+    except OSError as exc:  # URLError and timeouts are OSError
+        raise TransientModelError(f"could not reach LLM endpoint at {url}: {exc}") from exc
+    except ValueError as exc:
+        raise ModelError("LLM endpoint did not return JSON") from exc
+    return body, round((time.perf_counter() - started) * 1000, 1)
+
+
+def _messages(system: str | None, prompt: str) -> list[dict]:
+    return ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+
+
+def _check_max_tokens(max_tokens: int | None) -> None:
+    if max_tokens is not None and (type(max_tokens) is not int or max_tokens <= 0):
+        raise ModelError("max_tokens must be a positive integer")
+
+
 class LLMModel:
     """OpenAI-compatible chat completions over the standard library.
 
@@ -129,6 +181,8 @@ class LLMModel:
         timeout: float = 120.0,
         system: str | None = None,
         max_tokens: int | None = None,
+        temperature: float = 0,
+        seed: int | None = None,
     ) -> None:
         self.base_url = base_url or os.environ.get("LLM_BASE_URL", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
@@ -136,51 +190,132 @@ class LLMModel:
         self.timeout = timeout
         self.system = system
         self.max_tokens = max_tokens
-        if max_tokens is not None and (type(max_tokens) is not int or max_tokens <= 0):
-            raise ModelError("max_tokens must be a positive integer")
+        self.temperature = temperature
+        self.seed = seed
+        _check_max_tokens(max_tokens)
         if not self.base_url or not self.model:
             raise ModelError(
                 "the llm model needs LLM_BASE_URL and LLM_MODEL set (LLM_API_KEY is optional). "
                 "Example: LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=<name>"
             )
 
-    def complete(self, prompt: str) -> str:
-        messages = [{"role": "user", "content": prompt}]
-        if self.system:
-            messages.insert(0, {"role": "system", "content": self.system})
-        payload = {"model": self.model, "messages": messages, "temperature": 0}
-        if self.max_tokens is not None:
-            payload["max_tokens"] = self.max_tokens
-        request = urllib.request.Request(
-            self.base_url.rstrip("/") + "/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        if self.api_key:
-            request.add_header("Authorization", f"Bearer {self.api_key}")
+    def settings(self) -> dict:
+        """The URL is left out: it can name a private host."""
+        return {
+            "model": self.model, "system": self.system, "temperature": self.temperature,
+            "seed": self.seed, "max_tokens": self.max_tokens,
+        }
+
+    def ask(self, prompt: str) -> Reply:
+        payload = {"model": self.model, "messages": _messages(self.system, prompt), "temperature": self.temperature}
+        for key in ("max_tokens", "seed"):
+            if getattr(self, key) is not None:
+                payload[key] = getattr(self, key)
+        body, latency = _request_json(self.base_url.rstrip("/") + "/chat/completions", payload, self.timeout, self.api_key)
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            raise ModelError(f"LLM endpoint returned HTTP {exc.code}: {exc.reason}") from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise ModelError(f"could not reach LLM endpoint at {self.base_url}: {exc}") from exc
-        except json.JSONDecodeError as exc:
-            raise ModelError("LLM endpoint did not return JSON") from exc
-        try:
-            return body["choices"][0]["message"]["content"]
+            choice = body["choices"][0]
+            text = choice["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise ModelError("LLM response has no choices[0].message.content") from exc
+        if not isinstance(text, str):
+            raise ModelError("LLM response has no text in choices[0].message.content")
+        usage = body.get("usage") or {}
+        return Reply(text, latency, usage.get("prompt_tokens"), usage.get("completion_tokens"), choice.get("finish_reason"))
+
+    def complete(self, prompt: str) -> str:
+        return self.ask(prompt).text
 
 
-def get_model(name: str) -> Model:
-    if name == "mock-good":
-        return MockGood()
-    if name == "mock-bad":
-        return MockBad()
-    if name == "mock-echo":
-        return MockEcho()
+def ollama_url() -> str:
+    """Where Ollama listens: OLLAMA_HOST, the variable Ollama itself uses, or its default port."""
+    host = os.environ.get("OLLAMA_HOST", "").strip().rstrip("/") or "localhost"
+    if "://" not in host:
+        host = f"http://{host}" if ":" in host else f"http://{host}:11434"
+    return host.replace("0.0.0.0", "127.0.0.1")  # an address to listen on, not one to call
+
+
+class OllamaModel:
+    """A model already installed in a local Ollama. Never pulls one, and refuses cloud models.
+
+    Uses the native API because it reports token counts and the digest of the exact
+    weights, so a stored run says which model it was.
+    """
+
+    # The first request loads the model from disk, which can take minutes.
+    LOAD_TIMEOUT = 600.0
+
+    def __init__(
+        self,
+        model: str,
+        system: str | None = None,
+        max_tokens: int | None = 256,
+        temperature: float = 0,
+        seed: int | None = 0,
+        context_tokens: int = 4096,
+        timeout: float = 180.0,
+        base_url: str | None = None,
+    ) -> None:
+        _check_max_tokens(max_tokens)
+        self.name = "ollama:" + model
+        self.model = model
+        self.system = system
+        self.timeout = timeout
+        self.base_url = base_url or ollama_url()
+        self.options = {"temperature": temperature, "seed": seed, "num_predict": max_tokens, "num_ctx": context_tokens}
+        self.options = {key: value for key, value in self.options.items() if value is not None}
+        self.identity: dict = {}
+
+    def prepare(self) -> None:
+        """Check the model is installed and local, note its digest, and load it, so the
+        load time is not counted as the first test's latency."""
+        installed, _ = _request_json(self.base_url + "/api/tags", None, 10)
+        found = next((m for m in installed.get("models", []) if m.get("name") == self.model), None)
+        if found is None:
+            raise ModelError(f"{self.model} is not installed in Ollama. Install it yourself first: ollama pull {self.model}")
+        if found.get("remote_host") or found.get("remote_model") or self.model.endswith("cloud"):
+            raise ModelError(f"{self.model} runs in the cloud. This adapter only runs local models.")
+        version, _ = _request_json(self.base_url + "/api/version", None, 10)
+        self.identity = {
+            "digest": found.get("digest"),
+            "quantization": (found.get("details") or {}).get("quantization_level"),
+            "ollama_version": version.get("version"),
+        }
+        _request_json(
+            self.base_url + "/api/generate",
+            {"model": self.model, "stream": False, "options": {"num_ctx": self.options["num_ctx"]}},
+            self.LOAD_TIMEOUT,
+        )
+
+    def settings(self) -> dict:
+        return {"model": self.model, **self.identity, "system": self.system, "thinking": False, **self.options}
+
+    def ask(self, prompt: str) -> Reply:
+        body, latency = _request_json(self.base_url + "/api/chat", {
+            "model": self.model, "messages": _messages(self.system, prompt), "stream": False,
+            # Hidden reasoning would use up the token limit before the answer starts.
+            "think": False, "options": self.options,
+        }, self.timeout)
+        text = (body.get("message") or {}).get("content")
+        if not isinstance(text, str):
+            raise ModelError("Ollama response has no message.content")
+        return Reply(text, latency, body.get("prompt_eval_count"), body.get("eval_count"), body.get("done_reason"))
+
+    def complete(self, prompt: str) -> str:
+        return self.ask(prompt).text
+
+
+MOCKS = {"mock-good": MockGood, "mock-bad": MockBad, "mock-echo": MockEcho}
+
+
+def get_model(name: str, **options: object) -> Model:
+    """`options` are settings for a real model. None means the adapter's default."""
+    given = {key: value for key, value in options.items() if value is not None}
+    if name in MOCKS:
+        if given:
+            raise ModelError(f"{name} takes no settings, but got {', '.join(sorted(given))}")
+        return MOCKS[name]()
     if name == "llm":
-        return LLMModel()
-    raise ModelError(f"unknown model '{name}'. Choose mock-good, mock-bad, mock-echo or llm")
+        return LLMModel(**given)
+    if name.startswith("ollama:") and name != "ollama:":
+        return OllamaModel(name.removeprefix("ollama:"), **given)
+    raise ModelError(f"unknown model '{name}'. Choose mock-good, mock-bad, mock-echo, llm or ollama:<installed name>")

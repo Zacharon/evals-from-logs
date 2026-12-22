@@ -11,3 +11,7 @@ class InputError(EvalsError):
 
 class ModelError(EvalsError):
     """A model could not be configured or reached."""
+
+
+class TransientModelError(ModelError):
+    """A model request failed in a way that may pass: worth asking again."""

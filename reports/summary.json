@@ -623,6 +623,8 @@
    "mock-good": {
     "suite": "synthetic_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "3835a260922febca9f8109b0b9e4df2fa892abaefbb27b13c1c9fdaf3df4c935",
+    "grading_version": 1,
     "model": "mock-good",
     "tests": 43,
     "skipped_rejected": 0,
@@ -638,6 +640,8 @@
    "mock-bad": {
     "suite": "synthetic_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "3835a260922febca9f8109b0b9e4df2fa892abaefbb27b13c1c9fdaf3df4c935",
+    "grading_version": 1,
     "model": "mock-bad",
     "tests": 43,
     "skipped_rejected": 0,
@@ -655,6 +659,8 @@
    "mock-echo": {
     "suite": "synthetic_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "3835a260922febca9f8109b0b9e4df2fa892abaefbb27b13c1c9fdaf3df4c935",
+    "grading_version": 1,
     "model": "mock-echo",
     "tests": 43,
     "skipped_rejected": 0,
@@ -673,6 +679,8 @@
    "mock-good": {
     "suite": "handwritten-baseline",
     "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+    "suite_fingerprint": "572b7ad6904ec95ea7eb9cba1b7c74dc3bf52f8547a056b64afb38c7c37a7e47",
+    "grading_version": 1,
     "model": "mock-good",
     "tests": 25,
     "skipped_rejected": 0,
@@ -688,6 +696,8 @@
    "mock-bad": {
     "suite": "handwritten-baseline",
     "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+    "suite_fingerprint": "572b7ad6904ec95ea7eb9cba1b7c74dc3bf52f8547a056b64afb38c7c37a7e47",
+    "grading_version": 1,
     "model": "mock-bad",
     "tests": 25,
     "skipped_rejected": 0,
@@ -704,6 +714,8 @@
    "mock-echo": {
     "suite": "handwritten-baseline",
     "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+    "suite_fingerprint": "572b7ad6904ec95ea7eb9cba1b7c74dc3bf52f8547a056b64afb38c7c37a7e47",
+    "grading_version": 1,
     "model": "mock-echo",
     "tests": 25,
     "skipped_rejected": 0,
@@ -824,6 +836,8 @@
    "mock-good": {
     "suite": "sibling_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "f52c940995629b6cfe4a67a8b4b9db8fd32cdf7f9814b033090aa08a4a87aaa5",
+    "grading_version": 1,
     "model": "mock-good",
     "tests": 25,
     "skipped_rejected": 0,
@@ -840,6 +854,8 @@
    "mock-bad": {
     "suite": "sibling_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "f52c940995629b6cfe4a67a8b4b9db8fd32cdf7f9814b033090aa08a4a87aaa5",
+    "grading_version": 1,
     "model": "mock-bad",
     "tests": 25,
     "skipped_rejected": 0,
@@ -857,6 +873,8 @@
    "mock-echo": {
     "suite": "sibling_logs",
     "suite_status": "DRAFT - needs human review",
+    "suite_fingerprint": "f52c940995629b6cfe4a67a8b4b9db8fd32cdf7f9814b033090aa08a4a87aaa5",
+    "grading_version": 1,
     "model": "mock-echo",
     "tests": 25,
     "skipped_rejected": 0,

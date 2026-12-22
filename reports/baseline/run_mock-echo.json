@@ -1,6 +1,8 @@
 {
  "suite": "handwritten-baseline",
  "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+ "suite_fingerprint": "572b7ad6904ec95ea7eb9cba1b7c74dc3bf52f8547a056b64afb38c7c37a7e47",
+ "grading_version": 1,
  "model": "mock-echo",
  "tests": 25,
  "skipped_rejected": 0,

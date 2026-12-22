@@ -1,6 +1,8 @@
 {
  "suite": "synthetic_logs",
  "suite_status": "DRAFT - needs human review",
+ "suite_fingerprint": "3835a260922febca9f8109b0b9e4df2fa892abaefbb27b13c1c9fdaf3df4c935",
+ "grading_version": 1,
  "model": "mock-good",
  "tests": 43,
  "skipped_rejected": 0,

@@ -2,18 +2,105 @@
 
 from __future__ import annotations
 
-README_START = "<!-- numbers:start (written by demo.py, do not edit by hand) -->"
-README_END = "<!-- numbers:end -->"
+NUMBERS_START = "<!-- numbers:start (written by demo.py, do not edit by hand) -->"
+NUMBERS_END = "<!-- numbers:end -->"
 
 
 def pct(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
-def render_gate(result: dict) -> str:
-    """Show the compared rates and the regression decision."""
-    verdict = "PASS" if result["ok"] else "FAIL"
-    return f"Gate {verdict}: baseline {pct(result['baseline'])}, current {pct(result['current'])}"
+def points(value: float) -> str:
+    return f"{value * 100:+.1f} points"
+
+
+def p_text(p: float) -> str:
+    return "p under 0.0001" if p < 0.0001 else f"p = {p:.4f}".rstrip("0").rstrip(".")
+
+
+def _usage_rows(baseline: dict, current: dict) -> list[tuple[str, str, str]]:
+    """Latency and tokens side by side, for the numbers either run recorded."""
+    def cell(usage: dict, key: str, stat: str, unit: str) -> str:
+        if key not in usage:
+            return "not recorded"
+        value = usage[key][stat]
+        return f"{value / 1000:.1f} s" if unit == "s" else f"{value:,.0f}"
+
+    rows = []
+    for label, key, stat, unit in (
+        ("Latency per reply, median", "latency_ms", "p50", "s"), ("Latency per reply, 95th percentile", "latency_ms", "p95", "s"),
+        ("Output tokens per reply, median", "output_tokens", "p50", ""), ("Output tokens, total", "output_tokens", "total", ""),
+        ("Prompt tokens, total", "prompt_tokens", "total", ""),
+    ):
+        if key in baseline["usage"] or key in current["usage"]:
+            rows.append((label, cell(baseline["usage"], key, stat, unit), cell(current["usage"], key, stat, unit)))
+    return rows
+
+
+def _gate_facts(result: dict) -> list[str]:
+    low, high = result["difference_95"]
+    must = result["must_pass"]
+    facts = [
+        f"Change in pass rate: {points(result['difference'])} (95% interval {points(low)} to {points(high)}, exact McNemar {p_text(result['p_value'])})",
+        f"Newly failing {len(result['newly_failing'])}, newly passing {len(result['newly_passing'])}, "
+        f"unchanged {result['unchanged']['passing'] + result['unchanged']['failing']} "
+        f"({result['unchanged']['passing']} passing, {result['unchanged']['failing']} failing)",
+    ]
+    if must["tests"]:
+        facts.append(f"Must-pass tests: {must['tests']}, newly failing {len(must['newly_failing'])}, failing in both runs {len(must['failing_in_both'])}")
+    if result["settings_changed"]:
+        facts.append("Settings that differ: " + ", ".join(result["settings_changed"]))
+    return facts
+
+
+def render_gate(result: dict, max_rows: int = 20) -> str:
+    base, now = result["baseline"], result["current"]
+    lines = [
+        f"Gate {'PASS' if result['ok'] else 'BLOCKED'}: {result['verdict']}",
+        f"  why: {result['reason']}",
+        *(f"  blocked because {reason}" for reason in result["blocked_by"]),
+        f"  baseline {base['model']}: {base['passed']} of {base['tests']} ({pct(base['pass_rate'])})",
+        f"  current  {now['model']}: {now['passed']} of {now['tests']} ({pct(now['pass_rate'])})",
+        *(f"  {fact}" for fact in _gate_facts(result)),
+        *(f"  {label}: {old} -> {new}" for label, old, new in _usage_rows(base, now)),
+    ]
+    for title, items in (
+        ("newly failing", [f"{row['id']} ({', '.join(row['failed_checks'])})" for row in result["newly_failing"]]),
+        ("newly passing", result["newly_passing"]),
+    ):
+        if items:
+            more = f", and {len(items) - max_rows} more (see --json)" if len(items) > max_rows else ""
+            lines.append(f"  {title}: {', '.join(items[:max_rows])}{more}")
+    return "\n".join(lines)
+
+
+def gate_markdown(result: dict, max_rows: int = 20) -> str:
+    """A short section for a CI job summary."""
+    base, now = result["baseline"], result["current"]
+    lines = [
+        f"## Eval gate: {'PASS' if result['ok'] else 'BLOCKED'}, {result['verdict']}",
+        "",
+        f"{result['reason'].capitalize()}." + "".join(f" **Blocked because {reason}.**" for reason in result["blocked_by"]),
+        "",
+        f"| | Baseline: {_cell(base['model'])} | Current: {_cell(now['model'])} |",
+        "|---|---|---|",
+        f"| Tests passed | {base['passed']} of {base['tests']} ({pct(base['pass_rate'])}) | {now['passed']} of {now['tests']} ({pct(now['pass_rate'])}) |",
+        *(f"| {label} | {old} | {new} |" for label, old, new in _usage_rows(base, now)),
+        "",
+        *(f"- {fact}" for fact in _gate_facts(result)),
+        "",
+    ]
+    if result["newly_failing"]:
+        lines += ["| Newly failing | Failed checks |", "|---|---|"]
+        lines += [f"| {_cell(row['id'])} | {', '.join(row['failed_checks'])} |" for row in result["newly_failing"][:max_rows]]
+        if len(result["newly_failing"]) > max_rows:
+            lines.append(f"| and {len(result['newly_failing']) - max_rows} more | |")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def _cell(text: object) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ")
 
 
 def render_review(result: dict) -> str:
@@ -45,20 +132,34 @@ def render_mine(result: dict) -> str:
 def render_run(result: dict, max_failures: int = 10) -> str:
     lines = [
         f"Suite {result['suite']} on model {result['model']}",
-        f"  passed {result['passed']} of {result['tests']} ({pct(result['pass_rate'])})",
+        f"  passed {result['passed']} of {result['tests'] - result['errors']} ({pct(result['pass_rate'])})",
         f"  traffic-weighted pass rate: {pct(result['traffic_weighted_pass_rate'])}",
         f"  errors: {result['errors']}",
         f"  failed checks: {result['failed_checks'] or 'none'}",
     ]
+    usage = result.get("usage") or {}
+    if "latency_ms" in usage:
+        lines.append(f"  latency per reply: median {usage['latency_ms']['p50'] / 1000:.1f} s, 95th percentile {usage['latency_ms']['p95'] / 1000:.1f} s")
+    if "output_tokens" in usage:
+        lines.append(
+            f"  tokens: {usage.get('prompt_tokens', {}).get('total', 0):,.0f} in, {usage['output_tokens']['total']:,.0f} out; "
+            f"{usage['cut_off_at_token_limit']} replies cut off at the token limit"
+        )
+    if result.get("sample"):
+        lines.insert(1, f"  fixed random sample: {result['sample']['tests']} of {result['sample']['of']} tests, seed {result['sample']['seed']}")
     if result.get("skipped_held_back"):
         lines.insert(2, f"  skipped {result['skipped_held_back']} held back as too weak; they are not in the totals above")
     if result.get("skipped_rejected"):
         lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
-    failed = [r for r in result["results"] if not r["passed"]]
+    errors = [r for r in result["results"] if "error" in r]
+    if errors:
+        lines.append("  INCOMPLETE: errors are not counted as passes or fails. Add --resume to ask only those tests again.")
+        lines += [f"    {row['id']}: {row['error']}" for row in errors[:max_failures]]
+    failed = [r for r in result["results"] if r["passed"] is False]
     if failed:
         lines.append(f"  first failures (up to {max_failures}):")
         for row in failed[:max_failures]:
-            reasons = row.get("error") or ", ".join(c["check"] for c in row["checks"] if not c["passed"])
+            reasons = ", ".join(c["check"] for c in row["checks"] if not c["passed"])
             lines.append(f"    {row['id']}: {reasons}")
     if result["suite_status"].startswith("DRAFT"):
         lines.append("Rubrics are DRAFTS, so this score is provisional.")
@@ -236,8 +337,8 @@ def render_sibling(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def readme_block(summary: dict) -> str:
-    """The README's numbers table. demo.py writes it, and a test checks it is current."""
+def numbers_block(summary: dict) -> str:
+    """The numbers table in docs/SYNTHETIC_RESULTS.md. demo.py writes it, and a test checks it is current."""
     s = summary["synthetic"]
     cov = s["coverage"]
     nc = s["negative_controls"]

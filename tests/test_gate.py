@@ -1,4 +1,4 @@
-"""Regression gates reject incompatible or invalid evidence, in both CLI views."""
+"""The gate pairs two runs test by test, says how sure it is, and refuses bad comparisons."""
 
 import json
 from pathlib import Path
@@ -6,63 +6,189 @@ from pathlib import Path
 import pytest
 
 from evals_from_logs.cli import main
+from evals_from_logs.gate import bootstrap_interval, compare, decide, mcnemar_p
 
 
-def write_run(path: Path, rate: float = 1.0, **changes) -> Path:
-    run = {"suite": "test", "tests": 1, "results": [{"id": "one"}], "pass_rate": rate}
-    run.update(changes)
-    path.write_text(json.dumps(run), encoding="utf-8")
-    return path
+def make_run(verdicts: str, **changes) -> dict:
+    """One letter per test: P passed, F failed."""
+    run = {
+        "suite": "test", "suite_fingerprint": "abc", "grading_version": 1, "model": "m",
+        "results": [
+            {"id": f"t{i}", "passed": letter == "P", "checks": [{"check": "must_mention", "passed": letter == "P"}]}
+            for i, letter in enumerate(verdicts)
+        ],
+    }
+    return {**run, **changes}
 
 
-@pytest.mark.parametrize("as_json", [False, True])
-@pytest.mark.parametrize("baseline,current,exit_code", [(1.0, 0.0, 1), (0.5, 0.5, 0), (0.0, 1.0, 0)])
-def test_gate_lower_equal_and_improved_rates(tmp_path, capsys, as_json, baseline, current, exit_code):
-    base = write_run(tmp_path / "base.json", baseline)
-    now = write_run(tmp_path / "now.json", current)
-    args = ["gate", "--baseline", str(base), "--current", str(now)]
-    if as_json:
-        args.append("--json")
-    assert main(args) == exit_code
-    output = capsys.readouterr().out
-    if as_json:
-        assert json.loads(output) == {"ok": exit_code == 0, "baseline": baseline, "current": current}
-    else:
-        assert f"Gate {'PASS' if exit_code == 0 else 'FAIL'}" in output
-        assert f"baseline {baseline * 100:.1f}%, current {current * 100:.1f}%" in output
+def write(path: Path, content) -> str:
+    path.write_text(content if isinstance(content, str) else json.dumps(content), encoding="utf-8")
+    return str(path)
 
 
-@pytest.mark.parametrize("changes", [{"suite": "other"}, {"results": [{"id": "other"}]}])
-def test_gate_rejects_mismatched_identity(tmp_path, capsys, changes):
-    base = write_run(tmp_path / "base.json")
-    now = write_run(tmp_path / "now.json", **changes)
-    assert main(["gate", "--baseline", str(base), "--current", str(now)]) == 1
-    assert "suite/test identities differ" in capsys.readouterr().err
+def run_gate(tmp_path, before, after, *extra) -> int:
+    return main(["gate", "--baseline", write(tmp_path / "a.json", before), "--current", write(tmp_path / "b.json", after), *extra])
 
 
-@pytest.mark.parametrize("content", [None, "{", "[]", '{"pass_rate": 0}',
-    '{"suite":"test","tests":1,"results":[null],"pass_rate":0}'])
-@pytest.mark.parametrize("side", ["baseline", "current"])
-def test_gate_refuses_missing_or_malformed_file(tmp_path, capsys, content, side):
-    good = write_run(tmp_path / "good.json")
-    bad = tmp_path / "bad.json"
-    if content is not None:
-        bad.write_text(content, encoding="utf-8")
-    base, now = (bad, good) if side == "baseline" else (good, bad)
-    assert main(["gate", "--baseline", str(base), "--current", str(now), "--json"]) == 1
-    result = json.loads(capsys.readouterr().out)
-    assert result["ok"] is False
-    assert result["error"]
+# ---- the comparison
 
 
-@pytest.mark.parametrize("changes", [
-    {"tests": 0, "results": []}, {"results": []}, {"tests": 2},
-    {"pass_rate": -0.1}, {"pass_rate": 1.1}, {"pass_rate": float("nan")},
-    {"pass_rate": float("inf")}, {"pass_rate": True},
-    {"pass_rate": 10 ** 400},
+def test_equal_pass_rates_do_not_hide_what_broke():
+    """The old gate compared two rates. These are both 50%, and every test changed."""
+    result = compare(make_run("PPPPPFFFFF"), make_run("FFFFFPPPPP"))
+    assert result["baseline"]["pass_rate"] == result["current"]["pass_rate"] == 0.5
+    assert [row["id"] for row in result["newly_failing"]] == ["t0", "t1", "t2", "t3", "t4"]
+    assert result["newly_failing"][0]["failed_checks"] == ["must_mention"]
+    assert result["newly_passing"] == ["t5", "t6", "t7", "t8", "t9"]
+    assert result["verdict"] == "no clear difference" and result["ok"]
+
+
+def test_results_are_paired_by_id_not_by_position():
+    after = make_run("PF")
+    after["results"].reverse()
+    result = compare(make_run("PF"), after)
+    assert result["newly_failing"] == [] and result["newly_passing"] == []
+    assert result["unchanged"] == {"passing": 1, "failing": 1}
+
+
+@pytest.mark.parametrize("broke,fixed,p", [(0, 0, 1.0), (0, 5, 0.0625), (6, 0, 0.03125), (1, 9, 0.021484375), (5, 5, 1.0), (3, 12, 0.03515625)])
+def test_mcnemar_matches_hand_computed_binomial_tails(broke, fixed, p):
+    assert mcnemar_p(broke, fixed) == mcnemar_p(fixed, broke) == p
+
+
+def test_a_tiny_p_value_is_not_reported_as_zero(tmp_path, capsys):
+    """22 broke and 1 fixed gives p = 0.0000057. Rounded to 4 places it used to print "p = 0.0"."""
+    before, after = make_run("P" * 22 + "F" + "P" * 7), make_run("F" * 22 + "P" + "P" * 7)
+    assert compare(before, after)["p_value"] == 5.722e-06
+    assert run_gate(tmp_path, before, after) == 1
+    assert "p under 0.0001" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("broke,fixed,verdict", [
+    (0, 0, "no clear difference"), (5, 0, "can't tell"), (0, 5, "can't tell"),
+    (6, 0, "worse"), (0, 6, "better"), (5, 1, "no clear difference"), (12, 3, "worse"), (3, 12, "better"),
 ])
-def test_gate_refuses_empty_or_invalid_run(tmp_path, capsys, changes):
-    base = write_run(tmp_path / "base.json")
-    now = write_run(tmp_path / "now.json", **changes)
-    assert main(["gate", "--baseline", str(base), "--current", str(now)]) == 1
-    assert "error:" in capsys.readouterr().err
+def test_verdicts(broke, fixed, verdict):
+    assert decide(broke, fixed)[0] == verdict
+
+
+def test_interval_is_paired_repeatable_and_covers_the_difference():
+    differences = [1] * 12 + [-1] * 3 + [0] * 85
+    low, high = bootstrap_interval(differences)
+    assert 0 < low < 0.09 < high
+    # The textbook standard error of a paired difference gives nearly the same width.
+    # Treating the runs as two separate samples of 100 would be about twice as wide.
+    error = ((15 / 100 - 0.09**2) / 100) ** 0.5
+    assert high - low == pytest.approx(2 * 1.96 * error, rel=0.1)
+    # Verdicts only give -1, 0 or 1, which can hide a random seed by rounding. A wide spread cannot.
+    assert bootstrap_interval(list(range(50))) == bootstrap_interval(list(range(50)))
+
+
+# ---- the decision, through the command line
+
+
+def test_a_worse_run_is_blocked_and_the_broken_tests_are_named(tmp_path, capsys):
+    assert run_gate(tmp_path, make_run("P" * 10), make_run("F" * 6 + "P" * 4)) == 1
+    out = capsys.readouterr().out
+    assert "Gate BLOCKED: worse" in out and "t0 (must_mention)" in out
+
+
+@pytest.mark.parametrize("before,after,verdict", [
+    ("F" * 6 + "P" * 4, "P" * 10, "better"), ("PF" * 5, "PF" * 5, "no clear difference"), ("PPPP", "FPPP", "can't tell"),
+])
+def test_other_verdicts_pass(tmp_path, capsys, before, after, verdict):
+    assert run_gate(tmp_path, make_run(before), make_run(after), "--json") == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["ok"] is True and result["verdict"] == verdict
+
+
+def test_one_must_pass_failure_blocks_even_when_the_run_is_better(tmp_path, capsys):
+    critical = write(tmp_path / "critical.txt", "# must never break\nt0  # refunds\n\nt1\n")
+    before, after = make_run("PF" + "F" * 8), make_run("FF" + "P" * 8)
+    assert run_gate(tmp_path, before, after) == 0
+    capsys.readouterr()
+    assert run_gate(tmp_path, before, after, "--must-pass", critical, "--json") == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["verdict"] == "better" and result["ok"] is False
+    # t1 already failed before the change, so the change is not to blame. It is still shown.
+    assert result["must_pass"] == {"tests": 2, "newly_failing": ["t0"], "failing_in_both": ["t1"]}
+
+
+def test_a_typo_in_the_must_pass_list_is_refused(tmp_path, capsys):
+    critical = write(tmp_path / "critical.txt", "t0\nt99\n")
+    assert run_gate(tmp_path, make_run("PP"), make_run("PP"), "--must-pass", critical) == 2
+    assert "t99" in capsys.readouterr().err
+
+
+def test_a_settings_change_is_named(tmp_path, capsys):
+    before = make_run("PP", settings={"model": "m", "system": None, "seed": 0})
+    after = make_run("PP", settings={"model": "m", "system": "Be brief.", "seed": 0})
+    assert run_gate(tmp_path, before, after) == 0
+    assert "Settings that differ: system" in capsys.readouterr().out
+
+
+def test_latency_and_tokens_are_shown_side_by_side(tmp_path, capsys):
+    def usage(ms, tokens):
+        return {"latency_ms": {"p50": ms, "p95": ms * 2, "total": 0}, "output_tokens": {"p50": tokens, "p95": tokens, "total": tokens * 2}}
+
+    assert run_gate(tmp_path, make_run("PP", usage=usage(1500, 80)), make_run("PP", usage=usage(3000, 200))) == 0
+    out = capsys.readouterr().out
+    assert "Latency per reply, 95th percentile: 3.0 s -> 6.0 s" in out and "Output tokens, total: 160 -> 400" in out
+
+
+# ---- the job summary
+
+
+def test_markdown_is_appended_and_survives_an_awkward_model_name(tmp_path):
+    summary = tmp_path / "summary.md"
+    summary.write_text("earlier step\n", encoding="utf-8")
+    assert run_gate(tmp_path, make_run("P" * 8, model="a|b"), make_run("F" * 8), "--markdown", str(summary)) == 1
+    text = summary.read_text(encoding="utf-8")
+    assert text.startswith("earlier step\n") and "## Eval gate: BLOCKED, worse" in text
+    assert "| t0 | must_mention |" in text and "a\\|b" in text
+
+
+def test_a_refusal_also_reaches_the_job_summary(tmp_path):
+    summary = tmp_path / "summary.md"
+    assert run_gate(tmp_path, make_run("P"), make_run("P", grading_version=2), "--markdown", str(summary)) == 2
+    assert "CANNOT COMPARE" in summary.read_text(encoding="utf-8")
+
+
+# ---- refusals
+
+
+def old_run():
+    run = make_run("PP")
+    del run["suite_fingerprint"]
+    return run
+
+
+BAD_RUNS = [
+    (make_run("PP", suite_fingerprint="other"), "used different tests"),
+    (make_run("PP", grading_version=2), "different versions of the grader"),
+    (old_run(), "written by an older version"),
+    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t1", "passed": None, "error": "timeout"}]}, "--resume"),
+    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t9", "passed": True}]}, "same tests"),
+    ({**make_run("PP"), "results": [{"id": "t0", "passed": True}, {"id": "t0", "passed": True}]}, "appears twice"),
+    ({**make_run("PP"), "results": [{"id": "t0", "passed": 1}, {"id": "t1", "passed": True}]}, "true or false"),
+    ({**make_run("PP"), "results": [None]}, "string test id"),
+    (make_run(""), "no results"),
+    ("[]", "not a stored run"),
+    ("{", "cannot read"),
+    ("[" * 100_000, "cannot read"),
+]
+
+
+@pytest.mark.parametrize("bad,message", BAD_RUNS)
+@pytest.mark.parametrize("side", ["baseline", "current"])
+def test_runs_that_cannot_be_compared_exit_2_with_a_reason(tmp_path, capsys, bad, message, side):
+    good = make_run("PP")
+    pair = (bad, good) if side == "baseline" else (good, bad)
+    assert run_gate(tmp_path, *pair, "--json") == 2
+    result = json.loads(capsys.readouterr().out)
+    assert result["ok"] is False and message in result["error"]
+
+
+def test_a_missing_file_exits_2(tmp_path, capsys):
+    assert main(["gate", "--baseline", str(tmp_path / "none.json"), "--current", str(tmp_path / "none.json")]) == 2
+    assert "cannot read" in capsys.readouterr().err

@@ -83,7 +83,7 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
             except ValueError as exc:
                 if not skip_invalid:
                     raise InputError(
-                        f"{path.name} line {number}: {exc}. See 'Input schema' in the README, "
+                        f"{path.name} line {number}: {exc}. See 'Input schema' in docs/REFERENCE.md, "
                         "or pass --skip-invalid to skip bad lines."
                     ) from None
                 skipped.append({"file": path.name, "line": number, "reason": str(exc)})

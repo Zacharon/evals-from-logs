@@ -113,7 +113,7 @@ def test_model_errors_are_counted_not_raised():
     suite = {"schema_version": 1, "tests": [{"id": "a", "prompt": "p", "rubric": {"required_behaviour": "answer"}}]}
     result = run_suite(suite, Broken())
     assert result["errors"] == 1 and result["passed"] == 0
-    assert result["failed_checks"] == {"model_error": 1}
+    assert result["failed_checks"] == {} and result["pass_rate"] is None  # nothing was graded
 
 
 def test_unknown_model_is_a_clear_error():
