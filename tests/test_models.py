@@ -3,6 +3,8 @@
 import http.client
 import json
 import threading
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -111,9 +113,24 @@ def test_a_transport_error_does_not_name_the_server():
     assert "private-box" not in str(caught.value) and "team" not in str(caught.value)
 
 
+def test_the_server_name_is_masked_in_any_letter_case(monkeypatch):
+    def refuse(request, timeout):
+        raise urllib.error.URLError("cannot resolve PRIVATE-box.Invalid")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    with pytest.raises(ModelError, match="cannot resolve <host>"):
+        LLMModel(base_url="http://PRIVATE-box.Invalid:9/v1", model="m", api_key="").complete("x")
+
+
+@pytest.mark.parametrize("url", ["http://[::1]:11434/v1", "http://localhost/proxy/@team/v1"])
+def test_an_ordinary_but_unusual_address_is_accepted(url):
+    assert LLMModel(base_url=url, model="m", api_key="").base_url == url
+
+
 @pytest.mark.parametrize("url", [
     "http://user:hunter2@localhost/v1", "http://localhost/v1?key=hunter2", "localhost:11434/v1",
     "ftp://localhost/v1", "http:///v1", "http://localhost:hunter2/v1",
+    "http://localhost/v1?", "http://localhost/v1#",
 ])
 def test_an_address_with_a_secret_or_no_host_is_refused_without_repeating_it(url):
     with pytest.raises(ModelError) as caught:

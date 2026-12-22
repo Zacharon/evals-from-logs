@@ -1,6 +1,8 @@
 # The gate: when it blocks a change, and why
 
-`gate` takes two stored runs of the same tests, one from before a change and one from after. It answers one question: did this change make the model worse, or is it only different?
+`gate` takes two stored runs of the same tests, one from before a change and one from after. It answers one question: did this change make the model do worse on these tests, or is it only different?
+
+"Worse" here always means that fewer of these tests pass. It is a statement about correct answers only as far as the tests are, and drafts that nobody has reviewed look for words, not truth. Read some of the broken tests before you call the model worse.
 
 ```
 python -m evals_from_logs gate --baseline before.json --current after.json --must-pass critical.txt
@@ -74,8 +76,12 @@ It exits 2, and says what to do, when:
 - the runs were graded by different versions of the grader
 - either file was written before runs carried a fingerprint
 - either run has a test with a model error, so it is not finished
-- a verdict disagrees with its own checks, a total disagrees with the results, or a key appears twice in one object
-- the must-pass list names a test that is not in the runs, or names none at all, since either would protect nothing
+- a verdict disagrees with its own checks, a check has no name, a total or the pass rate disagrees with the results, or a key appears twice in one object
+- the settings, times or token counts are not in the form the report prints
+- the must-pass list names a test that is not in the runs, names none at all, or `--must-pass` is empty (an unset variable in a script), since each would protect nothing
+- the summary file cannot be written
+
+Exit code 1 only ever means "blocked". An unexpected crash prints its traceback and exits 2 as well.
 
 The check for contradictions catches a file that was cut short, merged badly or edited in one place. It is not proof against a careful forgery. `scripts.compare_models` shows the stronger check: it grades every stored reply again.
 

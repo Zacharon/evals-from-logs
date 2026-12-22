@@ -1,25 +1,25 @@
 # evals-from-logs
 
-Turn chat logs into tests for an AI model, then find out whether a change made the model better, worse or just different. A worse one fails CI.
+Turn chat logs into tests for an AI model, then find out whether a change made it do better or worse on them, or just different. Worse fails CI.
 
-**The problem.** You swap a model or edit a prompt and the pass rate moves from 71% to 69%. Did something break, or is that noise? And do the tests mean anything?
+**The problem.** You swap a model or edit a prompt and the pass rate moves from 71% to 69%. Did something break, or is that noise?
 
 An AI agent wrote the code, the tests and the reviews under the owner's direction; [DIRECTION.md](DIRECTION.md) has the decisions and mistakes. Generated logs appear only where a page says **SYNTHETIC**.
 
 **The result.** Four pairs of runs with real local models, on 60 tests drafted from public conversations. The gate blocked the two real changes and stayed quiet when nothing had changed:
 
 <!-- models:start (written by scripts.build_public_demo) -->
-| What changed | Tests passed | Broke / fixed | Chance alone | Gate says | Median time per reply |
+| What changed | Tests passed | Broke / fixed | p-value (exact McNemar) | Gate says | Median time per reply |
 |---|---|---|---|---|---|
-| Swap gemma2:2b for the smaller qwen3:0.6b | 78.3% to 58.3% | 17 / 5 | p = 0.0169 | **Worse**, blocked | 17.4 s to 6.0 s |
-| Tell gemma2:2b to "Answer in one short sentence." | 78.3% to 43.3% | 22 / 1 | p under 0.0001 | **Worse**, blocked | 17.4 s to 2.5 s |
+| Swap gemma2:2b for the smaller qwen3:0.6b | 78.3% to 58.3% | 17 / 5 | p = 0.0169 | **Worse on these tests**, blocked | 17.4 s to 6.0 s |
+| Tell gemma2:2b to "Answer in one short sentence." | 78.3% to 43.3% | 22 / 1 | p under 0.0001 | **Worse on these tests**, blocked | 17.4 s to 2.5 s |
 | Nothing: qwen3:0.6b run twice | 58.3% to 58.3% | 0 / 0 | p = 1 | **No clear difference**, passes | 6.0 s to 5.6 s |
 | Nothing: qwen3:0.6b twice with random sampling on | 63.3% to 60.0% | 6 / 4 | p = 0.7539 | **No clear difference**, passes | 6.0 s to 5.9 s |
 <!-- models:end -->
 
 "Broke" is a test that passed before and fails now. The last row fell 3.3 points with nothing changed but the random sampling; a gate that compares two pass rates would have blocked it. The predictions were [written first](docs/MODEL_COMPARISON_PLAN.md).
 
-**Read the second row with care.** An AI agent, not a person, read 15 of the failed one-sentence replies. Seven were bad. Eight were fine, such as "A carbon atom has 6 protons", but missed the words the test looks for. So the change did hurt, and the tests overstate how much. In a blind read of 20 pairs the agent also preferred gemma2:2b, but 7 of 18 bad replies had passed. [Full comparison](docs/MODEL_COMPARISON.md).
+**"Worse" means worse on these tests.** An AI agent, not a person, read 15 of the failed one-sentence replies. Seven were bad. Eight were fine, such as "A carbon atom has 6 protons", but missed the words the test looks for. So the change did hurt, and the tests overstate how much. In a blind read of 20 pairs the agent also preferred gemma2:2b, but 7 of 18 bad replies had passed. [Full comparison](docs/MODEL_COMPARISON.md).
 
 See the result on one page: [hosted](https://Zacharon.github.io/evals-from-logs/), or open `docs/index.html`.
 
@@ -64,15 +64,15 @@ If a run is cut off, repeat the command with `--resume`.
     --must-pass evals/critical.txt --markdown "$GITHUB_STEP_SUMMARY"
 ```
 
-`--model llm` talks to any chat-completions server; set `LLM_BASE_URL`, `LLM_MODEL` and, if needed, `LLM_API_KEY`. Commit a baseline run and replace it only when you accept a change. This repository's own [CI](.github/workflows/ci.yml) runs the gate on committed replies: the same model twice and a better model must pass, and a regression must be blocked.
+`--model llm` talks to any chat-completions server; set `LLM_BASE_URL`, `LLM_MODEL` and, if needed, `LLM_API_KEY`. Commit a baseline run and replace it only when you accept a change. This repository's own [CI](.github/workflows/ci.yml) runs the gate on committed replies: two repeats and an improvement must pass, and a regression must be blocked.
 
 ## Are the tests any good?
 
-Better than they were, and not good enough to trust alone. In the first version, a reply that only repeated the question passed half of the public tests. Now 32 of 169 drafts are held back as too weak, and of the 137 that count:
+Better than they were, but not to be trusted alone. In the first version, a reply that only repeated the question passed half of the public tests. Now 32 of 169 drafts are held back as too weak, and of the 137 that count:
 
 - a repeated question passes none, by construction: a draft that passes one is held back
-- a human answer to a different question, three tried per test, passes 3.6%
-- a good human answer passes only 73.7%
+- a human answer to a different question passes 3.6%
+- another person's answer to the same question, not checked for correctness, passes only 73.7%
 
 So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the method and the cost.
 
@@ -82,7 +82,7 @@ So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the
 - **Small models, small sample.** 60 of the 137 tests, on one desktop, with most replies cut off at 256 tokens. A true drop of 10 points would be missed about half the time or more. No hosted model was tested.
 - **No production traffic.** The data is 300 crowdsourced conversations ([source and license](data/public/provenance.json)). Coverage is scored only on [SYNTHETIC logs](docs/SYNTHETIC_RESULTS.md).
 - **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them.
-- **Hundreds of records, English only.** It will not scale to millions.
+- **Hundreds of records, English only.**
 
 ## More
 

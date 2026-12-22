@@ -60,17 +60,18 @@ def test_each_row_says_what_the_gate_decided(folder):
     assert (short["verdict"], short["ok"]) == ("can't tell", True)
     assert same["ok"] and warm["ok"] and same["newly_failing"] == []
     first = compare_models.table([swap]).splitlines()[-1]
-    assert "90.0% to 40.0% | 10 / 0 | p = 0.002 | **Worse**, blocked | 1.5 s to 1.5 s" in first
+    assert "90.0% to 40.0% | 10 / 0 | p = 0.002 | **Worse on these tests**, blocked | 1.5 s to 1.5 s" in first
 
 
 def edit_verdict(run):
-    """A forgery that agrees with itself: verdict, checks and total all changed. Only grading
+    """A forgery that agrees with itself: verdict, checks and totals all changed. Only grading
     the stored reply again can catch it."""
     row = run["results"][0]
     row["passed"] = not row["passed"]
     for check in row["checks"]:
         check["passed"] = row["passed"]
     run["passed"] += 1 if row["passed"] else -1
+    run["pass_rate"] = round(run["passed"] / run["tests"], 4)
 
 
 def other_suite(run):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 
 from .errors import EvalsError, InputError
@@ -158,11 +159,17 @@ def main(argv: list[str] | None = None) -> int:
     handler, render = COMMANDS[args.command]
     try:
         result = handler(args)
+        text = json.dumps(result, indent=1) if args.json else render(result)
     except EvalsError as exc:
         if args.json:
             print(json.dumps({"ok": False, "error": str(exc)}))
         else:
             print(f"error: {exc}", file=sys.stderr)
         return 2 if args.command == "gate" else 1  # so CI can tell "worse" from "could not compare"
-    print(json.dumps(result, indent=1) if args.json else render(result))
+    except Exception:
+        if args.command != "gate":
+            raise
+        traceback.print_exc()  # a crash exits 1 by default, which would read as "worse"
+        return 2
+    print(text)
     return 1 if result.get("ok") is False else 0

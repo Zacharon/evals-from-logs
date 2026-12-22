@@ -44,7 +44,7 @@ def load_run(path: Path) -> dict:
         raise InputError(f"{path}: each result needs a string test id")
     if len({row["id"] for row in rows}) != len(rows):
         raise InputError(f"{path}: a test id appears twice")
-    if not isinstance(run.get("suite_fingerprint"), str) or "grading_version" not in run:
+    if not isinstance(run.get("suite_fingerprint"), str) or type(run.get("grading_version")) is not int:
         raise InputError(
             f"{path}: this run does not say which suite content or grading version it used, so it may not be "
             "comparable. It was written by an older version. Run the suite again to get a file the gate can use."
@@ -58,6 +58,7 @@ def load_run(path: Path) -> dict:
     if any(type(row.get("passed")) is not bool for row in rows):
         raise InputError(f"{path}: each result needs a true or false 'passed'")
     _check_adds_up(path, run)
+    _check_extras(path, run)
     return run
 
 
@@ -72,6 +73,8 @@ def _check_adds_up(path: Path, run: dict) -> None:
             or row["passed"] != all(check["passed"] for check in checks)
         ):
             raise InputError(f"{path}: {row['id']}: 'passed' does not match its own checks, so the file was changed or damaged")
+        if any(not isinstance(check.get("check"), str) for check in checks):
+            raise InputError(f"{path}: {row['id']}: a check has no name, so the file was changed or damaged")
     declared = {key: (run.get(key), found) for key, found in (
         ("tests", len(rows)), ("passed", sum(row["passed"] for row in rows)), ("errors", 0),
     )}
@@ -80,13 +83,29 @@ def _check_adds_up(path: Path, run: dict) -> None:
     for key, (said, found) in declared.items():
         if type(said) is not int or said != found:
             raise InputError(f"{path}: the file says {key}: {said}, but its results give {found}, so it was changed or damaged")
+    rate = round(declared["passed"][1] / len(rows), 4)
+    if run.get("pass_rate", rate) != rate:
+        raise InputError(f"{path}: the file says pass_rate: {run['pass_rate']}, but its results give {rate}, so it was changed or damaged")
+
+
+def _check_extras(path: Path, run: dict) -> None:
+    """Settings, times and tokens never decide the verdict, but the report prints them."""
+    for key in ("settings", "usage"):
+        if not isinstance(run.get(key) or {}, dict):
+            raise InputError(f"{path}: '{key}' is not an object, so the file was changed or damaged")
+    usage = run.get("usage") or {}
+    for key, stats in (("latency_ms", ("p50", "p95")), ("output_tokens", ("p50", "total")), ("prompt_tokens", ("total",))):
+        if key in usage and not (
+            isinstance(usage[key], dict) and all(type(usage[key].get(stat)) in {int, float} for stat in stats)
+        ):
+            raise InputError(f"{path}: 'usage' has no usable numbers for {key}, so the file was changed or damaged")
 
 
 def load_must_pass(path: Path, known: set[str]) -> list[str]:
     """Test ids, one per line. '#' starts a comment. An unknown id is an error, because a
     typo here would silently protect nothing."""
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8").split("\n")
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot read must-pass list {path}: {exc}") from None
     ids = [text for line in lines if (text := line.split("#", 1)[0].strip())]
@@ -202,7 +221,9 @@ def gate(args: argparse.Namespace) -> dict:
     try:
         baseline, current = load_run(Path(args.baseline)), load_run(Path(args.current))
         must_pass = None
-        if args.must_pass:
+        if args.must_pass is not None:
+            if not args.must_pass.strip():  # often an unset variable in a CI script
+                raise InputError("--must-pass is empty, so it would protect nothing. Name a file or drop the option.")
             must_pass = load_must_pass(Path(args.must_pass), {row["id"] for row in baseline["results"]})
         result = compare(baseline, current, must_pass)
     except InputError as exc:
@@ -215,5 +236,8 @@ def gate(args: argparse.Namespace) -> dict:
 def _append(path: str | None, text: str) -> None:
     """Append, because that is how a CI job summary file is meant to be written."""
     if path:
-        with Path(path).open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(text)
+        try:
+            with Path(path).open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)
+        except OSError as exc:
+            raise InputError(f"cannot write the summary to {path}: {exc}") from None

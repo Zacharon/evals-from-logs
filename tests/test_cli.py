@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from evals_from_logs.cli import main
+from evals_from_logs.logs import load_logs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -394,3 +395,12 @@ def test_review_and_gate_help_describe_their_arguments(command, expected, capsys
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert expected in out and "print JSON" in out
+
+
+def test_a_message_with_an_unusual_line_break_is_one_line_of_the_log(tmp_path):
+    """JSON may hold U+2028 as it is. str.splitlines() would cut the record in two there."""
+    path = tmp_path / "log.jsonl"
+    record = {"id": "a", "prompt": "first\u2028second", "response": "an answer\x85 with more"}
+    path.write_text(json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
+    records, stats = load_logs([path])
+    assert stats["records"] == 1 and records[0].prompt == "first\u2028second"

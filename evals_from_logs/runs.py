@@ -11,12 +11,13 @@ import hashlib
 import json
 import math
 import os
+import sys
 import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
 
-from .errors import InputError, ModelError, TransientModelError
+from .errors import EvalsError, InputError, ModelError, TransientModelError
 from .models import Model, Reply
 
 ATTEMPTS = 3
@@ -99,6 +100,16 @@ def endpoint_id(model: Model) -> str | None:
     return hashlib.sha256(url.rstrip("/").encode("utf-8")).hexdigest()[:16] if url else None
 
 
+def journal_path(out: Path) -> Path:
+    """Where the finished replies for `out` are kept. Refuses a link that makes the two one
+    file, because removing the journal at the end would then remove the result."""
+    path = out.with_name(out.name + ".partial")
+    same = os.path.normcase(os.path.realpath(out)) == os.path.normcase(os.path.realpath(path))
+    if same or (out.exists() and path.exists() and out.samefile(path)):
+        raise InputError(f"{out.as_posix()} and {path.as_posix()} are the same file through a link. Choose another --out.")
+    return path
+
+
 class Journal:
     """Finished replies on disk, one JSON object per line, under a header that says
     which suite, model and settings they belong to."""
@@ -113,11 +124,15 @@ class Journal:
                 )
             self.replies = self._read(header)
         # Write afresh: a line cut short by a crash must not swallow the next one.
-        write_whole(path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in [header, *self.replies.values()]))
+        try:
+            write_whole(path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in [header, *self.replies.values()]))
+        except OSError as exc:
+            raise EvalsError(f"cannot write {path.as_posix()}: {exc}. No test was asked, and any earlier replies there are kept.") from None
 
     def _read(self, header: dict) -> dict[str, dict]:
         rows = []
-        for line in self.path.read_text(encoding="utf-8", errors="replace").splitlines():
+        # Not splitlines(): it also splits at characters a reply may hold, such as U+2028.
+        for line in self.path.read_text(encoding="utf-8", errors="replace").split("\n"):
             try:
                 rows.append(json.loads(line))
             except json.JSONDecodeError:
@@ -133,12 +148,25 @@ class Journal:
         return {row["id"]: row for row in rows[1:]}
 
     def add(self, row: dict) -> None:
+        try:
+            with self.path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            raise EvalsError(
+                f"could not keep the reply to {row['id']} in {self.path.as_posix()}: {exc}. The {len(self.replies)} replies "
+                "before it are safe there: fix the problem, then add --resume."
+            ) from None
         self.replies[row["id"]] = row
-        with self.path.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def close(self) -> None:
-        self.path.unlink(missing_ok=True)
+        """Called after the result is saved, so a leftover file must not look like a failed run."""
+        try:
+            self.path.unlink(missing_ok=True)
+        except OSError as exc:
+            print(
+                f"note: the result is saved, but {self.path.as_posix()} could not be removed ({exc}). It is safe to delete.",
+                file=sys.stderr,
+            )
 
 
 def collect(
@@ -157,9 +185,7 @@ def collect(
             try:
                 reply, attempts = ask(model, test["prompt"], sleep)
             except ModelError as exc:
-                row = {"id": test["id"], "error": str(exc)}
-                if exc.attempts > 1:
-                    row["attempts"] = exc.attempts
+                row = {"id": test["id"], "error": str(exc), "attempts": exc.attempts}
                 failed_in_a_row += 1
             else:
                 row = {"id": test["id"], "response": reply.text, **reply.usage()}

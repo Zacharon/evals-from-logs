@@ -5,17 +5,17 @@ Real local models on the public tests, compared with the gate. The questions, th
 ## Result
 
 <!-- models:start (written by scripts.build_public_demo) -->
-| What changed | Tests passed | Broke / fixed | Chance alone | Gate says | Median time per reply |
+| What changed | Tests passed | Broke / fixed | p-value (exact McNemar) | Gate says | Median time per reply |
 |---|---|---|---|---|---|
-| Swap gemma2:2b for the smaller qwen3:0.6b | 78.3% to 58.3% | 17 / 5 | p = 0.0169 | **Worse**, blocked | 17.4 s to 6.0 s |
-| Tell gemma2:2b to "Answer in one short sentence." | 78.3% to 43.3% | 22 / 1 | p under 0.0001 | **Worse**, blocked | 17.4 s to 2.5 s |
+| Swap gemma2:2b for the smaller qwen3:0.6b | 78.3% to 58.3% | 17 / 5 | p = 0.0169 | **Worse on these tests**, blocked | 17.4 s to 6.0 s |
+| Tell gemma2:2b to "Answer in one short sentence." | 78.3% to 43.3% | 22 / 1 | p under 0.0001 | **Worse on these tests**, blocked | 17.4 s to 2.5 s |
 | Nothing: qwen3:0.6b run twice | 58.3% to 58.3% | 0 / 0 | p = 1 | **No clear difference**, passes | 6.0 s to 5.6 s |
 | Nothing: qwen3:0.6b twice with random sampling on | 63.3% to 60.0% | 6 / 4 | p = 0.7539 | **No clear difference**, passes | 6.0 s to 5.9 s |
 <!-- models:end -->
 
 `python -m scripts.compare_models` prints this table again from the committed replies in `reports/public/models/`. It grades every reply again and stops if any verdict differs from the stored one.
 
-- **The gate caught both real changes.** Swapping in the smaller model and asking for one-sentence answers were both called worse and blocked.
+- **The gate caught both real changes.** Swapping in the smaller model and asking for one-sentence answers both passed clearly fewer tests, and both were blocked. That is what "worse" means in this table: worse on these tests.
 - **It stayed quiet twice when nothing had changed.** At temperature 0 the repeat gave the same 60 replies, word for word. With random sampling on, 10 verdicts moved and the pass rate fell 3.3 points with nothing else changed. The gate called that no clear difference. This repository's old gate compared two pass rates and blocked any drop, so it would have blocked that one.
 - **The tests are the weak part.** An AI review found that many failed replies were fine, and that many bad replies had passed. Details are below.
 

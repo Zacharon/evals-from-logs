@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Turns chat logs into tests for an AI model, then compares two runs test by test and blocks the change that made it worse.">
+<meta name="description" content="Turns chat logs into tests for an AI model, then compares two runs test by test and blocks a change that breaks more tests than chance explains.">
 <title>Better, or just different? · evals-from-logs</title>
 <style>
   :root {
@@ -88,8 +88,8 @@
   <section aria-labelledby="meaning-title">
     <h2 id="meaning-title">What the gate caught, and what it overstated</h2>
     <p><strong>Luck is not a regression.</strong> In the last row nothing changed, but random sampling moved 10 verdicts and the pass rate fell 3.3 points. A gate that compares two pass rates would have blocked it. This one did not.</p>
-    <p><strong>The smaller model is worse.</strong> An AI agent read 20 random pairs of replies without the model names. It preferred gemma2:2b in 12, qwen3:0.6b in 2, and called 6 a tie. That matches the gate.</p>
-    <p><strong>The short answers are worse, but not by that much.</strong> Of 15 failed one-sentence replies it read, 7 were bad. The other 8 were fine, such as "A carbon atom has 6 protons". The tests look for words that a longer reply would use.</p>
+    <p><strong>The smaller model did worse, and a blind read agrees.</strong> An AI agent read 20 random pairs of replies without the model names. It preferred gemma2:2b in 12, qwen3:0.6b in 2, and called 6 a tie.</p>
+    <p><strong>"Worse" means worse on these tests.</strong> Of 15 failed one-sentence replies it read, 7 were bad. The other 8 were fine, such as "A carbon atom has 6 protons". The tests look for words that a longer reply would use, so they overstate how much the short answers hurt.</p>
     <p><strong>Single verdicts are weaker than the total.</strong> In the 20 pairs, 7 of the 18 bad replies had passed their test. The agent built this tool, so its reading is not independent and is not a human review.</p>
     <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/MODEL_COMPARISON.md">Full results and the AI review of the replies</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/MODEL_COMPARISON_PLAN.md">Predictions written before the runs</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/GATE.md">The blocking rule and what it misses</a></p>
   </section>

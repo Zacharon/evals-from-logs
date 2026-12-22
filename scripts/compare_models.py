@@ -55,7 +55,10 @@ def compare_models(folder: Path = RUNS, suite_path: Path = SUITE) -> list[dict]:
 
 
 def verdict_cell(result: dict) -> str:
-    return f"**{result['verdict'].capitalize()}**, " + ("passes" if result["ok"] else "blocked")
+    words = result["verdict"].capitalize()
+    if result["verdict"] in ("worse", "better"):
+        words += " on these tests"
+    return f"**{words}**, " + ("passes" if result["ok"] else "blocked")
 
 
 def seconds(side: dict) -> str:
@@ -64,7 +67,7 @@ def seconds(side: dict) -> str:
 
 def table(results: list[dict]) -> str:
     lines = [
-        "| What changed | Tests passed | Broke / fixed | Chance alone | Gate says | Median time per reply |",
+        "| What changed | Tests passed | Broke / fixed | p-value (exact McNemar) | Gate says | Median time per reply |",
         "|---|---|---|---|---|---|",
     ]
     for result in results:

@@ -25,7 +25,7 @@ from .rubrics import (
     response_problems,
     word_spread,
 )
-from .runs import Journal, collect, dump_run, endpoint_id, pick_sample, suite_fingerprint, usage_totals
+from .runs import Journal, collect, dump_run, endpoint_id, journal_path, pick_sample, suite_fingerprint, usage_totals
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
@@ -221,7 +221,7 @@ def run_suite(
     journal = None
     if out is not None:
         header = {"suite_fingerprint": fingerprint, "model": model.name, "settings": settings, "endpoint": endpoint_id(model)}
-        journal = Journal(out.with_name(out.name + ".partial"), header, resume)
+        journal = Journal(journal_path(out), header, resume)
     reused = len(journal.replies) if journal else 0
     rows = collect(runnable, model, journal, sleep, progress)
 

@@ -204,7 +204,7 @@ def test_resume_refuses_another_model_or_suite(tmp_path):
 def test_only_errored_tests_are_asked_again(tmp_path):
     out = tmp_path / "run.json"
     first = run_suite(suite_of(4), Scripted({"question 1": [ModelError("bad")]}), out=out)
-    assert first["errors"] == 1
+    assert first["errors"] == 1 and first["results"][1]["attempts"] == 1  # an error always says how often it was tried
     again = Scripted()
     assert run_suite(suite_of(4), again, out=out, resume=True)["errors"] == 0
     assert again.asked == ["question 1"]
@@ -244,7 +244,7 @@ def test_a_crash_while_resuming_keeps_the_finished_replies(tmp_path, monkeypatch
         run_suite(suite_of(4), Scripted({"question 2": [KeyboardInterrupt()]}), out=out)
     before = (tmp_path / "run.json.partial").read_bytes()
     monkeypatch.setattr("os.replace", broken_replace)
-    with pytest.raises(OSError):
+    with pytest.raises(EvalsError, match="No test was asked"):
         run_suite(suite_of(4), Scripted(), out=out, resume=True)
     assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == {"run.json.partial": before}
 
@@ -266,6 +266,87 @@ def test_a_failed_save_keeps_the_replies_and_the_old_file(tmp_path, monkeypatch)
     again = Scripted()
     assert run_suite(suite_of(4), again, out=out, resume=True)["passed"] == 4
     assert again.asked == [] and list(tmp_path.iterdir()) == [out]
+
+
+def link(at: Path, to: Path) -> None:
+    try:
+        at.symlink_to(to)
+    except OSError:
+        pytest.skip("this Windows account may not create links")
+
+
+@pytest.mark.parametrize("at,to", [("run.json", "run.json.partial"), ("run.json.partial", "run.json")])
+def test_a_link_between_the_result_and_its_journal_is_refused_before_any_test(tmp_path, at, to):
+    """Saving would follow the link, and removing the journal would then remove the result."""
+    link(tmp_path / at, tmp_path / to)
+    model = Scripted()
+    with pytest.raises(InputError, match="same file"):
+        run_suite(suite_of(2), model, out=tmp_path / "run.json", resume=True)
+    assert model.asked == []
+
+
+def test_a_hard_link_between_the_result_and_its_journal_is_refused(tmp_path):
+    out = tmp_path / "run.json"
+    out.write_text("the last run", encoding="utf-8")
+    (tmp_path / "run.json.partial").hardlink_to(out)
+    with pytest.raises(InputError, match="same file"):
+        run_suite(suite_of(2), Scripted(), out=out, resume=True)
+    assert out.read_text(encoding="utf-8") == "the last run"
+
+
+def test_a_result_saved_through_an_ordinary_link_is_kept(tmp_path):
+    link(tmp_path / "run.json", tmp_path / "real.json")
+    run_suite(suite_of(2), Scripted(), out=tmp_path / "run.json")
+    assert json.loads((tmp_path / "real.json").read_text(encoding="utf-8"))["passed"] == 2
+
+
+def test_a_reply_with_an_unusual_line_break_survives_a_resume(tmp_path):
+    """str.splitlines() also splits at these, inside a finished reply."""
+    reply = "tea\u2028\u2029\x85\x0b\x0c\x1c\r\ntea"
+
+    class Odd(Scripted):
+        def ask(self, prompt):
+            super().ask(prompt)
+            return Reply(reply)
+
+    out = tmp_path / "run.json"
+    with pytest.raises(KeyboardInterrupt):
+        run_suite(suite_of(4), Odd({"question 3": [KeyboardInterrupt()]}), out=out)
+    second = Scripted()
+    resumed = run_suite(suite_of(4), second, out=out, resume=True)
+    assert second.asked == ["question 3"]
+    assert [row["response"] for row in resumed["results"]] == [reply, reply, reply, "tea"]
+
+
+def test_a_disk_that_fills_up_half_way_says_what_is_kept(tmp_path, monkeypatch):
+    out = tmp_path / "run.json"
+    journal = tmp_path / "run.json.partial"
+    ordinary_open = Path.open
+
+    def full(self, mode="r", *args, **kwargs):
+        if self == journal and mode == "a" and "question 2" in model.asked:
+            raise OSError(28, "No space left on device")
+        return ordinary_open(self, mode, *args, **kwargs)
+
+    model = Scripted()
+    monkeypatch.setattr(Path, "open", full)
+    with pytest.raises(EvalsError, match="reply to t2 .*No space left.*The 2 replies before it are safe.*--resume"):
+        run_suite(suite_of(4), model, out=out)
+    monkeypatch.undo()
+    second = Scripted()
+    assert run_suite(suite_of(4), second, out=out, resume=True)["passed"] == 4
+    assert second.asked == ["question 2", "question 3"]
+
+
+def test_a_journal_that_cannot_be_removed_does_not_fail_a_saved_run(tmp_path, monkeypatch, capsys):
+    def locked(self, missing_ok=False):
+        raise PermissionError(13, "in use by another process")
+
+    out = tmp_path / "run.json"
+    monkeypatch.setattr(Path, "unlink", locked)
+    result = run_suite(suite_of(2), Scripted(), out=out)
+    assert json.loads(out.read_text(encoding="utf-8")) == result
+    assert "the result is saved" in capsys.readouterr().err
 
 
 # ---- the Ollama adapter, against a local stub

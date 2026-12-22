@@ -144,7 +144,7 @@ def _check_address(url: str, variable: str) -> None:
         usable = False
     if not usable or re.search(r"[\s\x00-\x1f\x7f]", url):
         raise ModelError(f"{variable} must be an address such as http://localhost:11434")
-    if "@" in parts.netloc or parts.query or parts.fragment:
+    if "@" in parts.netloc or "?" in url or "#" in url:
         raise ModelError(f"{variable} must hold only the address: no user name, password, ? or #. Put a key in LLM_API_KEY.")
 
 
@@ -167,7 +167,8 @@ def _request_json(url: str, payload: dict | None, timeout: float, api_key: str =
         kind = TransientModelError if exc.code in {408, 429} or exc.code >= 500 else ModelError
         raise kind(f"LLM endpoint returned HTTP {exc.code}: {exc.reason}") from exc
     except OSError as exc:  # URLError and timeouts are OSError
-        reason = str(getattr(exc, "reason", None) or exc).replace(urllib.parse.urlsplit(url).hostname or url, "<host>")
+        host = urllib.parse.urlsplit(url).hostname or url  # lower case, though the error may not be
+        reason = re.sub(re.escape(host), "<host>", str(getattr(exc, "reason", None) or exc), flags=re.IGNORECASE)
         raise TransientModelError(f"could not reach the LLM endpoint: {reason}. Check LLM_BASE_URL (or OLLAMA_HOST)") from exc
     except ValueError as exc:
         raise ModelError("LLM endpoint did not return JSON") from exc

@@ -133,6 +133,13 @@ def test_a_must_pass_list_that_names_no_test_is_refused(tmp_path, capsys, text):
     assert "names no test" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("name", ["", "  "])
+def test_an_empty_must_pass_argument_is_refused(tmp_path, capsys, name):
+    """An unset variable in a CI script must not switch the protection off."""
+    assert run_gate(tmp_path, make_run("PP"), make_run("FP"), "--must-pass", name) == 2
+    assert "--must-pass is empty" in capsys.readouterr().err
+
+
 def test_dropping_the_same_tests_from_both_files_is_refused(tmp_path, capsys):
     """Both files keep one test that newly fails, which alone is "can't tell" and would pass."""
     before, after = make_run("P" * 60), make_run("F" * 60)
@@ -203,6 +210,13 @@ BAD_RUNS = [
     (make_run("PP", sample={"tests": 60, "of": 137, "seed": 0}), "says sample: 60, but its results give 2"),
     ({key: value for key, value in make_run("PP").items() if key != "tests"}, "says tests: None"),
     (json.dumps(make_run("PP")).replace('"passed": true', '"passed": false, "passed": true', 1), "'passed' appears twice"),
+    ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[{"passed": True}])]}, "t1: a check has no name"),
+    ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[{"check": ["x"], "passed": True}])]}, "t1: a check has no name"),
+    (make_run("PP", pass_rate=0.5), "says pass_rate: 0.5, but its results give 1.0"),
+    (make_run("PP", grading_version="1"), "written by an older version"),
+    (make_run("PP", settings=["seed"]), "'settings' is not an object"),
+    (make_run("PP", usage=[1]), "'usage' is not an object"),
+    (make_run("PP", usage={"latency_ms": {"p50": 1}}), "no usable numbers for latency_ms"),
     (make_run(""), "no results"),
     ("[]", "not a stored run"),
     ("{", "cannot read"),
@@ -218,6 +232,18 @@ def test_runs_that_cannot_be_compared_exit_2_with_a_reason(tmp_path, capsys, bad
     assert run_gate(tmp_path, *pair, "--json") == 2
     result = json.loads(capsys.readouterr().out)
     assert result["ok"] is False and message in result["error"]
+
+
+def test_a_summary_that_cannot_be_written_exits_2(tmp_path, capsys):
+    assert run_gate(tmp_path, make_run("PP"), make_run("PP"), "--markdown", str(tmp_path)) == 2
+    assert "cannot write the summary" in capsys.readouterr().err
+
+
+def test_a_crash_in_the_gate_does_not_read_as_a_worse_model(tmp_path, monkeypatch, capsys):
+    """Python exits 1 on an unexpected error, and here 1 means "blocked"."""
+    monkeypatch.setattr("evals_from_logs.gate.compare", lambda *runs: 1 / 0)
+    assert run_gate(tmp_path, make_run("PP"), make_run("PP")) == 2
+    assert "ZeroDivisionError" in capsys.readouterr().err
 
 
 def test_a_missing_file_exits_2(tmp_path, capsys):

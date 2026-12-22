@@ -25,7 +25,7 @@ MAP_MIN_SIMILARITY = 0.20
 
 
 def load_truth(path: Path | str) -> dict[str, dict]:
-    rows = (json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip())
+    rows = (json.loads(line) for line in Path(path).read_text(encoding="utf-8").split("\n") if line.strip())
     return {row["id"]: row for row in rows}
 
 
