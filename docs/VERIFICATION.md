@@ -1,5 +1,7 @@
 # Local verification - 2026-11-11
 
+This is a dated record. The suite it describes was replaced on 2026-12-21 and is kept in [reports/public/before](../reports/public/before/06_suite.json). Linked files outside that folder now hold the newer run. See [WEAK_TESTS.md](WEAK_TESTS.md).
+
 The current public run is crowdsourced human text, not owner production usage. All rubrics remain drafts. No actual human grading has happened. Historical synthetic checks remain in DIRECTION.md; their results are separate.
 
 ## Current evidence
@@ -24,9 +26,9 @@ The selection rule is seeded SHA256 ordering of eligible root ids, collapse iden
 
 Ollama 0.34.2 listed resident `gemma2:2b`, 2.6B Q4_0, digest `8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7`.
 
-- The unbounded-output attempt was cancelled after slow progress. It produced no run file or score. [Original attempt log](../reports/public/model_attempt_1.txt).
-- A separate attempt used a 256-output-token cap with the existing adapter and deterministic grader; it also stalled and was cancelled. Progress lines do not establish successful responses. [Capped attempt log](../reports/public/model_attempt_2.txt).
-- Chat-completions and native Ollama diagnostics each timed out at 15 seconds. The final runner preflight also timed out: exit 1, [structured unavailable record](../reports/public/model_attempt.json). This is unavailable inference, not a zero pass rate.
+- The unbounded-output attempt was cancelled after slow progress. It produced no run file or score. [Original attempt log](../reports/public/before/model_attempt_1.txt).
+- A separate attempt used a 256-output-token cap with the existing adapter and deterministic grader; it also stalled and was cancelled. Progress lines do not establish successful responses. [Capped attempt log](../reports/public/before/model_attempt_2.txt).
+- Chat-completions and native Ollama diagnostics each timed out at 15 seconds. The final runner preflight also timed out: exit 1, [structured unavailable record](../reports/public/before/model_attempt.json). This is unavailable inference, not a zero pass rate.
 - Only this task's Python clients were cancelled. No model was pulled, stopped or unloaded, and the Ollama server was not restarted.
 - The explicit retry command is `.venv/Scripts/python.exe -m scripts.run_public_model`. It requires a locally installed model, excludes cloud models, sends no API key, runs an 8-token/15-second preflight and records failures separately. Suite requests use temperature 0, a 256-token cap and 120-second timeout; three consecutive model errors abort. Truncation can affect grades. Tests cover unavailable, successful, cloud-refusal and repeated-error fixture paths.
 

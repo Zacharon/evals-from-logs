@@ -24,7 +24,9 @@ $ python -m evals_from_logs mine --input data/public/oasst1.jsonl --out reports/
   "clusters": 156,
   "singletons": 72,
   "tests": 169,
-  "tests_without_content_terms": 89,
+  "tests_without_content_terms": 27,
+  "tests_held_back": 32,
+  "traffic_held_back": 0.1795,
   "responses_excluded": 28
  }
 }
@@ -32,60 +34,37 @@ $ python -m evals_from_logs mine --input data/public/oasst1.jsonl --out reports/
 
 $ python -m evals_from_logs run --suite reports/public/06_suite.json --model mock-echo --out reports/public/echo.json
 Suite oasst1 on model mock-echo
-  passed 84 of 169 (49.7%)
-  traffic-weighted pass rate: 35.9%
+  passed 0 of 137 (0.0%)
+  skipped 32 held back as too weak; they are not in the totals above
+  traffic-weighted pass rate: 0.0%
   errors: 0
-  failed checks: {'behaviour': 9, 'forbidden': 2, 'must_mention': 77}
+  failed checks: {'behaviour': 1, 'must_mention': 137}
   first failures (up to 10):
-    c001-t1: must_mention
     c001-t2: must_mention
     c002-t1: must_mention
     c002-t2: must_mention
-    c003-t1: must_mention
-    c003-t2: must_mention
     c004-t1: must_mention
     c004-t2: must_mention
     c005-t1: must_mention
     c005-t2: must_mention
+    c006-t1: must_mention
+    c006-t2: must_mention
+    c007-t1: must_mention
 Rubrics are DRAFTS, so this score is provisional.
 Mock models know only the fictional product. Their scores mean nothing on other logs.
 [exit 0]
 
 $ python -m evals_from_logs gate --baseline reports/public/echo.json --current reports/public/echo.json
-Gate PASS: baseline 49.7%, current 49.7%
+Gate PASS: baseline 0.0%, current 0.0%
 [exit 0]
 
-Failed local-model preflight (not re-executed by this rebuild):
-{
-  "status": "unavailable",
-  "execution": {
-    "model": "gemma2:2b",
-    "model_digest": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
-    "model_details": {
-      "parent_model": "",
-      "format": "gguf",
-      "family": "gemma2",
-      "families": [
-        "gemma2"
-      ],
-      "parameter_size": "2.6B",
-      "quantization_level": "Q4_0",
-      "context_length": 8192,
-      "embedding_length": 2304
-    },
-    "ollama_version": "0.34.2",
-    "suite_sha256": "1b41d60bb4c67ae173259e86db3ae7aee4563b6704ecf035a636a82e668fd53e",
-    "started_utc": "2026-11-11T23:17:07.377834+00:00",
-    "temperature": 0,
-    "request_timeout_seconds": 120,
-    "max_tokens": 256,
-    "note": "One local pass through unreviewed deterministic draft rubrics; not model accuracy. No model was pulled, stopped or unloaded."
-  },
-  "intended_tests": 169,
-  "error": "could not reach LLM endpoint at http://localhost:11434/v1: timed out",
-  "diagnostic": {
-    "timeout_seconds": 15,
-    "max_tokens": 8
-  },
-  "note": "Preflight failed; no complete suite score. Earlier client attempts are recorded separately. A listed resident model is not proof of responsive inference."
-}
+Suite controls, before and after the weak-test fix (python -m scripts.public_controls):
+| Reply given to the tests | Should | Before, all tests | Before, the 137 that still count | After |
+|---|---|---|---|---|
+| Reply only repeats the prompt | fail | 49.7% (84 of 169) | 48.2% (66 of 137) | 0.0% (0 of 137) |
+| Stock reply with no content | fail | 50.3% (85 of 169) | 47.4% (65 of 137) | 0.0% (0 of 137) |
+| Human answer to a different prompt | fail | 48.9% (248 of 507) | 47.4% (195 of 411) | 3.6% (15 of 411) |
+| Another human's answer to the same prompt | pass | 58.6% (99 of 169) | 59.9% (82 of 137) | 73.7% (101 of 137) |
+
+32 of 169 tests, 17.9% of the log traffic, are now held back as too weak. A run skips them until a person writes the missing check.
+Of the 84 tests that used to pass a repeated prompt, 66 now ask for content and count, and 18 are held back.

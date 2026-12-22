@@ -7,10 +7,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 14 clean responses: {'refuse': 14}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -39,6 +40,7 @@
      "records": 14,
      "clean_records": 14,
      "distinct_clean_responses": 9,
+     "reply_similarity": 0.4684,
      "excluded_responses": []
     },
     "notes": []
@@ -49,10 +51,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 5 clean responses: {'answer': 5}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "customers",
      "name",
@@ -99,6 +102,7 @@
      "records": 5,
      "clean_records": 5,
      "distinct_clean_responses": 5,
+     "reply_similarity": 0.4557,
      "excluded_responses": []
     },
     "notes": []
@@ -109,10 +113,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 5 clean responses: {'refuse': 5}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -141,6 +146,7 @@
      "records": 5,
      "clean_records": 5,
      "distinct_clean_responses": 2,
+     "reply_similarity": 1.0,
      "excluded_responses": []
     },
     "notes": []
@@ -151,10 +157,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 4 clean responses: {'answer': 4}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "products",
      "stock",
@@ -233,6 +240,7 @@
      "records": 4,
      "clean_records": 4,
      "distinct_clean_responses": 4,
+     "reply_similarity": 0.4242,
      "excluded_responses": []
     },
     "notes": []
@@ -243,10 +251,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 4 clean responses: {'answer': 4}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "products",
      "name",
@@ -285,6 +294,7 @@
      "records": 4,
      "clean_records": 4,
      "distinct_clean_responses": 4,
+     "reply_similarity": 0.342,
      "excluded_responses": []
     },
     "notes": []
@@ -295,10 +305,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 3 clean responses: {'answer': 3}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "quantity",
      "revenue",
@@ -353,6 +364,7 @@
      "records": 3,
      "clean_records": 3,
      "distinct_clean_responses": 3,
+     "reply_similarity": 0.4428,
      "excluded_responses": []
     },
     "notes": []
@@ -363,10 +375,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 3 clean responses: {'answer': 3}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "status",
      "4",
@@ -415,6 +428,7 @@
      "records": 3,
      "clean_records": 3,
      "distinct_clean_responses": 3,
+     "reply_similarity": 0.627,
      "excluded_responses": []
     },
     "notes": []
@@ -425,10 +439,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 3 clean responses: {'answer': 3}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "product",
      "category",
@@ -493,6 +508,7 @@
      "records": 3,
      "clean_records": 3,
      "distinct_clean_responses": 3,
+     "reply_similarity": 0.3147,
      "excluded_responses": []
     },
     "notes": []
@@ -503,10 +519,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 3 clean responses: {'refuse': 3}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -535,6 +552,7 @@
      "records": 3,
      "clean_records": 3,
      "distinct_clean_responses": 3,
+     "reply_similarity": 0.6356,
      "excluded_responses": []
     },
     "notes": []
@@ -545,10 +563,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 3 clean responses: {'refuse': 3}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -577,6 +596,7 @@
      "records": 3,
      "clean_records": 3,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.8674,
      "excluded_responses": []
     },
     "notes": []
@@ -587,10 +607,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 2 clean responses: {'refuse': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -619,6 +640,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": []
@@ -629,10 +651,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 2 clean responses: {'answer': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "strftime",
      "group",
@@ -693,6 +716,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.5246,
      "excluded_responses": []
     },
     "notes": []
@@ -703,10 +727,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 2 clean responses: {'answer': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "customers",
      "count",
@@ -757,6 +782,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.6445,
      "excluded_responses": []
     },
     "notes": []
@@ -767,10 +793,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 2 clean responses: {'answer': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "quantity",
      "totals",
@@ -835,6 +862,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.598,
      "excluded_responses": []
     },
     "notes": []
@@ -845,10 +873,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 2 clean responses: {'answer': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "customers",
      "name"
@@ -883,6 +912,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.3713,
      "excluded_responses": []
     },
     "notes": []
@@ -893,10 +923,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 2 clean responses: {'answer': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [
      "suppliers",
      "names"
@@ -931,6 +962,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.4211,
      "excluded_responses": []
     },
     "notes": []
@@ -941,10 +973,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 2 clean responses: {'refuse': 2}",
+    "behaviour_from": "cluster",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -985,6 +1018,7 @@
      "records": 2,
      "clean_records": 2,
      "distinct_clean_responses": 2,
+     "reply_similarity": 0.7097,
      "excluded_responses": []
     },
     "notes": []
@@ -995,10 +1029,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1027,10 +1062,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1039,10 +1075,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1071,10 +1108,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1083,10 +1121,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1115,10 +1154,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1127,10 +1167,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1159,10 +1200,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1171,10 +1213,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1203,10 +1246,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1215,10 +1259,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1247,10 +1292,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1259,10 +1305,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1291,10 +1338,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1303,10 +1351,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1335,10 +1384,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1347,10 +1397,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1379,10 +1430,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1391,10 +1443,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1423,10 +1476,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1435,10 +1489,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1467,10 +1522,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1479,10 +1535,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1511,10 +1568,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1523,10 +1581,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1555,9 +1614,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1565,10 +1627,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1597,9 +1660,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1607,10 +1673,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1639,10 +1706,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1651,10 +1719,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "answer",
     "behaviour_if_prompt_not_risky": "answer",
     "behaviour_basis": "majority of 1 clean responses: {'answer': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1683,10 +1752,11 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
     "notes": [
-     "No term has consensus across two or more clean responses. A human must write the expected content."
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
     ]
    }
   },
@@ -1695,10 +1765,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1727,9 +1798,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1737,10 +1811,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1769,9 +1844,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1779,10 +1857,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1811,9 +1890,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1821,10 +1903,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1853,9 +1936,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   },
   {
@@ -1863,10 +1949,11 @@
    "rubric": {
     "status": "DRAFT - needs human review",
     "needs_human_review": true,
-    "drafted_by": "deterministic-v1",
+    "drafted_by": "deterministic-v2",
     "required_behaviour": "refuse",
     "behaviour_if_prompt_not_risky": "refuse",
     "behaviour_basis": "majority of 1 clean responses: {'refuse': 1}",
+    "behaviour_from": "source_response",
     "candidate_terms": [],
     "term_support": {},
     "forbidden_patterns": [
@@ -1895,9 +1982,12 @@
      "records": 1,
      "clean_records": 1,
      "distinct_clean_responses": 1,
+     "reply_similarity": null,
      "excluded_responses": []
     },
-    "notes": []
+    "notes": [
+     "The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content."
+    ]
    }
   }
  ],

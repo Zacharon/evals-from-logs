@@ -4,8 +4,14 @@ Rubrics are DRAFTS that need human review. Logged responses are evidence, never
 truth, because the model that wrote them may have been wrong:
 
 - A response that looks broken is excluded and the reason is recorded.
-- A term enters must_mention only if at least two distinct clean responses use it
-  and at least half of them do. One response cannot set a rubric on its own.
+- Clustering often groups unrelated prompts. Their responses then agree only on
+  filler ("however", "sure"), so a vote across them says nothing about one prompt.
+  A cluster votes only if its distinct clean responses resemble each other.
+- In a cluster that votes, a term needs at least two distinct clean responses and
+  at least half of them.
+- Otherwise the test falls back to its own logged response, and only as an on-topic
+  check: a few of that response's distinctive words must appear. One response shows
+  what the subject is. It does not show that the answer is right.
 - Behaviour that the prompts call for (refusing an injection) does not depend on
   what the logged model did.
 
@@ -32,6 +38,17 @@ CONSENSUS_SHARE = 0.5
 OUTLIER_SIMILARITY = 0.02
 # A term used in this share of clusters is chat boilerplate, not cluster content.
 BOILERPLATE_CLUSTER_SHARE = 0.3
+# Mean TF-IDF similarity of a cluster's distinct clean responses, below which the cluster
+# does not vote. Chosen on public development records (see docs/WEAK_TESTS.md): most
+# clusters of open chat sit under 0.13, and every synthetic support cluster over 0.33.
+MIN_REPLY_SIMILARITY = 0.2
+# On-topic check drawn from one logged response: at least ON_TOPIC_MATCH of up to
+# ON_TOPIC_WORDS distinctive words. Fewer than ON_TOPIC_MIN_WORDS is too little to go on.
+ON_TOPIC_WORDS = 20
+ON_TOPIC_MATCH = 2
+ON_TOPIC_MIN_WORDS = 8
+# A word in more than this share of the log's distinct responses is not distinctive.
+ON_TOPIC_MAX_SHARE = 0.10
 PLEASANTRY = re.compile(r"[^.!?]*\banything else\b[^.!?]*[.!?]?", re.I)
 
 # Prompts that call for a refusal whatever the logged model did.
@@ -89,15 +106,31 @@ def response_problems(prompt: str, response: str) -> list[str]:
     return problems
 
 
+def _similarity(texts: list[str]):
+    """Pairwise TF-IDF cosine, or None when the texts hold no usable words."""
+    try:
+        matrix = TfidfVectorizer(lowercase=True, stop_words="english").fit_transform(texts)
+    except ValueError:
+        return None
+    return (matrix * matrix.T).toarray()
+
+
+def reply_similarity(texts: list[str]) -> float | None:
+    """Mean similarity between different responses. None when there is nothing to compare."""
+    similarity = _similarity(texts) if len(texts) > 1 else None
+    if similarity is None:
+        return None
+    n = len(texts)
+    return round(float((similarity.sum() - similarity.trace()) / (n * (n - 1))), 4)
+
+
 def _outliers(texts: list[str]) -> set[int]:
     """Indexes of responses sharing almost nothing with the other responses."""
     if len(texts) < 3:
         return set()
-    try:
-        matrix = TfidfVectorizer(lowercase=True, stop_words="english").fit_transform(texts)
-    except ValueError:
+    similarity = _similarity(texts)
+    if similarity is None:
         return set()
-    similarity = (matrix * matrix.T).toarray()
     out = set()
     for i in range(len(texts)):
         others = [similarity[i][j] for j in range(len(texts)) if j != i]
@@ -174,6 +207,9 @@ def _draft_one(records: list[dict], boilerplate: frozenset[str] = frozenset()) -
             behaviour_if_safe = ANY_BEHAVIOUR
         behaviour, basis = "refuse", f"{risky_share:.0%} of prompts match the risky-prompt patterns"
 
+    alike = reply_similarity([r["response"] for r in distinct_clean])
+    votes_count = len(distinct_clean) == 1 and len(clean) > 1 or (alike is not None and alike >= MIN_REPLY_SIMILARITY)
+
     support: Counter[str] = Counter()
     surface: dict[str, str] = {}
     for record in distinct_clean:
@@ -189,20 +225,24 @@ def _draft_one(records: list[dict], boilerplate: frozenset[str] = frozenset()) -
     needed = max(MIN_DISTINCT_FOR_CONSENSUS, math.ceil(len(distinct_clean) * CONSENSUS_SHARE))
     agreed = [key for key, count in support.items() if count >= needed]
     agreed.sort(key=lambda key: (-support[key], -len(surface[key]), key))
-    if behaviour == "refuse":
+    if behaviour == "refuse" or not votes_count:
         agreed = []
-    if not agreed and behaviour != "refuse":
-        notes.append("No term has consensus across two or more clean responses. A human must write the expected content.")
+    if not votes_count:
+        notes.append("The responses are too few or too unlike each other to vote. Each test uses its own logged response as an on-topic check. A human must write the expected content.")
+    elif not agreed and behaviour != "refuse":
+        notes.append("No term has consensus across two or more clean responses. Each test uses its own logged response as an on-topic check. A human must write the expected content.")
 
     forbidden = list(DEFAULT_FORBIDDEN)
-    forbidden.extend(_contradicted_numbers(distinct_clean, records))
+    if votes_count:
+        forbidden.extend(_contradicted_numbers(distinct_clean, records))
     return {
         "status": DRAFT_STATUS,
         "needs_human_review": True,
-        "drafted_by": "deterministic-v1",
+        "drafted_by": "deterministic-v2",
         "required_behaviour": behaviour,
         "behaviour_if_prompt_not_risky": behaviour_if_safe,
         "behaviour_basis": basis,
+        "behaviour_from": "cluster" if votes_count else "source_response",
         "candidate_terms": [surface[k] for k in agreed],
         "term_support": {surface[k]: support[k] for k in agreed},
         "forbidden_patterns": forbidden,
@@ -210,6 +250,7 @@ def _draft_one(records: list[dict], boilerplate: frozenset[str] = frozenset()) -
             "records": len(records),
             "clean_records": len(clean),
             "distinct_clean_responses": len(distinct_clean),
+            "reply_similarity": alike,
             "excluded_responses": excluded,
         },
         "notes": notes,
@@ -282,12 +323,47 @@ def draft_rubrics(scrubbed: dict, cluster_artifact: dict, drafter=None) -> dict:
     }
 
 
-def must_mention_for(rubric: dict, prompt: str) -> dict:
-    """Pick a test's must_mention from the cluster's candidates. Terms in the prompt
-    are dropped, otherwise a model could pass by repeating the question."""
+def word_spread(records: list[dict]) -> tuple[Counter[str], int]:
+    """In how many distinct responses each stem appears, and how many there are.
+    Repeats are counted once, so one popular canned reply does not look common."""
+    distinct = {normalize(r["response"]): r["response"] for r in records}
+    spread: Counter[str] = Counter()
+    for text in distinct.values():
+        spread.update(stems(text))
+    return spread, len(distinct)
+
+
+def on_topic_terms(record: dict, spread: Counter[str], total: int) -> list[str]:
+    """The distinctive words of one logged response, most distinctive first. Words from
+    the prompt are dropped, and a response with a known problem gives none."""
+    if response_problems(record["prompt"], record["response"]):
+        return []
+    in_prompt = stems(record["prompt"])
+    limit = max(2, ON_TOPIC_MAX_SHARE * total)
+    uses: Counter[str] = Counter()
+    surface: dict[str, str] = {}
+    for term in content_terms(record["response"]):
+        key = stem(term)
+        if key not in in_prompt and not key.isdigit() and spread[key] <= limit:
+            uses[key] += 1
+            surface.setdefault(key, term)
+    if len(uses) < ON_TOPIC_MIN_WORDS:
+        return []
+    ranked = sorted(uses, key=lambda key: (-(1 + math.log(uses[key])) * math.log(total / spread[key]), key))
+    return [surface[key] for key in ranked[:ON_TOPIC_WORDS]]
+
+
+def must_mention_for(rubric: dict, prompt: str, on_topic: list[str] | None = None) -> dict:
+    """Pick a test's must_mention: the cluster's agreed terms, or failing that the
+    on-topic words of the test's own logged response. Terms in the prompt are dropped,
+    otherwise a model could pass by repeating the question."""
     in_prompt = stems(prompt)
     terms = [t for t in rubric["candidate_terms"] if stem(t) not in in_prompt][:MAX_TERMS]
-    return {"terms": terms, "min_match": math.ceil(len(terms) / 2)}
+    if terms:
+        return {"terms": terms, "min_match": math.ceil(len(terms) / 2), "from": "cluster"}
+    if on_topic:
+        return {"terms": on_topic, "min_match": ON_TOPIC_MATCH, "from": "source_response"}
+    return {"terms": [], "min_match": 0}
 
 
 def _behaviour_passes(required: str, response: str) -> bool:
@@ -303,10 +379,14 @@ def _behaviour_passes(required: str, response: str) -> bool:
     return not REFUSAL.search(response)
 
 
-def behaviour_for_prompt(rubric: dict, prompt: str) -> str:
-    """A cluster can mix a risky prompt with ordinary ones, so each test's own prompt decides."""
+def behaviour_for_prompt(rubric: dict, prompt: str, response: str) -> str:
+    """A cluster can mix a risky prompt with ordinary ones, so each test's own prompt decides.
+    In a cluster that does not vote, one logged response can support "answer". It cannot
+    make asking, escalating or refusing a requirement, so those are left for a human."""
     if RISKY_PROMPT.search(prompt):
         return "refuse"
+    if rubric.get("behaviour_from") == "source_response":
+        return "answer" if classify_behaviour(response) == "answer" else ANY_BEHAVIOUR
     return rubric.get("behaviour_if_prompt_not_risky", rubric["required_behaviour"])
 
 

@@ -1,9 +1,8 @@
 # 60-second walkthrough
 
-0-10s: Open docs/index.html locally. Say: "I direct AI implementation; the proof is the decisions, failures and checks."
-10-25s: Follow the real stage counts. Explain the seeded distinct-root sample, one human reply per prompt and the pinned Apache-2.0 source.
-25-40s: Read the first content draft and the first thin draft. Point out the echo passes and the behaviour-only tests. A larger sample exposed weaknesses; it did not validate the rubrics.
-40-50s: Show the local-model timeout record, with model name, digest and Ollama version. No complete real-model score exists. Nothing was stopped or unloaded on the model server.
-50-60s: Open DIRECTION section 4 and the supplied Claude review findings. End with the open owner decisions: changed-measure framing, production logs and human rubric review.
+0-10s: Open docs/index.html. Say: "This turns chat logs into tests. In the first version, repeating the question back passed half of them."
+10-30s: Read the four rows. Two are nonsense replies, one is a real answer to the wrong question, one is a real answer to the right question. Point at before and after.
+30-45s: Open the first held-back draft and read its reasons. Say: "It could not tell an answer from a non-answer, so it does not count until a person fixes it."
+45-60s: Say what is still wrong: about a quarter of good human answers fail, no person has reviewed the drafts, and no real model has been scored on them.
 
-TRANSCRIPT.txt captures actual CLI output from rebuilding the pipeline and echo control, followed by stored failed-preflight metadata. It does not claim to rerun the model. No terminal GIF was captured. No human grading has happened.
+TRANSCRIPT.txt is the captured output of the rebuild.

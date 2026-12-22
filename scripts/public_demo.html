@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A reproducible public-log evaluation pipeline, with draft tests, a negative control and an honest failure record.">
+<meta name="description" content="Draft tests mined from public chat logs, checked with replies that should fail and human answers that should pass.">
 <title>From conversations to draft tests · evals-from-logs</title>
 <style>
   :root {
@@ -63,6 +63,11 @@
   .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
   .bar-track { height: 16px; background: var(--wash); border-radius: 4px; margin-top: 10px; overflow: hidden; }
   .bar { height: 16px; background: var(--blue); }
+  .bar.old { background: var(--muted); }
+  .bar-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px; gap: 12px; align-items: center; margin-top: 8px; font-size: .9rem; }
+  .bar-line .bar-track { margin-top: 0; }
+  .bar-line .value { font-variant-numeric: tabular-nums; }
+  .result-heading span { color: var(--muted); font-size: .88rem; }
   .result-row p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
   .meta { overflow-wrap: anywhere; }
   .draft { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 18px 0; }
@@ -83,6 +88,7 @@
   @media (max-width: 650px) {
     .pipeline { grid-template-columns: 1fr; }
     .pipeline li { padding: 18px; }
+    .bar-line { grid-template-columns: 50px minmax(0, 1fr); } .bar-line .value { grid-column: 2; }
     .draft, .results, .limits { padding: 18px; }
     dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 12px; }
     main { padding-top: 18px; } section { margin-block: 32px; }
@@ -93,36 +99,36 @@
 <main>
   <header>
     <div class="eyebrow">evals-from-logs / public evidence notebook</div>
-    <h1>Real conversations.<br>Draft tests.<br>Visible limits.</h1>
-    <p class="lead">A JSONL of prompt/reply logs goes in. A runnable evaluation suite comes out. This run turns <strong>$records public human conversations into $tests draft tests</strong>, with an echo control and $model_intro.</p>
-    <p>Written by an AI agent under the repository owner's direction. The decisions, failures and checks are recorded in DIRECTION.md.</p>
+    <h1>Can a parrot pass your tests?</h1>
+    <p class="lead">This tool turns chat logs into draft tests. In its first version, a reply that only repeated the prompt passed half of them. Drafts now have to tell an answer from a non-answer, or they wait for a person. This run made <strong>$tests drafts from $records public conversations: $counted count and $held are held back</strong> ($held_traffic of the traffic).</p>
     <span class="status">No human rubric grading has happened</span>
-    <nav aria-label="Evidence sections"><a href="#pipeline">Follow the pipeline</a><a href="#results">Read the results</a><a href="#drafts">Inspect drafts</a><a href="#limits">Understand the limits</a></nav>
+    <nav aria-label="Evidence sections"><a href="#results">Results</a><a href="#drafts">Example drafts</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav>
   </header>
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">Replies with a known right verdict</h2>
+    <p>Each test was given four replies. Three should fail and one should pass. The human answers are second replies from the same public dataset, and the drafting step never saw them.</p>
+    <div class="results">$controls$results</div>
+    <p class="signal"><strong>Dropping weak tests is not the whole gain.</strong> On the same $counted tests, the old drafts passed $same_echo of repeated prompts and $same_right of the right-topic answers. The repeated-prompt zero is partly by construction, because a draft that passes a repeated prompt is held back. The two human rows are the fairer check.</p>
+    <p><strong>What is still wrong:</strong> $wrong_fail of the right-topic human answers fail. A failed draft test is a reason to look, not proof of a bad answer.</p>
+    <p class="meta">$model_note</p>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/WEAK_TESTS.md">How weak tests are found and fixed</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Repeated-prompt replies and verdicts</a>$model_link · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured rebuild</a></p>
+  </section>
+  <section id="drafts" aria-labelledby="drafts-title">
+    <h2 id="drafts-title">Read the thing being measured</h2>
+    <p>These are the first draft that counts, the first held-back draft and the first refusal draft in suite order, where present. They were not picked by outcome. Expand a rubric to see its evidence and forbidden patterns.</p>
+    $examples
+    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Accepting or editing a held-back draft makes it count. Rejected tests are skipped. This suite has not been reviewed.</p>
+  </section>
+  <section id="pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Seven stages, inspectable output</h2>
+    <ol class="pipeline">$stages</ol>
+    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
+  </section>
   <section aria-labelledby="source-title">
     <h2 id="source-title">What went in</h2>
     <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not production usage.</p>
     <p>Choose $records distinct prompt texts from $eligible eligible texts by seeded SHA256 ordering (seed <code>$seed</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: $redactions; membership stayed fixed.</p>
     <p class="meta">Apache-2.0 · pinned revision <code>$revision</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
-  </section>
-  <section id="pipeline" aria-labelledby="pipeline-title">
-    <h2 id="pipeline-title">Seven stages, inspectable output</h2>
-    <ol class="pipeline">$stages</ol>
-    <p class="signal"><strong>The larger sample exposes weak drafts.</strong> $thin of $tests non-refusal tests have no content terms. They can pass on behaviour alone. More tests do not establish better coverage.</p>
-    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
-  </section>
-  <section id="results" aria-labelledby="results-title">
-    <h2 id="results-title">What passed the draft checks</h2>
-    <div class="results">$results</div>
-    <p>Echo repeats each prompt verbatim. Its passes expose checks that a parrot can satisfy. A completed local-model run would use the same suite and deterministic grader. These rates describe draft keyword and behaviour checks; they do not establish factual accuracy or model quality.</p>
-    <p class="meta">$model_note</p>
-    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Control responses and verdicts</a> · $model_link · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured CLI rebuild</a></p>
-  </section>
-  <section id="drafts" aria-labelledby="drafts-title">
-    <h2 id="drafts-title">Read the thing being measured</h2>
-    <p>Examples are the first draft with terms, the first thin draft and the first refusal draft in suite order, where present. Selection never reads model outcomes. Expand a rubric to see the evidence and forbidden patterns.</p>
-    $examples
-    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Rejected tests are skipped. The example suite remains unreviewed.</p>
   </section>
   <section id="limits" class="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">What this does not show</h2>
@@ -131,17 +137,20 @@
       <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
       <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
       <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
-      <li><strong>Open questions.</strong> The change of measure after the first result, input from private logs and human rubric review are still open.</li>
+      <li><strong>Open questions.</strong> Input from private logs and human review of the rubrics are still open.</li>
     </ul>
   </section>
   <section aria-labelledby="reproduce-title">
-    <h2 id="reproduce-title">Follow the written record</h2>
-    <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Builder mistakes and independent reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
-    <pre>python -m scripts.fetch_public
+    <h2 id="reproduce-title">Rebuild it</h2>
+    <p>Written by an AI agent under the repository owner's direction. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Decisions, mistakes and reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
+    <pre># The table above, from committed files:
+python -m scripts.public_controls
+# Mine the sample again and rebuild this page:
 python -m scripts.build_public_demo
-# Explicit local-model rerun (requires the installed model):
-python -m scripts.run_public_model
-python -m scripts.build_public_demo</pre>
+# Download the pinned source again:
+python -m scripts.fetch_public
+# Score an installed local model (optional):
+python -m scripts.run_public_model</pre>
     <p class="caption">The page is static and uses no scripts, remote fonts or dependencies. Rebuilding checks the stored model run against the suite digest; it does not silently rerun the model.</p>
     <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: $sample_hash<br>Suite SHA256: $suite_hash</p></details>
   </section>

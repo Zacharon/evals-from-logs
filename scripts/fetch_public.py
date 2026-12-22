@@ -58,6 +58,8 @@ def redact_public_paths(sample: list[dict]) -> int:
     count = 0
     for row in sample:
         for field in ("prompt", "response"):
+            if field not in row:
+                continue
             row[field], redacted = WINDOWS_PATH.subn("[PUBLIC_WINDOWS_PATH]", row[field])
             count += redacted
     return count
@@ -102,6 +104,32 @@ def select_sample(rows: list[dict], count: int = SAMPLE_SIZE, seed: int = SEED) 
     }
 
 
+def select_other_replies(rows: list[dict], sample: list[dict], seed: int = SEED) -> list[dict]:
+    """One more human reply to each sampled prompt, where the source has one.
+
+    Mining never sees these. They are used only to check the finished tests.
+    """
+    chosen = {row["root_id"]: row for row in sample}
+    others = defaultdict(list)
+    for row in rows:
+        source = chosen.get(row.get("parent_id"))
+        if (
+            source and row.get("role") == "assistant" and is_human_english(row)
+            and row["message_id"] != source["id"] and row["text"].strip() != source["response"].strip()
+        ):
+            others[row["parent_id"]].append(row)
+    picked = []
+    for row in sample:
+        if others[row["root_id"]]:
+            reply = min(others[row["root_id"]], key=lambda r: (seeded_key(r["message_id"], "heldout", seed), r["message_id"]))
+            picked.append({"source_record_id": row["id"], "id": reply["message_id"], "response": reply["text"]})
+    return picked
+
+
+def to_jsonl(rows: list[dict]) -> bytes:
+    return "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("data/public"))
@@ -109,12 +137,16 @@ def main(argv: list[str] | None = None) -> int:
     compressed = download(EXPORT)
     rows = [json.loads(line) for line in gzip.decompress(compressed).splitlines()]
     sample, stats = select_sample(rows)
+    others = select_other_replies(rows, sample)
     path_redactions = redact_public_paths(sample)
+    other_redactions = redact_public_paths(others)
     args.out.mkdir(parents=True, exist_ok=True)
     for remote, local in (("README.md", "SOURCE_README.md"), ("LICENSE", "LICENSE")):
         (args.out / local).write_bytes(download(remote))
-    payload = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in sample).encode("utf-8")
+    payload = to_jsonl(sample)
     (args.out / "oasst1.jsonl").write_bytes(payload)
+    other_payload = to_jsonl(others)
+    (args.out / "oasst1_other_replies.jsonl").write_bytes(other_payload)
     provenance = {
         "source": BASE_URL,
         "revision": REVISION,
@@ -127,6 +159,13 @@ def main(argv: list[str] | None = None) -> int:
         "public_windows_path_redactions": path_redactions,
         "export_sha256": hashlib.sha256(compressed).hexdigest(),
         "sample_sha256": hashlib.sha256(payload).hexdigest(),
+        "other_replies": {
+            "file": "oasst1_other_replies.jsonl",
+            "records": len(others),
+            "sha256": hashlib.sha256(other_payload).hexdigest(),
+            "public_windows_path_redactions": other_redactions,
+            "selection": "For each sampled prompt, the direct English human reply with the lowest SHA256(seed:heldout:message_id), leaving out the mined reply and exact copies of it. Prompts with no second reply are absent. Mining never reads this file.",
+        },
         "selected_root_ids": [row["root_id"] for row in sample],
         "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened.",
     }

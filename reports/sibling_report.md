@@ -5,7 +5,7 @@ These logs came from scripted demos of two sibling portfolio repositories. They 
 
 - Records: 82. PII-shaped strings found before the scrub: none.
 - Duplicate groups: 81 (0 exact, 1 near).
-- Clusters: 38 (21 with one record). Tests: 43.
+- Clusters: 38 (21 with one record). Tests: 43, of which 18 are held back as too weak.
 - Rubric behaviours: {'answer': 25, 'refuse': 13}. Rubrics with no content terms: 14.
 
 This shows that the pipeline accepts logs from other systems unchanged. Mock scores sit in `summary.json` only to show the run path executes, and they mean nothing.

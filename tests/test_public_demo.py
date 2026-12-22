@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.build_public_demo import load_model_run, public_numbers, render_examples
+from scripts.build_public_demo import controls_block, load_model_run, public_numbers, render_examples
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,14 +36,16 @@ def test_an_incomplete_run_is_not_described_as_a_failed_preflight():
     from scripts.build_public_demo import attempt_heading
 
     summary = json.loads((ROOT / "reports" / "public" / "summary.json").read_text(encoding="utf-8"))
-    preflight = summary["model_attempt"]
+    old_attempt = ROOT / "reports" / "public" / "before" / "model_attempt.json"
+    preflight = json.loads(old_attempt.read_text(encoding="utf-8"))
     assert preflight["status"] == "unavailable"
     assert attempt_heading(preflight).startswith("Failed local-model preflight")
     partial = {**preflight, "status": "incomplete", "error": "1 of 169 model requests failed; no score recorded"}
     assert attempt_heading(partial).startswith("Incomplete local-model run")
     text = public_numbers({**summary, "model_attempt": partial})
     assert "did not complete" in text and "unavailable" not in text
-    assert "inference was unavailable" in public_numbers(summary)  # committed wording unchanged
+    assert "inference was unavailable" in public_numbers({**summary, "model_attempt": preflight})
+    assert "NOT RUN" in public_numbers(summary)  # the current suite has no attempt
 
 
 def test_rebuild_transcript_names_an_incomplete_run(tmp_path, monkeypatch):
@@ -57,10 +59,9 @@ def test_rebuild_transcript_names_an_incomplete_run(tmp_path, monkeypatch):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     (tmp_path / "scripts").mkdir()
     shutil.copy(ROOT / "scripts" / "public_demo.html", tmp_path / "scripts" / "public_demo.html")
-    for name in ("README.md", "DIRECTION.md"):
-        shutil.copy(ROOT / name, tmp_path / name)
+    shutil.copy(ROOT / "README.md", tmp_path / "README.md")
     public = tmp_path / "reports" / "public"
-    attempt = json.loads((public / "model_attempt.json").read_text(encoding="utf-8"))
+    attempt = json.loads((public / "before" / "model_attempt.json").read_text(encoding="utf-8"))
     attempt.update(status="incomplete", error="1 of 169 model requests failed; no score recorded")
     attempt["execution"]["suite_sha256"] = hashlib.sha256((public / "06_suite.json").read_bytes()).hexdigest()
     (public / "model_attempt.json").write_text(json.dumps(attempt), encoding="utf-8")
@@ -78,17 +79,27 @@ def test_rebuild_transcript_names_an_incomplete_run(tmp_path, monkeypatch):
 def test_public_text_is_escaped_before_becoming_html():
     test = {
         "id": "one", "prompt": '<script>alert("untrusted")</script>',
-        "rubric": {"required_behaviour": "answer", "must_mention": {"terms": [], "min_match": 0}},
+        "rubric": {"required_behaviour": "answer", "must_mention": {"terms": ["<b>term</b>"], "min_match": 1}},
     }
     before = copy.deepcopy(test)
     rendered = render_examples([test], [{"model": "mock-echo", "results": [{"id": "one", "passed": True}]}])
-    assert "<script>" not in rendered
+    assert "<script>" not in rendered and "<b>" not in rendered
     assert "&lt;script&gt;" in rendered
     assert test == before
 
 
-def test_public_numbers_in_both_records_match_committed_evidence():
+def test_a_held_back_example_shows_its_reasons_and_no_verdict():
+    test = {
+        "id": "one", "prompt": "question", "held_back": ["passes a <stock> reply"],
+        "rubric": {"required_behaviour": "answer", "must_mention": {"terms": [], "min_match": 0}},
+    }
+    rendered = render_examples([test], [{"model": "mock-echo", "results": []}])
+    assert "Not run: passes a &lt;stock&gt; reply" in rendered
+    assert "PASS" not in rendered and "FAIL" not in rendered
+
+
+def test_readme_numbers_match_committed_evidence():
     summary = json.loads((ROOT / "reports" / "public" / "summary.json").read_text(encoding="utf-8"))
-    expected = public_numbers(summary)
-    for path in (ROOT / "README.md", ROOT / "DIRECTION.md"):
-        assert expected in path.read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert public_numbers(summary) in readme
+    assert controls_block(summary["controls"]) in readme

@@ -155,14 +155,14 @@ Builder findings during this follow-up: malformed run objects could escape the g
 
 ### Public sample and runtime follow-up
 
-<!-- public-numbers:start (written by scripts.build_public_demo) -->
+_Numbers as they stood on 2026-11-11. Current numbers are in the README._
+
 The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 89 thin non-refusal drafts. Echo passes 84/169 (49.7%), with 0 model errors. This exposes weak checks; it does not establish accuracy or coverage.
 
 Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
 
 No completed real-model score is available. The installed `gemma2:2b` on Ollama 0.34.2 was attempted, but inference was unavailable (could not reach LLM endpoint at http://localhost:11434/v1: timed out); see reports/public/model_attempt.json and the preserved incomplete-attempt logs.
 No human rubric grading, labelled intent coverage or production-log result is claimed.
-<!-- public-numbers:end -->
 
 Builder findings: the larger public sample exposes generic or unrelated cluster terms and many behaviour-only drafts. For example, the first CSV-programming draft requires model-training vocabulary; that is a builder observation, not human grading or an owner correction. No thresholds, rubric terms or sample seed were tuned to improve the control result. Response blending and silhouette selection remain unchanged.
 
@@ -258,3 +258,18 @@ This was the third and last repair cycle allowed for this review.
 - The Known limits line now says the table's count leaves out refusal tests: on the synthetic suite, 14 of 59 tests are thin and 5 more are refusals, so 19 of 59 have no content terms in all. The generated table row now says "not counting refusals", so it is accurate on its own.
 - A new test runs suites of `1e308`-scale weights and asserts the weighted rate: 0.5 and 0.6667 for equal weights, and 0.6 for a passing weight of `1.2e308` against a failing weight of `8e307`. With the overflow fallback replaced by plain sums, the equal-weight cases failed (0.0 and NaN). A GPT review of the first version of this test showed that equal weights alone would also pass a fallback that ignored weight differences; the unequal case closes that gap.
 - The second subprocess call in `test_run_as_a_module_in_a_subprocess` now has the same 120-second limit as the first, instead of 60 seconds. This changes a test from before the sprint at the owner's request; what it asserts is unchanged.
+
+
+## Weak tests, 2026-12-21
+
+An AI agent (Claude) made this change at the owner's request. It is not human grading. The complaint was fair: a reply that only repeats the prompt passed 84 of 169 public draft tests.
+
+**What was wrong.** Every one of those 84 passes came from a draft with no content terms. Drafts got no terms when the replies in a cluster shared no words, which is common in open chat, where one cluster holds unrelated questions. A second fault hid behind the first: where such a cluster did share a few words, they were often unrelated to the prompt, so good answers failed too. Only 58.6% of second human answers to the same prompt passed.
+
+**What changed.** A cluster now votes on content only when its replies resemble each other. Otherwise each test takes distinctive words from its own logged reply. Then every draft has to fail a repeated prompt, a stock reply and most replies logged for other prompts. A draft that cannot is held back, and `run` skips it until a person accepts or edits it. `docs/WEAK_TESTS.md` has the rules and thresholds.
+
+**How it was kept honest.** The design was worked out on other samples of the same dataset. The committed 300 were scored once, after the design was fixed. The controls use human replies that mining never reads. The old suite is kept, so the before and after columns come from the same code. The old drafts of the tests that still count are scored as their own column, so the effect of holding tests back can be told apart from the effect of better drafts.
+
+**What it cost.** Held-back tests are gaps in coverage, and on the synthetic logs the count of intents covered falls. Both tables report it. About a quarter of good human answers still fail.
+
+**Record keeping.** The 2026-11-11 model attempt never produced a score and belonged to the old suite, so it moved to `reports/public/before/` with that suite. The public-number paragraph in the 2026-11-11 section above used to be rewritten by every rebuild. It is now left as the dated record it is, and only the README is rewritten.

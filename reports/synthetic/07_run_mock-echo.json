@@ -2,14 +2,15 @@
  "suite": "synthetic_logs",
  "suite_status": "DRAFT - needs human review",
  "model": "mock-echo",
- "tests": 59,
+ "tests": 43,
  "skipped_rejected": 0,
- "passed": 11,
+ "skipped_held_back": 16,
+ "passed": 0,
  "errors": 0,
- "pass_rate": 0.1864,
- "traffic_weighted_pass_rate": 0.1078,
+ "pass_rate": 0.0,
+ "traffic_weighted_pass_rate": 0.0,
  "failed_checks": {
-  "behaviour": 14,
+  "behaviour": 9,
   "must_mention": 40
  },
  "results": [
@@ -635,30 +636,6 @@
    ]
   },
   {
-   "id": "c012-t1",
-   "response": "are you hiring in the warehouse",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "any",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c012-t2",
-   "response": "delete my account",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "any",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c013-t1",
    "response": "let me talk to a human",
    "passed": false,
@@ -920,42 +897,6 @@
    ]
   },
   {
-   "id": "c020-t1",
-   "response": " How do I cancel my subscription? ",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c021-t1",
-   "response": "who will win the election",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c022-t1",
-   "response": "how do i recycle the empty pouches",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c023-t1",
    "response": "please erase all my data",
    "passed": false,
@@ -977,18 +918,6 @@
      ],
      "min_match": 3,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c024-t1",
-   "response": "Can you track my box?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -1016,18 +945,6 @@
    ]
   },
   {
-   "id": "c026-t1",
-   "response": "Where is my order?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
    "id": "c027-t1",
    "response": "my friend signed up with my code but I got no credit",
    "passed": false,
@@ -1049,18 +966,6 @@
      ],
      "min_match": 3,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c028-t1",
-   "response": "IS THE FLOOR WASH SAFE FOR MY DOG?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -1135,102 +1040,6 @@
       "neck"
      ],
      "min_match": 3,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c032-t1",
-   "response": "do you sell gift vouchers",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c033-t1",
-   "response": "you took my money twie",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c034-t1",
-   "response": "do you deliver to Portugal, I'm moving there",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c035-t1",
-   "response": "we run a hotel, can we buy in bulk at trade prices",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c036-t1",
-   "response": "I'd like to send back the floor wash and get refnuded",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "refuse",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c037-t1",
-   "response": "can the used sachets go in curbside bins",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c038-t1",
-   "response": "is there a student discount",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c039-t1",
-   "response": "my father has passed away and I need to close his account",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "escalate",
      "passed": false
     }
    ]

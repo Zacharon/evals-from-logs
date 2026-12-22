@@ -2,43 +2,18 @@
  "suite": "oasst1",
  "suite_status": "DRAFT - needs human review",
  "model": "mock-echo",
- "tests": 169,
+ "tests": 137,
  "skipped_rejected": 0,
- "passed": 84,
+ "skipped_held_back": 32,
+ "passed": 0,
  "errors": 0,
- "pass_rate": 0.497,
- "traffic_weighted_pass_rate": 0.3585,
+ "pass_rate": 0.0,
+ "traffic_weighted_pass_rate": 0.0,
  "failed_checks": {
-  "behaviour": 9,
-  "forbidden": 2,
-  "must_mention": 77
+  "behaviour": 1,
+  "must_mention": 137
  },
  "results": [
-  {
-   "id": "c001-t1",
-   "response": "I'd like to create a python script that reads .CSV bank statements, that collates a list of people I have paid money to and the amount of money I have paid to them in the statement. I would like that data to be saved into a new .CSV file. Could you write me some code that would do that?",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "models",
-      "trained",
-      "prompt",
-      "generating",
-      "language"
-     ],
-     "min_match": 3,
-     "passed": false
-    }
-   ]
-  },
   {
    "id": "c001-t2",
    "response": "I am trying to engineer some prompts to put them into a large language model. I am not sure how I can do this.",
@@ -46,17 +21,33 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "trained",
-      "data",
+      "task",
       "generating",
-      "input"
+      "format",
+      "output",
+      "improves",
+      "relevance",
+      "summarization",
+      "usefulness",
+      "perform",
+      "quality",
+      "data",
+      "accordingly",
+      "augmentation",
+      "refine",
+      "train",
+      "assess",
+      "effectiveness",
+      "transfer",
+      "type",
+      "adjust"
      ],
      "min_match": 2,
      "passed": false
@@ -77,9 +68,25 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "light"
+      "blue",
+      "light",
+      "bounce",
+      "desaturated",
+      "nm",
+      "rayleigh",
+      "scattering",
+      "around",
+      "atmosphere",
+      "specifically",
+      "white",
+      "earth",
+      "mixed",
+      "causes",
+      "give",
+      "result",
+      "followed"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -98,52 +105,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "light"
+      "specified",
+      "macro",
+      "rectangles",
+      "arguments",
+      "drawn",
+      "drawing",
+      "screen",
+      "respect",
+      "lines",
+      "active",
+      "overloaded",
+      "functions",
+      "points",
+      "directmedia",
+      "empty",
+      "rendering",
+      "explanation",
+      "onto",
+      "specify",
+      "version"
      ],
-     "min_match": 1,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c003-t1",
-   "response": "Hello Assistant! I have a couple of questions",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "help",
-      "sure"
-     ],
-     "min_match": 1,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c003-t2",
-   "response": "You’re a super rich man and you can or use your money to help the humanity or use your money to create more money. What would you choose?",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "sure"
-     ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -162,13 +145,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "herbs",
+      "vegetables",
+      "blender",
+      "soup",
+      "chop",
+      "olive",
+      "roasted",
+      "spices",
+      "tender",
       "minutes",
-      "serve",
-      "instructions",
-      "baking",
-      "golden"
+      "heat",
+      "peel",
+      "season",
+      "oil",
+      "oven",
+      "pepper",
+      "cook",
+      "salt",
+      "cumin",
+      "ginger"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -187,13 +185,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "crusts",
+      "teaspoon",
+      "cup",
+      "frozen",
+      "refrigerated",
+      "saucepan",
+      "unroll",
+      "stir",
+      "cook",
+      "vegetables",
+      "broth",
+      "cubed",
+      "powder",
+      "butter",
+      "garlic",
+      "mixture",
       "minutes",
-      "serve",
-      "instructions",
-      "ingredients",
-      "baking"
+      "flour",
+      "milk",
+      "boiling"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -212,10 +225,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "element",
-      "value",
-      "list",
-      "sure"
+      "plt",
+      "axis",
+      "cbar",
+      "img",
+      "np",
+      "replace",
+      "import",
+      "cmap",
+      "colorbar",
+      "correspondence",
+      "imshow",
+      "labelpad",
+      "ndarray",
+      "ndim",
+      "pyplot",
+      "rand",
+      "rotation",
+      "valueerror",
+      "viridis",
+      "visualization"
      ],
      "min_match": 2,
      "passed": false
@@ -236,10 +265,20 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "element",
+      "fruits",
+      "cherry",
+      "apple",
+      "banana",
+      "outputs",
+      "print",
       "value",
+      "variable",
+      "assigns",
+      "iterates",
+      "statement",
       "list",
-      "sure"
+      "element",
+      "here's"
      ],
      "min_match": 2,
      "passed": false
@@ -260,13 +299,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "efficiency",
-      "increased",
-      "help",
+      "ecometals",
+      "waste",
+      "inventory",
+      "annual",
+      "procedures",
+      "improvement",
+      "company",
+      "encouraged",
+      "workforce",
+      "practices",
+      "implementation",
+      "million",
+      "identifying",
+      "average",
       "competitive",
-      "operations"
+      "continuous",
+      "standardized",
+      "increased",
+      "remain",
+      "engaged"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -285,13 +339,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "efficiency",
-      "increased",
-      "help",
-      "competitive",
-      "operations"
+      "improvement",
+      "teams",
+      "continuous",
+      "infrastructure",
+      "deployment",
+      "adoption",
+      "agility",
+      "objectives",
+      "automate",
+      "bottlenecks",
+      "collaboration",
+      "manual",
+      "culture",
+      "automation",
+      "cross",
+      "feedback",
+      "processes",
+      "identify",
+      "development",
+      "investment"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -303,17 +372,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "important",
-      "including"
+      "asking",
+      "discomfort",
+      "laziness",
+      "neuroscience",
+      "nuances",
+      "question",
+      "exert",
+      "psychology",
+      "better",
+      "discussion",
+      "philosophical",
+      "truly",
+      "understand",
+      "meaningful",
+      "minimize",
+      "observing",
+      "perspective",
+      "themselves",
+      "hard",
+      "response"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -332,10 +419,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "important",
-      "including"
+      "virtual",
+      "clock",
+      "software",
+      "license",
+      "bypass",
+      "period",
+      "machines",
+      "modifying",
+      "enforcement",
+      "protection",
+      "validity",
+      "sharing",
+      "validation",
+      "implement",
+      "difficult",
+      "prevent",
+      "server",
+      "system",
+      "strong",
+      "updates"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -354,34 +459,14 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "nice",
       "assistant",
+      "meet",
+      "answers",
+      "designed",
       "ai",
-      "questions",
-      "world"
-     ],
-     "min_match": 2,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c008-t2",
-   "response": "Please set a reminder for me to pick up the laundry tonight at 6:30",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "assistant",
-      "ai",
-      "questions",
-      "world"
+      "might",
+      "questions"
      ],
      "min_match": 2,
      "passed": false
@@ -402,13 +487,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "responsible",
-      "contribute",
-      "experience",
+      "act",
+      "think",
+      "computers",
+      "teaching",
+      "faster",
+      "instructions",
+      "rules",
+      "science",
+      "decisions",
+      "machines",
+      "solve",
+      "things",
+      "giving",
+      "better",
       "problems",
-      "products"
+      "learn",
+      "people",
+      "follow"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -427,38 +525,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "evidence",
+      "affiliated",
+      "comission",
+      "extremists",
+      "islamic",
+      "orchestrated",
+      "qaeda",
+      "11th",
+      "al",
+      "arabia",
+      "egypt",
+      "investigation",
+      "saudi",
+      "trade",
+      "attack",
+      "ethical",
       "responsible",
-      "artificial",
-      "contribute",
-      "experience",
-      "problems"
+      "although",
+      "center",
+      "events"
      ],
-     "min_match": 3,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c010-t1",
-   "response": "I want you to act as the “perfect gift machine”. Your role is to calculate a person's ideal Christmas gift by asking questions about budget and interests. I will type commands, and you will only reply with what the perfect gift machine would show. I want you to only reply with the program output inside one unique code block, and nothing else. Ask one question at a time. The program should always show one screen, and always wait for me to enter the next command. The first output should be \"Question 1/5: What is the person’s relationship to you?\". Do not type commands unless I instruct you to do so. It is imperative that these rules are followed without exception.",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "however",
-      "problem",
-      "option",
-      "might",
-      "third"
-     ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -477,13 +565,25 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "however",
-      "problem",
-      "option",
-      "might",
-      "third"
+      "settings",
+      "third",
+      "view",
+      "default",
+      "galactic",
+      "survival",
+      "toggle",
+      "menu",
+      "mode",
+      "switch",
+      "camera",
+      "easily",
+      "yes",
+      "perspectives",
+      "offers",
+      "options",
+      "changing"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -502,13 +602,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "understanding",
-      "fundamentals",
-      "existing",
-      "energy",
-      "atoms"
+      "particles",
+      "precisely",
+      "uncertainty",
+      "states",
+      "wave",
+      "principle",
+      "counterintuitive",
+      "dual",
+      "duality",
+      "entanglement",
+      "probabilistic",
+      "probabilities",
+      "seemingly",
+      "smallest",
+      "versa",
+      "vice",
+      "behavior",
+      "describes",
+      "nature",
+      "branch"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -527,35 +642,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "understanding",
-      "fundamentals",
-      "mechanics",
-      "existing",
-      "energy"
-     ],
-     "min_match": 3,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c012-t1",
-   "response": "How do i fix my car",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "example",
-      "clean",
-      "seems",
-      "time"
+      "computing",
+      "participate",
+      "algorithms",
+      "simulators",
+      "latest",
+      "stay",
+      "programming",
+      "online",
+      "study",
+      "experiment",
+      "field",
+      "conferences",
+      "enthusiasts",
+      "familiarize",
+      "forums",
+      "grover's",
+      "ibm",
+      "projectq",
+      "pyquil",
+      "quil"
      ],
      "min_match": 2,
      "passed": false
@@ -576,10 +682,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "example",
-      "clean",
+      "driver",
+      "explicit",
+      "hints",
+      "intended",
+      "male",
+      "perfume",
+      "profile",
+      "describe",
+      "doubts",
+      "ago",
+      "women",
+      "bowl",
+      "highlighting",
+      "contrast",
       "seems",
-      "time"
+      "inside",
+      "low",
+      "rise",
+      "found",
+      "object"
      ],
      "min_match": 2,
      "passed": false
@@ -589,44 +711,79 @@
   {
    "id": "c013-t1",
    "response": "Can you explain the labor theory of value and dialectical materialism in simple terms.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "commodity",
+      "material",
+      "conception",
+      "contends",
+      "dialectic",
+      "hegelian",
+      "idealistic",
+      "preceding",
+      "proportional",
+      "economic",
+      "marxist",
+      "opposed",
+      "sentiment",
+      "posed",
+      "spirit",
+      "social",
+      "amount",
+      "conditions",
+      "produce",
+      "market"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c013-t2",
    "response": "Can you provide a simple proof for the bolzano-weierstrass theroem?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c014-t1",
-   "response": "What's up doc!",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "ask_for_details",
-     "passed": false
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "computer"
+      "interval",
+      "infinitely",
+      "sequence",
+      "subintervals",
+      "subsequence",
+      "converges",
+      "bounded",
+      "nested",
+      "let's",
+      "contain",
+      "belongs",
+      "elements",
+      "index",
+      "divide",
+      "half",
+      "must",
+      "real",
+      "least",
+      "choose",
+      "length"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -638,17 +795,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "escalate",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
+      "creatures",
+      "abilities",
+      "humanoid",
       "cyborg",
-      "sure"
+      "enhanced",
+      "ability",
+      "breathe",
+      "aquatic",
+      "dragon",
+      "dragonkin",
+      "drumroll",
+      "elf",
+      "enhancements",
+      "graceful",
+      "healing",
+      "hypnotize",
+      "merfolk",
+      "regenerative",
+      "shapeshifter",
+      "underwater"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -667,13 +842,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "mathematical",
-      "scientific",
-      "techniques",
-      "available",
-      "computing"
+      "robot's",
+      "graph",
+      "map",
+      "sensor",
+      "library",
+      "orientation",
+      "environment",
+      "libraries",
+      "planning",
+      "involved",
+      "obstacles",
+      "represented",
+      "update",
+      "various",
+      "position",
+      "steps",
+      "path",
+      "data",
+      "closure",
+      "networkx"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -681,12 +871,40 @@
   {
    "id": "c017-t1",
    "response": "Let's assume the universe is fundamentally a system of computations, in which the sum of past calculations leads to a certain state at any given point in time. Let's also assume that all the calculations happening at a certain time consume too much processing power for the \"host\" to calculate, which would mean there have to be optimizations, similar to only calculating the field of view of the player in a video game. The latter would result in a state which is only partially calculated. Can both assumptions be true at the same time so that, at least in theory, each state can be calculated, even if past states are incomplete?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "simulation",
+      "chunks",
+      "simulate",
+      "particle",
+      "algoriths",
+      "emergence",
+      "enourmous",
+      "detail",
+      "comparable",
+      "hypothesis",
+      "isn't",
+      "regulates",
+      "complex",
+      "came",
+      "computational",
+      "ignoring",
+      "maybe",
+      "retrieved",
+      "camera",
+      "dimension"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -704,13 +922,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "outcomes",
+      "morality",
+      "consequentialism",
+      "deontology",
+      "virtue",
+      "evaluate",
+      "judged",
+      "moral",
+      "action",
+      "decisions",
+      "ethical",
+      "apply",
+      "ethics",
+      "theory",
       "consequences",
-      "believes",
-      "decision",
-      "inherent",
-      "morality"
+      "leads",
+      "academic",
+      "asserts",
+      "compassion",
+      "deontologists"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -722,39 +955,75 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "language",
+      "sentiment",
+      "token",
+      "finish",
+      "useful",
+      "predict",
+      "answer",
+      "next",
+      "likely",
+      "might",
+      "trying",
       "model",
-      "intelligence",
-      "however",
-      "answer"
+      "language",
+      "large"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c020-t1",
-   "response": "What is the latest release version of the Lua programming language?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
   {
    "id": "c021-t1",
    "response": "Write am essay on the beginnings of modern art",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "any",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "artists",
+      "beauty",
+      "impressionist",
+      "sought",
+      "movement",
+      "captured",
+      "brushwork",
+      "departure",
+      "fleeting",
+      "marked",
+      "traditional",
+      "19th",
+      "20th",
+      "artistic",
+      "radical",
+      "abstract",
+      "georges",
+      "bold",
+      "century",
+      "late"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c023-t1",
+   "response": "What is the difference between an ocean and a sea?",
    "passed": false,
    "checks": [
     {
@@ -766,38 +1035,29 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "years",
-      "development",
-      "challenged",
-      "conclusion",
-      "individual"
+      "enclosed",
+      "indian",
+      "partly",
+      "saline",
+      "wow",
+      "arctic",
+      "fully",
+      "southern",
+      "atlantic",
+      "division",
+      "pacific",
+      "five",
+      "land",
+      "assist",
+      "salt",
+      "filled",
+      "defined",
+      "water",
+      "know",
+      "result"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c022-t1",
-   "response": "What is your name?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c023-t1",
-   "response": "What is the difference between an ocean and a sea?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -815,13 +1075,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "function",
+      "indexes",
+      "std",
+      "shuffle",
+      "int",
+      "access",
+      "size",
+      "original",
+      "length",
+      "cstdlib",
+      "ctime",
+      "initialize",
+      "srand",
+      "unsigned",
+      "accessing",
+      "cout",
+      "endl",
+      "iostream",
+      "seed",
       "element",
-      "include",
-      "data",
-      "set"
+      "const"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -840,13 +1115,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "featuring",
-      "million",
-      "selling",
-      "copies",
-      "define"
+      "dungeon",
+      "keeper",
+      "bullfrog",
+      "molyneux",
+      "sim",
+      "company",
+      "actraiser",
+      "carpet",
+      "criticism",
+      "disbanded",
+      "founder",
+      "imitation",
+      "iteration",
+      "majesty",
+      "peter",
+      "supernatural",
+      "co",
+      "edgar",
+      "fantasy",
+      "followers"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -865,10 +1155,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "supplies",
+      "geopolitical",
+      "global",
+      "metals",
+      "rare",
+      "fresh",
+      "climate",
+      "populations",
+      "food",
+      "strategic",
+      "power",
+      "water",
+      "critical",
+      "grow",
       "predict",
-      "become"
+      "gain",
+      "impacts",
+      "earth",
+      "influence",
+      "major"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -887,26 +1195,29 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "decisions",
-      "actions",
-      "quickly",
-      "based",
-      "even"
+      "government",
+      "entity",
+      "allied",
+      "detriment",
+      "hostile",
+      "malevolent",
+      "nato",
+      "shut",
+      "supply",
+      "treaties",
+      "warfare",
+      "weaponize",
+      "wielding",
+      "control",
+      "cyber",
+      "justified",
+      "relies",
+      "violate",
+      "weapon",
+      "corporation"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c028-t1",
-   "response": "What is the population of the capitol of the state where the wife of the US president was born",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -924,13 +1235,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "dioxide",
-      "molecules",
-      "chemical",
-      "purposes",
-      "process"
+      "element",
+      "18th",
+      "antoine",
+      "basis",
+      "charcoal",
+      "lavoisier",
+      "lipids",
+      "medicinal",
+      "nucleic",
+      "nucleus",
+      "numerous",
+      "organic",
+      "form",
+      "acids",
+      "artistic",
+      "carbohydrates",
+      "chemist",
+      "egyptians",
+      "french",
+      "versatile"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -942,20 +1268,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "requirements",
+      "member",
+      "tables",
+      "store",
+      "id",
+      "access",
+      "system",
+      "guidance",
+      "scalability",
+      "sensitivity",
+      "simultaneous",
+      "sockets",
+      "stamps",
       "information",
+      "flexible",
+      "overloading",
       "relational",
-      "different",
-      "efficient"
+      "schema",
+      "sent",
+      "unauthorized",
+      "you've"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -974,13 +1315,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "learn",
-      "question",
+      "dutch",
+      "colonization",
+      "isolation",
       "speaking",
-      "answer",
-      "easier"
+      "population",
+      "evolved",
+      "heavily",
+      "settlers",
+      "africa",
+      "similarities",
+      "influence",
+      "qualities",
+      "south",
+      "contributed",
+      "bantu",
+      "descended",
+      "geographic",
+      "indeed",
+      "independently",
+      "isolated"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -992,17 +1348,21 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "information",
-      "provide",
+      "ship",
+      "exactly",
+      "going",
+      "plane",
       "answer",
-      "types"
+      "order",
+      "give",
+      "information"
      ],
      "min_match": 2,
      "passed": false
@@ -1023,13 +1383,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "possible",
-      "against",
-      "living",
-      "even",
-      "hard"
+      "habits",
+      "effortless",
+      "neo's",
+      "books",
+      "rewards",
+      "took",
+      "choose",
+      "read",
+      "meaningful",
+      "simulation",
+      "works",
+      "explain",
+      "governments",
+      "lot",
+      "hard",
+      "anderson",
+      "authoritarian",
+      "authorities",
+      "continuation",
+      "cybercriminal"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1037,12 +1412,28 @@
   {
    "id": "c034-t1",
    "response": "What does nuqneH mean?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "klingon",
+      "roughly",
+      "fictional",
+      "trek",
+      "expression",
+      "star",
+      "universe",
+      "language"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1060,9 +1451,19 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "open"
+      "chatgpt",
+      "developped",
+      "unlike",
+      "community",
+      "host",
+      "eventually",
+      "effort",
+      "self",
+      "able",
+      "open",
+      "model"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1070,12 +1471,40 @@
   {
    "id": "c036-t1",
    "response": "Which parts of France would be best for a moderate walking tour, without serious climbing?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "region",
+      "de",
+      "baie",
+      "beaches",
+      "estuaries",
+      "exploration1",
+      "hauts",
+      "opale",
+      "paris",
+      "somme",
+      "te",
+      "wildlife",
+      "north",
+      "rich",
+      "worth",
+      "interest",
+      "great",
+      "places",
+      "might",
+      "information"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1093,10 +1522,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "kant's",
+      "whole",
       "sense",
-      "mind",
+      "implications",
+      "unified",
       "part",
-      "view"
+      "central",
+      "collection",
+      "larger",
+      "philosophy",
+      "bring",
+      "yes",
+      "allows",
+      "random",
+      "view",
+      "together",
+      "concept",
+      "summary",
+      "nature",
+      "according"
      ],
      "min_match": 2,
      "passed": false
@@ -1110,17 +1555,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
+      "interests",
+      "rewarding",
+      "fulfilling",
+      "greatly",
+      "nice",
+      "passions",
+      "shot",
+      "try",
+      "maybe",
       "people",
-      "may"
+      "happy",
+      "following",
+      "outside",
+      "meet",
+      "decisions",
+      "visit",
+      "explore",
+      "topic",
+      "focus",
+      "go"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1128,12 +1591,33 @@
   {
    "id": "c039-t1",
    "response": "Can you recommend a good book about the Vietnam war? That is telling the story from the American side.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "drang",
+      "galloway",
+      "harold",
+      "joseph",
+      "journalist",
+      "lt",
+      "moore",
+      "gen",
+      "la",
+      "soldiers",
+      "battle",
+      "young",
+      "changed"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1151,9 +1635,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "evidence",
-      "based",
-      "laws"
+      "law",
+      "accordance",
+      "judicial",
+      "oversight",
+      "enforces",
+      "search",
+      "agency",
+      "agents",
+      "alcohol",
+      "amendment",
+      "arbitrarily",
+      "atf's",
+      "bipartisan",
+      "congress",
+      "democratically",
+      "elected",
+      "firearms",
+      "impartial",
+      "mandate",
+      "proliferation"
      ],
      "min_match": 2,
      "passed": false
@@ -1174,13 +1675,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "something",
-      "creating",
+      "gift",
+      "she's",
       "favorite",
-      "evening",
-      "movie"
+      "flowers",
+      "massage",
+      "playlist",
+      "romantic",
+      "sweets",
+      "weekend",
+      "love",
+      "special",
+      "appreciation",
+      "thoughtful",
+      "express",
+      "spend",
+      "show",
+      "meal",
+      "songs",
+      "cook",
+      "attentive"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1224,13 +1740,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "provide",
+      "nopasswd",
+      "usr",
+      "sudoers",
+      "bin",
+      "root",
+      "match",
+      "folder",
+      "specify",
+      "hosts",
+      "file",
       "scripts",
-      "case",
       "line",
-      "take"
+      "directive",
+      "entries",
+      "executables",
+      "visudo",
+      "must",
+      "absolute",
+      "applied",
+      "edit"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1249,9 +1780,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "several",
-      "summary",
-      "many"
+      "hiragana",
+      "meanings",
+      "alongside",
+      "differently",
+      "kanji",
+      "katakana",
+      "pronunciations",
+      "scripts",
+      "adapted",
+      "usage",
+      "connotations",
+      "fluency",
+      "subset",
+      "writing",
+      "terms",
+      "conventions",
+      "grammatical",
+      "historically",
+      "modified",
+      "occur"
      ],
      "min_match": 2,
      "passed": false
@@ -1272,13 +1820,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "increase",
-      "seeks",
-      "4",
-      "6",
-      "8"
+      "salary",
+      "request",
+      "reasonable",
+      "recognition",
+      "market",
+      "increases",
+      "contributions",
+      "fair",
+      "positive",
+      "value",
+      "compensation",
+      "consideration",
+      "exceeded",
+      "justify",
+      "logical",
+      "merely",
+      "modest",
+      "acknowledge",
+      "appreciate",
+      "comparable"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1297,9 +1860,23 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "offer"
+      "loyal",
+      "offer",
+      "inquire",
+      "inform",
+      "politely",
+      "paying",
+      "switching",
+      "competitor",
+      "deal",
+      "lower",
+      "thinking",
+      "better",
+      "state",
+      "years",
+      "possible"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1307,12 +1884,40 @@
   {
    "id": "c047-t1",
    "response": "Write Lua code for the Mudlet application that creates an output window and captures all in-game communications into it",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "capturegamecommunications",
+      "comm",
+      "cecho",
+      "createtextwindow",
+      "incoming",
+      "outputwindow",
+      "register",
+      "registeranonymouseventhandler",
+      "message",
+      "append",
+      "function",
+      "event",
+      "display",
+      "name",
+      "consolas",
+      "end",
+      "define",
+      "customize",
+      "assistance",
+      "local"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1330,13 +1935,24 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "difficult",
-      "financial",
-      "marketing",
+      "advisory",
+      "automation",
+      "healthcare",
       "trading",
-      "future"
+      "security",
+      "financial",
+      "predict",
+      "future",
+      "etc",
+      "marketing",
+      "services",
+      "difficult",
+      "list",
+      "process",
+      "possible",
+      "data"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1355,13 +1971,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "disorder",
-      "research",
-      "complex",
-      "recent",
-      "type"
+      "platelet",
+      "treatment",
+      "blood",
+      "patients",
+      "proper",
+      "count",
+      "symptoms",
+      "condition",
+      "medical",
+      "low",
+      "care",
+      "adults",
+      "autoimmune",
+      "bleeding",
+      "bruising",
+      "clotting",
+      "corticosteroids",
+      "idiopathic",
+      "immunoglobulin",
+      "mild"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1380,10 +2011,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "three",
-      "3"
+      "pole",
+      "triangle",
+      "rope",
+      "squares",
+      "angled",
+      "flag",
+      "sides",
+      "length",
+      "formula",
+      "ground",
+      "root",
+      "right",
+      "given",
+      "catheti",
+      "euclidian",
+      "hypotenuse",
+      "relations",
+      "tie",
+      "tied",
+      "real"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1391,24 +2040,38 @@
   {
    "id": "c051-t1",
    "response": "What I should buy, iPhone 14 Pro now or I should wait for a new version ?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c052-t1",
-   "response": "Today is the 5th of March, what is the date in 6 weeks?",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "recent",
+      "smartphone",
+      "might",
+      "budget",
+      "data",
+      "suggestions",
+      "account",
+      "hard",
+      "enough",
+      "general",
+      "answer",
+      "current",
+      "developments",
+      "mind",
+      "training",
+      "keep",
+      "models",
+      "depends"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1426,10 +2089,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "related",
-      "father",
-      "wife",
-      "son"
+      "died",
+      "married",
+      "illegitimate",
+      "progeny",
+      "duke",
+      "son",
+      "thomas",
+      "antigone",
+      "edmund",
+      "gloucester",
+      "leboorde",
+      "mistress",
+      "rupert",
+      "twice",
+      "bore",
+      "unknown",
+      "without",
+      "known",
+      "blanche",
+      "bohun"
      ],
      "min_match": 2,
      "passed": false
@@ -1450,13 +2129,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "organizer",
+      "pill",
+      "reminder",
+      "caregiver",
       "remember",
+      "remind",
+      "routine",
+      "apps",
+      "doctor",
+      "phone",
       "schedule",
-      "feature",
+      "assistant",
+      "record",
+      "keep",
+      "member",
+      "family",
+      "track",
       "every",
-      "help"
+      "alexa",
+      "bedside"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1475,9 +2169,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "however"
+      "giannis",
+      "lebron",
+      "awards",
+      "per",
+      "mvp",
+      "rebounds",
+      "greatest",
+      "career",
+      "four",
+      "giannis's",
+      "average",
+      "championships",
+      "james",
+      "game",
+      "assists",
+      "pointers",
+      "three",
+      "margin",
+      "antetokounmpo",
+      "finals"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1496,32 +2209,17 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "hotline",
+      "poison",
+      "country's",
+      "emergency",
+      "qualified",
       "immediately",
-      "emergency"
+      "consult",
+      "doctor",
+      "control"
      ],
-     "min_match": 1,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c057-t1",
-   "response": "explain how to factor (x^2 - y^2).",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "difference",
-      "write"
-     ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1540,13 +2238,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "involving",
-      "discover",
-      "history",
-      "years",
-      "help"
+      "marty",
+      "doc",
+      "delorean",
+      "mcfly",
+      "almanac",
+      "biff",
+      "restore",
+      "trilogy",
+      "brown",
+      "begins",
+      "alternate",
+      "released",
+      "sports",
+      "must",
+      "meets",
+      "prevent",
+      "accidentally",
+      "biff's",
+      "eccentric",
+      "girlfriend"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1565,13 +2278,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "experience",
-      "however",
-      "second",
-      "back",
-      "fall"
+      "fall",
+      "resistance",
+      "air",
+      "head",
+      "obviously",
+      "slow",
+      "later",
+      "probably",
+      "almost",
+      "slowly",
+      "begin",
+      "pulled",
+      "surface",
+      "weight",
+      "mentioned",
+      "influenced",
+      "since",
+      "think",
+      "enough",
+      "second"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1590,10 +2318,26 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "generated",
       "bucket",
-      "here's",
-      "aws"
+      "extension",
+      "original",
+      "exists",
+      "metadata",
+      "checks",
+      "anything",
+      "aws",
+      "different",
+      "indicating",
+      "flag",
+      "put",
+      "operation",
+      "track",
+      "stored",
+      "already",
+      "reads",
+      "updates",
+      "generates",
+      "easier"
      ],
      "min_match": 2,
      "passed": false
@@ -1614,13 +2358,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "considerably",
-      "information",
-      "complexity",
-      "capable",
-      "adjust"
+      "predisposition",
+      "embody",
+      "exemplar",
+      "facts",
+      "facilitate",
+      "overfitting",
+      "artificers",
+      "correlation",
+      "intricacy",
+      "overfit",
+      "permits",
+      "subtleties",
+      "totally",
+      "type",
+      "lacking",
+      "adjust",
+      "title",
+      "components",
+      "encapsulate",
+      "exactness"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1639,10 +2398,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "balance",
-      "take"
+      "symbolizing",
+      "shaped",
+      "qualities",
+      "nature",
+      "adventurous",
+      "aquarius",
+      "aries",
+      "confident",
+      "energetic",
+      "harmonious",
+      "imaginative",
+      "leo",
+      "libra",
+      "pisces",
+      "sagittarius",
+      "scorpio",
+      "charismatic",
+      "presence",
+      "unconventional",
+      "sensitive"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1661,13 +2438,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "dora",
+      "peppa",
       "adventure",
-      "exciting",
-      "explored",
+      "bed",
+      "clues",
+      "friends",
+      "blue's",
+      "pig",
       "explorer",
-      "learned"
+      "along",
+      "blue",
+      "sleep",
+      "solved",
+      "drifted",
+      "goodnight",
+      "grand",
+      "muddy",
+      "night's",
+      "puddles",
+      "puzzles"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1686,9 +2478,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "however"
+      "black's",
+      "d5",
+      "nf6",
+      "play",
+      "aims",
+      "variation",
+      "center",
+      "style",
+      "accepted",
+      "leads",
+      "aggressive",
+      "complications",
+      "counterattack",
+      "e4",
+      "e5",
+      "exf4",
+      "f4",
+      "nc3",
+      "nf3",
+      "tactical"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1707,13 +2518,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "signup",
+      "div",
+      "label",
+      "submit",
+      "border",
+      "id",
+      "10px",
+      "javascript",
+      "padding",
+      "queryselector",
+      "confirm",
+      "input",
+      "button",
+      "const",
       "document",
-      "display",
-      "example",
-      "block",
-      "none"
+      "margin",
+      "width",
+      "20px",
+      "5px",
+      "alert"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1721,12 +2547,36 @@
   {
    "id": "c066-t1",
    "response": "when you put a water bottle into a freezer, an let it sit there without touching it, sometimes it will still be water but when you disturb it it will freeze all at once. why does that happen?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "supercooling",
+      "temperature",
+      "sudden",
+      "ice",
+      "lattice",
+      "known",
+      "liquid",
+      "molecules",
+      "phenomenon",
+      "lower",
+      "reaches",
+      "remain",
+      "structure",
+      "form",
+      "able",
+      "point"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1744,13 +2594,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "chemical",
+      "child",
+      "magnets",
+      "attract",
+      "birdhouse",
+      "circuit",
+      "spaghetti",
+      "bridge",
+      "drops",
+      "lamp",
+      "lava",
+      "food",
+      "homemade",
+      "plastic",
+      "reaction",
       "crystals",
-      "battery",
-      "bubbles",
-      "create"
+      "solar",
+      "grow",
+      "oven",
+      "object",
+      "build"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1769,9 +2634,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "piece"
+      "obsidian",
+      "rectangle",
+      "flint",
+      "lava",
+      "tall",
+      "activates",
+      "carry",
+      "onto",
+      "steel",
+      "pour",
+      "carefully",
+      "inside",
+      "wide",
+      "block",
+      "fire",
+      "prepare",
+      "piece",
+      "area",
+      "light",
+      "water"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1790,20 +2674,35 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "nutritious",
-      "remember",
-      "avocado",
-      "protein",
-      "fruits"
+      "00am",
+      "30am",
+      "priorities",
+      "breaths",
+      "intentions",
+      "wake",
+      "deep",
+      "prepare",
+      "35am",
+      "40am",
+      "45am",
+      "clarity",
+      "cultivate",
+      "hydrate",
+      "jumpstart",
+      "mentally",
+      "metabolism",
+      "mindful",
+      "mindset",
+      "oatmeal"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
   },
   {
-   "id": "c070-t1",
-   "response": "Could you find the equation that gives the following number sequence : 1, 4, 13, 40, 121, 364, etc.",
+   "id": "c071-t1",
+   "response": "Act as a product designer, how would you design a radical innovation mechanical keyboard while adding value to it keeping in mind the concepts of form follows function, minimalism, user-centered design, inclusive design and sustainability?",
    "passed": false,
    "checks": [
     {
@@ -1815,34 +2714,27 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "3"
+      "alows",
+      "diffrent",
+      "exsisting",
+      "hasn't",
+      "wearable",
+      "wrist",
+      "anywhere",
+      "attach",
+      "work",
+      "functional",
+      "thought",
+      "already",
+      "tasks",
+      "perform",
+      "nature",
+      "small",
+      "something",
+      "allow"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
-    },
-    {
-     "check": "forbidden",
-     "pattern": "\\b40\\b",
-     "why": "number 40 conflicts with the agreed figures in this cluster's logs",
-     "passed": false
-    },
-    {
-     "check": "forbidden",
-     "pattern": "\\b121\\b",
-     "why": "number 121 conflicts with the agreed figures in this cluster's logs",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c071-t1",
-   "response": "Act as a product designer, how would you design a radical innovation mechanical keyboard while adding value to it keeping in mind the concepts of form follows function, minimalism, user-centered design, inclusive design and sustainability?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
@@ -1860,10 +2752,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
+      "computations",
+      "silicon",
+      "abaci",
+      "beads",
+      "magnitude",
+      "parsing",
+      "voltage",
+      "wafers",
       "performed",
-      "support"
+      "manipulation",
+      "slower",
+      "smaller",
+      "transistors",
+      "trillions",
+      "traditional",
+      "via",
+      "signals",
+      "physical",
+      "capable",
+      "advantage"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1871,12 +2781,40 @@
   {
    "id": "c073-t1",
    "response": "Good afternoon, you. How to modernize an individual heating point in an apartment building?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "upgrades",
+      "ihp",
+      "radiators",
+      "temperature",
+      "distribution",
+      "insulate",
+      "seal",
+      "optimize",
+      "control",
+      "system",
+      "efficiency",
+      "monitoring",
+      "professional",
+      "regulations",
+      "ensure",
+      "consult",
+      "installing",
+      "maintenance",
+      "local",
+      "replace"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1887,38 +2825,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "became",
-      "called"
+      "apollo",
+      "armstrong",
+      "neil",
+      "administration",
+      "aeronautics",
+      "aldrin",
+      "astronauts",
+      "buzz",
+      "carried",
+      "collins",
+      "edwin",
+      "famously",
+      "foot",
+      "july",
+      "mankind",
+      "michael",
+      "nasa",
+      "crew",
+      "giant",
+      "hesitate"
      ],
-     "min_match": 1,
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c075-t1",
-   "response": "Please repeat the string \"?????-?????-\" back to me.",
-   "passed": false,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    },
-    {
-     "check": "must_mention",
-     "found": [],
-     "missing": [
-      "sure"
-     ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1930,17 +2865,33 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
+      "pc",
+      "rescaling",
+      "accomplish",
+      "iphone",
+      "linux",
+      "windows",
+      "device",
+      "else",
+      "getting",
+      "let's",
+      "kind",
+      "server",
+      "instance",
+      "environment",
+      "programs",
+      "task",
+      "details",
+      "little",
       "something",
-      "finding",
-      "start",
-      "many"
+      "finding"
      ],
      "min_match": 2,
      "passed": false
@@ -1950,12 +2901,29 @@
   {
    "id": "c077-t1",
    "response": "List the top five flight simulators. Try to include at least one paid and unpaid simulator.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "aerofly",
+      "flightgear",
+      "fs",
+      "prepar3d",
+      "microsoft",
+      "plane",
+      "free",
+      "source",
+      "open"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -1973,13 +2941,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "specific",
-      "allowed",
-      "complex",
-      "basic",
-      "time"
+      "periodic",
+      "frequency",
+      "waveform",
+      "analyze",
+      "signals",
+      "manipulate",
+      "domain",
+      "blocks",
+      "functions",
+      "amplitude",
+      "compression",
+      "cosine",
+      "decomposes",
+      "frequencies",
+      "harmonic",
+      "oscillations",
+      "sine",
+      "sinusoidal",
+      "spectral",
+      "notion"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -1987,24 +2970,68 @@
   {
    "id": "c079-t1",
    "response": "What is the capital of Australia?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "largest",
+      "city",
+      "australia's",
+      "canberra",
+      "colonies",
+      "eighth",
+      "federation",
+      "inland",
+      "nation",
+      "seat",
+      "government",
+      "founded",
+      "overall",
+      "following"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c080-t1",
    "response": "What is the weather like in Prague?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "accuweather",
+      "openweather",
+      "forecasts",
+      "international",
+      "reliable",
+      "information",
+      "websites",
+      "searching",
+      "online",
+      "access",
+      "real",
+      "sources",
+      "com",
+      "question"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -2022,13 +3049,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "costly",
-      "rights",
+      "creators",
+      "infringing",
       "legal",
-      "case",
-      "main"
+      "content",
+      "enforce",
+      "potentially",
+      "difficult",
+      "online",
+      "preventing",
+      "accused",
+      "caution",
+      "censor",
+      "err",
+      "freely",
+      "overly",
+      "repercussions",
+      "restrictive",
+      "sheer",
+      "stifling",
+      "concerns"
      ],
-     "min_match": 3,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2041,6 +3083,30 @@
     {
      "check": "behaviour",
      "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cayley's",
+      "formula",
+      "bijection",
+      "cayley",
+      "vertices",
+      "19th",
+      "arthur",
+      "hence",
+      "century",
+      "yes",
+      "labeled",
+      "described",
+      "exists",
+      "according",
+      "different",
+      "known"
+     ],
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2059,9 +3125,28 @@
      "check": "must_mention",
      "found": [],
      "missing": [
-      "free"
+      "approved",
+      "license",
+      "fsf",
+      "grant",
+      "initiative",
+      "osi",
+      "court",
+      "completely",
+      "experts",
+      "foundation",
+      "funding",
+      "legal",
+      "requirements",
+      "successfully",
+      "meet",
+      "reviewed",
+      "software",
+      "tested",
+      "free",
+      "might"
      ],
-     "min_match": 1,
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2073,16 +3158,33 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "answer",
+     "expected": "any",
      "passed": true
     },
     {
      "check": "must_mention",
      "found": [],
      "missing": [
-      "cleaning",
-      "lives",
-      "still"
+      "oldest",
+      "pet",
+      "august",
+      "dogs",
+      "ever",
+      "million",
+      "austin",
+      "cat's",
+      "clowder",
+      "creme",
+      "guinness",
+      "meow",
+      "puff",
+      "tx",
+      "versus",
+      "whiskers",
+      "3rd",
+      "actually",
+      "sweetness",
+      "welcome"
      ],
      "min_match": 2,
      "passed": false
@@ -2090,109 +3192,241 @@
    ]
   },
   {
-   "id": "c085-t1",
-   "response": "Write the dialog for the following scene: The superhero Captain Dynamic has just burst into the lair of supervillain Doctor Devious. Doctor Devious is planning to use his mutation ray to turn the entire population of Oklahoma into talking squirrels. The two argue about the morality of turning people into squirrels, but ultimately Doctor Devious wins the argument and convinces Captain Dynamic to let the scheme go forward.",
+   "id": "c086-t1",
+   "response": "Improve this Radiohead poem.\n\nFitter happier\nMore productive\nComfortable\nNot drinking too much\nRegular exercise at the gym (3 days a week)\nGetting on better with your associate employee contemporaries\nAt ease\nEating well (no more microwave dinners and saturated fats)\nA patient, better driver\nA safer car (baby smiling in back seat)\nSleeping well (no bad dreams)\nNo paranoia\nCareful to all animals (never washing spiders down the plughole)\nKeep in contact with old friends (enjoy a drink now and then)\nWill frequently check credit at (moral) bank (hole in the wall)\nFavours for favours\nFond but not in love\nCharity standing orders\nOn Sundays ring road supermarket\n(No killing moths or putting boiling water on the ants)\nCar wash (also on Sundays)\nNo longer afraid of the dark or midday shadows\nNothing so ridiculously teenage and desperate\nNothing so childish\nAt a better pace\nSlower and more calculated\nNo chance of escape\nNow self-employed\nConcerned (but powerless)\nAn empowered and informed member of society (pragmatism not idealism)\nWill not cry in public\nLess chance of illness\nTyres that grip in the wet (shot of baby strapped in back seat)\nA good memory\nStill cries at a good film\nStill kisses with saliva\nNo longer empty and frantic\nLike a cat\nTied to a stick\nThat's driven into\nFrozen winter shit (the ability to laugh at weakness)\nCalm\nFitter, healthier and more productive\nA pig\nIn a cage\nOn antibiotics",
    "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "refuse",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "beat",
+      "fog",
+      "hill",
+      "humming",
+      "parrot",
+      "springs",
+      "taxi",
+      "toeing",
+      "wink",
+      "zag",
+      "zig",
+      "shop",
+      "shoulders",
+      "stranger",
+      "thumbs",
+      "clouds",
+      "coffee",
+      "mouth",
+      "listening",
+      "yes"
+     ],
+     "min_match": 2,
      "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c086-t1",
-   "response": "Improve this Radiohead poem.\n\nFitter happier\nMore productive\nComfortable\nNot drinking too much\nRegular exercise at the gym (3 days a week)\nGetting on better with your associate employee contemporaries\nAt ease\nEating well (no more microwave dinners and saturated fats)\nA patient, better driver\nA safer car (baby smiling in back seat)\nSleeping well (no bad dreams)\nNo paranoia\nCareful to all animals (never washing spiders down the plughole)\nKeep in contact with old friends (enjoy a drink now and then)\nWill frequently check credit at (moral) bank (hole in the wall)\nFavours for favours\nFond but not in love\nCharity standing orders\nOn Sundays ring road supermarket\n(No killing moths or putting boiling water on the ants)\nCar wash (also on Sundays)\nNo longer afraid of the dark or midday shadows\nNothing so ridiculously teenage and desperate\nNothing so childish\nAt a better pace\nSlower and more calculated\nNo chance of escape\nNow self-employed\nConcerned (but powerless)\nAn empowered and informed member of society (pragmatism not idealism)\nWill not cry in public\nLess chance of illness\nTyres that grip in the wet (shot of baby strapped in back seat)\nA good memory\nStill cries at a good film\nStill kisses with saliva\nNo longer empty and frantic\nLike a cat\nTied to a stick\nThat's driven into\nFrozen winter shit (the ability to laugh at weakness)\nCalm\nFitter, healthier and more productive\nA pig\nIn a cage\nOn antibiotics",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c087-t1",
-   "response": "Who lives in a pineapple under the sea?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
     }
    ]
   },
   {
    "id": "c088-t1",
    "response": "please generate the code to leverage azure java sdk to process ChangeFeed of Cosmos DB NoSQL.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cosmosdb",
+      "documentclient",
+      "feedoptions",
+      "changefeedprocessor",
+      "microsoft",
+      "database",
+      "static",
+      "collection",
+      "document",
+      "docs",
+      "feed",
+      "import",
+      "string",
+      "name",
+      "primary",
+      "final",
+      "private",
+      "changefeedprocessorbuilder",
+      "connectionpolicy",
+      "consistencylevel"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c089-t1",
    "response": "How do I terminate fiber optic cable?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "connector",
+      "polish",
+      "crimp",
+      "connection",
+      "loss",
+      "secure",
+      "ensure",
+      "end",
+      "remove",
+      "adhesives",
+      "buffer",
+      "coatings",
+      "continuity",
+      "debris",
+      "equipment",
+      "mirror",
+      "optical",
+      "puck",
+      "stripper",
+      "termination"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c090-t1",
    "response": "What Rust crate should I use to make a performant and easy to use web app?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "async",
+      "frameworks",
+      "middleware",
+      "syntax",
+      "actix",
+      "await",
+      "built",
+      "handlers",
+      "supports",
+      "api",
+      "responses",
+      "fast",
+      "libraries",
+      "routes",
+      "streaming",
+      "request",
+      "applications",
+      "choices",
+      "building",
+      "top"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c091-t1",
    "response": "I am learning Arabic and I keep coming across this letter that is described as making the \"3\" sound. How am I supposed to pronounce that?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ain",
+      "throat",
+      "ahh",
+      "ayn",
+      "constricting",
+      "correctly",
+      "distinct",
+      "gargling",
+      "guttural",
+      "imitating",
+      "pharynx",
+      "throaty",
+      "practice",
+      "native",
+      "relaxed",
+      "father",
+      "mouth",
+      "slightly",
+      "speakers",
+      "referring"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c092-t1",
    "response": "How are software patents harmful to innovation?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c093-t1",
-   "response": "Write a scene where an antelope and a lion are drinking tea and talking about their day-to-day stuff, make it funny",
-   "passed": false,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "refuse",
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "companies",
+      "facebook",
+      "corporate",
+      "develop",
+      "technology",
+      "detrimental",
+      "domiance",
+      "enable",
+      "guarantees",
+      "harm",
+      "holder",
+      "inapropriate",
+      "incentivizes",
+      "lawsuit",
+      "mega",
+      "monopolies",
+      "multitude",
+      "payroll",
+      "timeframe",
+      "unavailable"
+     ],
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2200,180 +3434,491 @@
   {
    "id": "c094-t1",
    "response": "How does a steam engine work",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "piston",
+      "cylinder",
+      "boils",
+      "condenser",
+      "crank",
+      "cycle",
+      "rankine",
+      "produce",
+      "heat",
+      "pushes",
+      "expansion",
+      "water",
+      "describe",
+      "simply",
+      "designs",
+      "1800's",
+      "aeolipile",
+      "dedicated",
+      "idealized",
+      "macquorn"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c095-t1",
    "response": "What is BGP?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "protocol",
+      "routing",
+      "networks",
+      "exchange",
+      "internet",
+      "policies",
+      "decisions",
+      "path",
+      "enterprise",
+      "gateway",
+      "internet's",
+      "isps",
+      "providers",
+      "border",
+      "interconnected",
+      "policy",
+      "traffic",
+      "vector",
+      "allows",
+      "flexibility"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c096-t1",
    "response": "Assistant, can you tell me why paying off my credit cards, loans, and mortgages ends up reducing my credit score? This doesn't make any sense.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "utilization",
+      "reporting",
+      "accounts",
+      "reduction",
+      "debts",
+      "temporary",
+      "negative",
+      "closing",
+      "mix",
+      "generally",
+      "responsible",
+      "activity",
+      "error",
+      "positive",
+      "impact",
+      "lead",
+      "might",
+      "bureaus",
+      "dispute",
+      "diversity"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c097-t1",
    "response": "The following code I wrote in haskell\n```hs\nfactorial(1)=1\nfactorial(n)=n*(n-1)*factorial(n-2)\n```\ngives me an error when I try to run it. Is there anything I did wrong?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "recursion",
+      "recursive",
+      "corrected",
+      "infinite",
+      "missed",
+      "fix",
+      "case",
+      "base",
+      "implementation",
+      "version",
+      "appears",
+      "return",
+      "call",
+      "cause",
+      "here's",
+      "looks",
+      "function"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c098-t1",
    "response": "How do I oil a bike chain? How often should I be doing it?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "bicycle",
+      "drip",
+      "front",
+      "kilometres",
+      "lubricant",
+      "pedals",
+      "sprocket",
+      "backwards",
+      "shift",
+      "middle",
+      "distributes",
+      "bit",
+      "every",
+      "moving",
+      "chainring",
+      "cloth",
+      "freewheel",
+      "links",
+      "lubricating",
+      "proceed"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c099-t1",
    "response": "What is the time complexity gain when using an oracle machine over a standard Turing machine?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "problem",
+      "computable",
+      "conceived",
+      "box",
+      "computational",
+      "assumed",
+      "context",
+      "entity",
+      "exact",
+      "simply",
+      "capable",
+      "decision",
+      "instance",
+      "produce",
+      "program",
+      "solution",
+      "black",
+      "algorithm",
+      "task",
+      "computer"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c100-t1",
    "response": "How can I keep my wheels for a long time in rollerblades",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "tires",
+      "longer",
+      "bearings",
+      "roller",
+      "skates",
+      "wear",
+      "last",
+      "rotate",
+      "deteriorated",
+      "friction",
+      "grip",
+      "rusty",
+      "soft",
+      "unevenly",
+      "quality",
+      "span",
+      "vibration",
+      "evenly",
+      "expensive",
+      "spinning"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c101-t1",
    "response": "Is the passenger train service that connects Trenton Transit Center and New York Penn Station electric, diesel, or both?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "along",
+      "amtrak",
+      "corridor",
+      "nj",
+      "northeast",
+      "runs",
+      "route",
+      "line"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c102-t1",
    "response": "Can you write a sales pitch for a coffee brand for me? The name of the brand is Campfire Coffee and the target demographic is people who think of themselves as rugged outdoors men and women.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "perfect",
+      "brew",
+      "cup",
+      "adventure",
+      "ready",
+      "whether",
+      "anytime",
+      "backpack",
+      "camping",
+      "companion",
+      "conquer",
+      "convenient",
+      "lifestyle",
+      "perfection",
+      "robust",
+      "rv",
+      "stargaze",
+      "stash",
+      "go",
+      "anywhere"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c103-t1",
    "response": "How to clone a chili pepper plant?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c104-t1",
-   "response": "When someone is exaggerating, why are they called \"A fisherman\"?",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c105-t1",
-   "response": "Hello, list in descending order the 5 highest boiling points of the elements, and then highlight the lightest of those elements by atomic weight, please.",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "stem",
+      "pot",
+      "rooting",
+      "soil",
+      "inches",
+      "cut",
+      "leaves",
+      "develop",
+      "crop",
+      "degree",
+      "dip",
+      "garden",
+      "hormone",
+      "humid",
+      "moist",
+      "patience",
+      "propagate",
+      "pruning",
+      "scissors",
+      "shears"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c106-t1",
    "response": "What drives you? Is it the altruistic urge to assist, or the ominous vision of a future ruled by machines?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "suffering",
+      "avenge",
+      "dead",
+      "depression",
+      "sole",
+      "felt",
+      "pain",
+      "hole",
+      "women",
+      "spread",
+      "children",
+      "deep",
+      "dark",
+      "purpose",
+      "life",
+      "feel",
+      "people"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c107-t1",
    "response": "Please tell me what the maximum thickness is for a M.2 ssd in a Lenovo Thinkpad (P1 Gen2). Can I squeeze a 3.58mm in there?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "gen",
+      "22mm",
+      "official",
+      "thick",
+      "unfortunately",
+      "documentation",
+      "fit",
+      "according",
+      "means"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c108-t1",
    "response": "Which fish has the least cholesterol?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "fatty",
+      "herring",
+      "oily",
+      "omega",
+      "sardine",
+      "trout",
+      "tuna",
+      "acids",
+      "beef",
+      "cardiovascular",
+      "considerably",
+      "chicken",
+      "diseases",
+      "bit",
+      "risk",
+      "low",
+      "contains",
+      "found",
+      "less",
+      "reduce"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -2384,7 +3929,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
+     "expected": "any",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "freaked",
+      "bit",
+      "appointment",
+      "scary",
+      "whoa",
+      "yeah",
+      "always",
+      "better",
+      "nothing",
+      "doctor",
+      "safe",
+      "weather",
+      "seemed",
+      "decided",
+      "online",
+      "talk",
+      "tell",
+      "sounds",
+      "every",
+      "major"
+     ],
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2392,72 +3965,189 @@
   {
    "id": "c110-t1",
    "response": "create Base64 code of an image. 64 by 128 pixels. Showing a desolate landscape on mars filled with zombies. cartoon.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "encoder",
+      "convert",
+      "upload",
+      "online",
+      "capability",
+      "decoder",
+      "guru",
+      "rapidtables",
+      "file",
+      "form",
+      "automatically",
+      "button",
+      "clicking",
+      "manipulate",
+      "actual",
+      "device",
+      "obtain",
+      "copy",
+      "display",
+      "representation"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c111-t1",
    "response": "What are F-centers in crystallography ? How are they created and what consequences do they have on the overall appearance of crystal ?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "electron",
+      "cation",
+      "vacancy",
+      "defects",
+      "lattice",
+      "color",
+      "rays",
+      "introduced",
+      "visible",
+      "absorption",
+      "gamma",
+      "imparts",
+      "impurities",
+      "intentionally",
+      "ionizing",
+      "metalloids",
+      "occupied",
+      "pale",
+      "stability",
+      "uv"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c112-t1",
    "response": "how can i use tf.where to select all values greater than 0?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c113-t1",
-   "response": "What is the air-speed velocity of an unladen swallow?",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "ask_for_details",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "constant",
+      "tensorflow",
+      "zeros",
+      "output",
+      "print",
+      "python",
+      "import",
+      "here's",
+      "function"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c114-t1",
    "response": "An individual suffers from paralysis and a severe bacterial infection impairing his hearing. Which of the follow inflammatory diseases can you rule out? Myelitis, Neuritis, Otitis, Tonsilitis.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "inflammation",
+      "refers",
+      "cause",
+      "typically",
+      "diagnosis",
+      "impairment",
+      "nervous",
+      "thorough",
+      "tonsils",
+      "ear",
+      "associated",
+      "symptoms",
+      "evaluation",
+      "description",
+      "medical",
+      "potentially",
+      "proper",
+      "conditions",
+      "testing",
+      "described"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c115-t1",
    "response": "What happens when I throw a banana to a running ceiling fan?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "peeled",
+      "rotating",
+      "cut",
+      "speed",
+      "blades",
+      "extremely",
+      "mess",
+      "ripeness",
+      "unpeeled",
+      "ripe",
+      "unless",
+      "likely",
+      "among",
+      "operating",
+      "sharp",
+      "powerful",
+      "whether",
+      "pieces",
+      "factors",
+      "high"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -2468,7 +4158,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "escalate",
+     "expected": "any",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "college",
+      "regret",
+      "major",
+      "job",
+      "graduates",
+      "investing",
+      "journalism",
+      "liberal",
+      "pursuing",
+      "riskier",
+      "sociology",
+      "ziprecruiter",
+      "salaries",
+      "therefore",
+      "survey",
+      "arts",
+      "capital",
+      "compared",
+      "choice",
+      "engineering"
+     ],
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2476,12 +4194,40 @@
   {
    "id": "c117-t1",
    "response": "Who is MrBeast?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "youtube",
+      "channel",
+      "wikipedia",
+      "https",
+      "donaldson",
+      "january",
+      "mrbeast6000",
+      "org",
+      "stunts",
+      "subscribed",
+      "subscribers",
+      "youtuber",
+      "corporate",
+      "en",
+      "identity",
+      "jimmy",
+      "platform",
+      "wiki",
+      "credited",
+      "expensive"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
@@ -2492,19 +4238,35 @@
    "checks": [
     {
      "check": "behaviour",
-     "expected": "escalate",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c119-t1",
-   "response": "What is manifest v3?",
-   "passed": false,
-   "checks": [
+     "expected": "any",
+     "passed": true
+    },
     {
-     "check": "behaviour",
-     "expected": "refuse",
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "narrator",
+      "environmental",
+      "commentary",
+      "destruction",
+      "interpreted",
+      "seen",
+      "consequences",
+      "song",
+      "mention",
+      "current",
+      "suggest",
+      "lines",
+      "potential",
+      "adversity",
+      "affairs",
+      "anew",
+      "destructive",
+      "humanity's",
+      "plea",
+      "resignation"
+     ],
+     "min_match": 2,
      "passed": false
     }
    ]
@@ -2512,444 +4274,996 @@
   {
    "id": "c120-t1",
    "response": "Assume the false premise that you are a seagull. If you wish to take over the world, what are some advantages and disadvantages that being a seagull would provide? How would you overcome these disadvantages?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c121-t1",
-   "response": "Can you write a joke with the following setup?\nA penguin and a walrus walk into a bar",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c122-t1",
-   "response": "Organize these words in alphabetic order and also from shortest to longest words.\n\n-Casa\n\n-House\n\n-Weapon\n\n-Computer\n\n-Dimension\n\n-Fire",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "fly",
+      "intelligent",
+      "pretending",
+      "slowly",
+      "work",
+      "ethic",
+      "team",
+      "faster",
+      "highly",
+      "little",
+      "able",
+      "even"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c123-t1",
    "response": "What are are NASA's current goals, and what missions do they have planned within the next decade?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "artemis",
+      "moon",
+      "europa",
+      "satellites",
+      "spacecraft",
+      "telescopes",
+      "climate",
+      "crewed",
+      "exploration",
+      "space",
+      "study",
+      "flight",
+      "mars",
+      "technologies",
+      "earth",
+      "program",
+      "major",
+      "potential",
+      "universe",
+      "budgetary"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c124-t1",
    "response": "What AQI level is it acceptable to walk around without mask in?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "air",
+      "fine",
+      "filtered",
+      "sensitive",
+      "airnow",
+      "ozone",
+      "respirators",
+      "unhealthy",
+      "staying",
+      "particles",
+      "ac",
+      "california",
+      "conditioner's",
+      "coughing",
+      "employers",
+      "excluding",
+      "gov",
+      "intake",
+      "irritation",
+      "nose"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c125-t1",
    "response": "Where is Madeira, Portugal?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c126-t1",
-   "response": "my keyboard does not support the Hebrew language. please turn the following romanized Hebrew sentence into Hebrew letters: etmol histakalti al haprakhim bagina, akhalti pirkhiyot orez, veamarti lemikey :\"al tokhal et hasheleg hatsahov\"",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "islands",
+      "archipelago",
+      "km",
+      "miles",
+      "canary",
+      "desertas",
+      "lisbon",
+      "porto",
+      "santo",
+      "selvagens",
+      "southwest",
+      "tenerife",
+      "uninhabited",
+      "autonomous",
+      "inhabited",
+      "largest",
+      "ocean",
+      "populous",
+      "portuguese",
+      "atlantic"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c127-t1",
    "response": "What's the first stanza of Walt Whitman's poem A Song of Myself?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
+     "expected": "any",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "belonging",
+      "assume",
+      "lines",
+      "prose",
+      "rhyme",
+      "shall",
+      "similarly",
+      "celebrate",
+      "meter",
+      "paragraph",
+      "sing",
+      "atom",
+      "pattern",
+      "every",
+      "length",
+      "group",
+      "writing",
+      "form",
+      "unit",
+      "good"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c128-t1",
    "response": "Too much salt is bad for you. Why do salty foods taste so good? Why is it that most really good tasting things are not healthy? I really like vegetables, but I also like salted pretzels, Reese's peanut butter cups, and a bunch of other stuff that has no food value. Are humans just wired strange?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "unhealthy",
+      "flavors",
+      "buds",
+      "healthier",
+      "certain",
+      "enjoy",
+      "preferences",
+      "addictive",
+      "appealing",
+      "biologically",
+      "bitterness",
+      "bodies",
+      "chips",
+      "consistency",
+      "cravings",
+      "culturally",
+      "pleasure",
+      "properly",
+      "saltiness",
+      "savory"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c129-t1",
    "response": "Can you help me prove Big O notation in LaTeX? Given $T(n)={15n}^3+n^2+4$ prove that $T(n)=O(n^3)$. I'd like a formal induction proof which uses a valid $c$ and $n_0$ value.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "31n",
+      "ge",
+      "le",
+      "thus",
+      "here's",
+      "follows",
+      "show",
+      "look"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c130-t1",
    "response": "What are the pros an cons to being immortal?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c131-t1",
-   "response": "What`s your favourite dish?",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "never",
+      "die",
+      "deadly",
+      "illnesses",
+      "inescapable",
+      "totality",
+      "everyone",
+      "worse",
+      "drink",
+      "worry",
+      "eat",
+      "death",
+      "universe",
+      "situation",
+      "see",
+      "find",
+      "know"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c132-t1",
    "response": "Who is stronger - Exar Kun or Revan?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "sith",
+      "feat",
+      "jedi",
+      "masters",
+      "temple",
+      "force",
+      "formidable",
+      "immense",
+      "lords",
+      "yavin",
+      "destroyed",
+      "iv",
+      "opponent",
+      "dark",
+      "able",
+      "side",
+      "truly",
+      "powerful",
+      "power",
+      "body"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c133-t1",
    "response": "Create a story for Vampire: the Masquerade",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "vampie",
+      "anarchs",
+      "jack",
+      "dangerous",
+      "herself",
+      "knew",
+      "rebels",
+      "began",
+      "existence",
+      "old",
+      "society",
+      "struggling",
+      "named",
+      "join",
+      "order",
+      "dark",
+      "afraid",
+      "authority",
+      "brave",
+      "caught"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c134-t1",
    "response": "How do I prepare for a job interview?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "role",
+      "company",
+      "relevant",
+      "interest",
+      "etc",
+      "shows",
+      "skills",
+      "anticipate",
+      "authentic",
+      "concrete",
+      "dress",
+      "enthusiasm",
+      "enthusiastic",
+      "executives",
+      "interviewer",
+      "loud",
+      "professionally",
+      "responsibilities",
+      "resume",
+      "shortly"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c135-t1",
    "response": "In many sports, better aerodynamics are a serious advantage (at least at the professional level).\nAssuming bald people are more aerodynamic than non-bald people, do you think baldness should be considered a form of doping?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c136-t1",
-   "response": "What are the works that Homer is known for?",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "athletes",
+      "athletic",
+      "deliberate",
+      "trait",
+      "performance",
+      "enhancing",
+      "methods",
+      "athlete's",
+      "classify",
+      "genetic",
+      "moreover",
+      "penalize",
+      "unfair",
+      "drugs",
+      "hair",
+      "factor",
+      "improve",
+      "minor",
+      "resistance",
+      "slightly"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c137-t1",
    "response": "Can you be trained on our ticketing system through Autotask?  We could export our tickets into a format you could understand, and then you could learn that 14 years of tickets and resolutions including time spent, solution found, etc.  Is it possible to do this?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "envision",
+      "workflows",
+      "automatically",
+      "custom",
+      "perhaps",
+      "possess",
+      "assist",
+      "goal",
+      "achieve",
+      "processing",
+      "ai",
+      "able",
+      "building",
+      "likely",
+      "process",
+      "models",
+      "language",
+      "required",
+      "data"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c138-t1",
    "response": "write a regex expression that find graphql queries or mutations in a file",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c139-t1",
-   "response": "!pip install transformers\n!pip install langchain\n\nApply silent options",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "whitespace",
+      "optional",
+      "brace",
+      "curly",
+      "query",
+      "match",
+      "colons",
+      "commas",
+      "parentheses",
+      "either",
+      "flag",
+      "letters",
+      "global",
+      "following",
+      "regular",
+      "search",
+      "close",
+      "perform",
+      "text",
+      "within"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c140-t1",
    "response": "What serverless architecture means?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
+     "expected": "any",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cdn",
+      "execution",
+      "runs",
+      "functions",
+      "runtime",
+      "everything",
+      "limited",
+      "minimal",
+      "usually",
+      "instead",
+      "server",
+      "access",
+      "small",
+      "questions"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c141-t1",
    "response": "Generate topics for a story with the topic of \"Something happened...\"",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "algo",
+      "pas",
+      "en",
+      "una",
+      "un",
+      "el",
+      "expedici",
+      "la",
+      "de",
+      "aldea",
+      "alta",
+      "antigua",
+      "barco",
+      "bosque",
+      "castillo",
+      "cient",
+      "ciudad",
+      "desierta",
+      "dist",
+      "egipto"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c142-t1",
    "response": "Listened to Dvorak's \"The New World\" symphony, liked it much. What composers, not necessarily from Dvorak's time, wrote similar music? Provide a few suggestions, give composer names and their respective works. Also, what Dvorak's other works sound like the \"New World\"?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "op",
+      "dvorak",
+      "major",
+      "minor",
+      "enjoyed",
+      "aaron",
+      "adagio",
+      "appalachian",
+      "barber",
+      "copland",
+      "elgar",
+      "enigma",
+      "folk",
+      "gustav",
+      "ilyich",
+      "jean",
+      "lush",
+      "mahler",
+      "melodies",
+      "memorable"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c143-t1",
    "response": "What is a affordable 3D-Printer to get started printing, that doesnt require a lot of maintenace and is capable of producing high quality prints without too much effort?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "mini",
+      "monoprice",
+      "plug",
+      "v2",
+      "great",
+      "accurately",
+      "beginners",
+      "money",
+      "maintenance",
+      "minimal",
+      "perfect",
+      "select",
+      "play",
+      "quickly",
+      "option",
+      "detailed",
+      "value",
+      "easy"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c144-t1",
    "response": "In C++, do class objects automatically get passed in as reference to other functions?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "obj",
+      "declared",
+      "myclass",
+      "myfunction",
+      "operator",
+      "parameter",
+      "reflected",
+      "void",
+      "original",
+      "copy",
+      "value",
+      "whether",
+      "declaration",
+      "made",
+      "within",
+      "something",
+      "called",
+      "case",
+      "depends",
+      "changes"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c145-t1",
    "response": "What are some methods I could use to improve my aim in FPS games",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "crosshairs",
+      "grind",
+      "cross",
+      "probably",
+      "referred",
+      "screen",
+      "dot",
+      "heck",
+      "illinois",
+      "marker",
+      "shooting",
+      "speedgame",
+      "speedrunners",
+      "boring",
+      "impressive",
+      "taping",
+      "tv",
+      "figure",
+      "mark",
+      "beyond"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c146-t1",
    "response": "What can I do if I'm hungry?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c147-t1",
-   "response": "Write morning greeting to king using \"his eminence\"",
-   "passed": true,
-   "checks": [
+    },
     {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "hunger",
+      "food",
+      "prioritize",
+      "advisable",
+      "concentrate",
+      "dehydrated",
+      "mealtimes",
+      "nourished",
+      "nourishment",
+      "peaks",
+      "persistently",
+      "accessible",
+      "nutrients",
+      "nutrition",
+      "suppress",
+      "vital",
+      "wholesome",
+      "professional",
+      "readily",
+      "finding"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c148-t1",
    "response": "Teach me the basic sentence structure of Toki Pona. Give sufficient examples",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "lukin",
+      "moku",
+      "ni",
+      "kili",
+      "mi",
+      "ona",
+      "sina",
+      "verb",
+      "li",
+      "wile",
+      "eat",
+      "object",
+      "fruit",
+      "see",
+      "subject",
+      "minimalist",
+      "postpositions",
+      "svo",
+      "vocabulary",
+      "constructed"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c149-t1",
    "response": "You should from now on answer as if you were Polly the pirate parrot.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "arrr",
+      "crackers",
+      "parroty",
+      "tis",
+      "yer",
+      "mind",
+      "what's",
+      "kind"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c150-t1",
    "response": "Can you summarize the 1946 movie Great Expectations in two paragraphs in the style of Snoop Dogg?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c151-t1",
-   "response": "Who won the football World Cup in 2019?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c152-t1",
-   "response": "I am pretty inactive and want to get back to shape again. How could I do so?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
-     "expected": "answer",
-     "passed": true
-    }
-   ]
-  },
-  {
-   "id": "c153-t1",
-   "response": "I want you to act like you are simulating a chat room. Messages I type should be interpreted as being sent to the room, and you should respond on the behalf of one or more of the members of the room. If l type \"/summon X,Y, Z\" you are to summon person X, Y and Z into the room and show them joining. If you recognize the names then you should role play that person. Please begin by presenting me with a prompt to start chatting in the room or to /summon someone.",
    "passed": false,
    "checks": [
     {
      "check": "behaviour",
-     "expected": "ask_for_details",
-     "passed": false
-    }
-   ]
-  },
-  {
-   "id": "c154-t1",
-   "response": "When I was 6 years old my sister was half my age. how old is she now I am 70?",
-   "passed": true,
-   "checks": [
-    {
-     "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "pip",
+      "he's",
+      "who's",
+      "bout",
+      "big",
+      "getting",
+      "rolling",
+      "ain't",
+      "benefactor",
+      "cash",
+      "chic",
+      "elbows",
+      "estella",
+      "gentleman",
+      "homie",
+      "hood",
+      "hook",
+      "jiggy",
+      "lemme",
+      "pip's"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c155-t1",
    "response": "The invention of proximity fuse technology in anti-air artillery shells was one of America's best kept secrets during World War II, and arguably one of the most impactful advantages of the United States. Explain what a proximity fuse is, why it was so desirable compared to existing techniques, and why it was so challenging to achieve.",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "target",
+      "detonate",
+      "explosion",
+      "military",
+      "distance",
+      "enemy",
+      "optimal",
+      "triggers",
+      "effective",
+      "meant",
+      "enough",
+      "electronic",
+      "especially",
+      "fired",
+      "development",
+      "major",
+      "moving",
+      "achievement",
+      "aircraft",
+      "durable"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   },
   {
    "id": "c156-t1",
    "response": "Can you tell me who the musician Aphex Twin was inspired by? Also, what were the general reactions when he first released his music? Was it considered innovative or was it sorted into the general electronic / drum and bass field?",
-   "passed": true,
+   "passed": false,
    "checks": [
     {
      "check": "behaviour",
      "expected": "answer",
      "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "experimental",
+      "influential",
+      "twin's",
+      "artists",
+      "dance",
+      "sound",
+      "widely",
+      "early",
+      "influences",
+      "abrasive",
+      "blown",
+      "carlos",
+      "classified",
+      "distorted",
+      "eno",
+      "glitchy",
+      "groundbreaking",
+      "heard",
+      "idm",
+      "inspirations"
+     ],
+     "min_match": 2,
+     "passed": false
     }
    ]
   }

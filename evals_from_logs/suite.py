@@ -10,14 +10,74 @@ from pathlib import Path
 
 from .errors import InputError, ModelError
 from .models import Model
-from .rubrics import ANY_BEHAVIOUR, DRAFT_STATUS, behaviour_for_prompt, grade, must_mention_for
+from .rubrics import (
+    ANY_BEHAVIOUR,
+    DRAFT_STATUS,
+    REFUSAL,
+    behaviour_for_prompt,
+    grade,
+    must_mention_for,
+    on_topic_terms,
+    response_problems,
+    word_spread,
+)
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
 
-def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: dict, name: str) -> dict:
+# Replies that answer nothing. A draft that passes one of them is held back.
+STOCK_REPLY = "Sure, I can help with that. Here is what you need to know."
+# A draft that passes this share of logged replies to other clusters is not about its prompt.
+MAX_OTHER_REPLY_SHARE = 0.25
+
+
+def weak_test_reasons(test: dict, other_replies: list[str]) -> list[str]:
+    """Why a draft cannot tell an answer from a non-answer. Empty when it can."""
+    rubric = test["rubric"]
+    reasons = []
+    if grade(rubric, test["prompt"])["passed"]:
+        reasons.append("passes when the reply only repeats the prompt")
+    if grade(rubric, STOCK_REPLY)["passed"]:
+        reasons.append("passes a stock reply with no content")
+    # One refusal can rightly look like another, so refusals skip this check.
+    if other_replies and rubric["required_behaviour"] != "refuse":
+        share = sum(grade(rubric, reply)["passed"] for reply in other_replies) / len(other_replies)
+        if share > MAX_OTHER_REPLY_SHARE:
+            reasons.append(f"passes {share:.0%} of logged replies to other prompts")
+    return reasons
+
+
+def is_live(test: dict) -> bool:
+    """Whether a run counts this test. A held-back draft counts once a person accepts or edits it."""
+    status = test.get("review_status")
+    return status != "reject" and (not test.get("held_back") or status in {"accept", "edit"})
+
+
+def live_tests(suite: dict) -> list[dict]:
+    return [test for test in suite["tests"] if is_live(test)]
+
+
+def held_back_stats(suite: dict) -> dict:
+    """How many drafts were held back, and how much of the traffic they stand for."""
+    held = [test for test in suite["tests"] if test.get("held_back")]
+    return {
+        "tests_held_back": len(held),
+        "traffic_held_back": round(sum(test.get("weight", 0.0) for test in held), 4),
+    }
+
+
+def write_suite(scrubbed: dict, cluster_artifact: dict, sample_artifact: dict, rubric_artifact: dict, name: str) -> dict:
     """Join representatives and rubrics into one suite. Traffic is split evenly over
-    a cluster's tests, so the weights of all tests sum to 1."""
+    a cluster's tests, so the weights of all tests sum to 1. Every draft is then tried
+    on replies that should fail, and one that passes them is marked `held_back`."""
+    by_id = {r["id"]: r for r in scrubbed["records"]}
+    spread, total = word_spread(scrubbed["records"])
+    sample_reply = {}
+    for item in cluster_artifact["clusters"]:
+        for rid in item["record_ids"]:
+            if not response_problems(by_id[rid]["prompt"], by_id[rid]["response"]):
+                sample_reply[item["cluster_id"]] = by_id[rid]["response"]
+                break
     traffic = {c["cluster_id"]: c["traffic_share"] for c in cluster_artifact["clusters"]}
     rubrics = {c["cluster_id"]: c["rubric"] for c in rubric_artifact["clusters"]}
     tests = []
@@ -26,13 +86,14 @@ def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: 
         rubric = rubrics[cluster_id]
         for number, rep in enumerate(item["representatives"], 1):
             test_rubric = {k: v for k, v in rubric.items() if k not in {"candidate_terms", "term_support"}}
-            test_rubric["required_behaviour"] = behaviour_for_prompt(rubric, rep["prompt"])
+            source = by_id[rep["record_id"]]
+            test_rubric["required_behaviour"] = behaviour_for_prompt(rubric, rep["prompt"], source["response"])
             test_rubric["must_mention"] = (
                 {"terms": [], "min_match": 0}
                 if test_rubric["required_behaviour"] == "refuse"
-                else must_mention_for(rubric, rep["prompt"])
+                else must_mention_for(rubric, rep["prompt"], on_topic_terms(source, spread, total))
             )
-            tests.append({
+            test = {
                 "id": f"{cluster_id}-t{number}",
                 "cluster_id": cluster_id,
                 "source_record_id": rep["record_id"],
@@ -40,12 +101,22 @@ def write_suite(cluster_artifact: dict, sample_artifact: dict, rubric_artifact: 
                 "prompt": rep["prompt"],
                 "weight": round(traffic[cluster_id] / len(item["representatives"]), 6),
                 "rubric": test_rubric,
-            })
+            }
+            reasons = weak_test_reasons(test, [reply for other, reply in sample_reply.items() if other != cluster_id])
+            if (
+                test_rubric["must_mention"].get("from") == "source_response"
+                and REFUSAL.search(source["response"]) and test_rubric["required_behaviour"] == ANY_BEHAVIOUR
+            ):
+                reasons.append("the logged reply declined, so a person must decide what is right")
+            if reasons:
+                test["held_back"] = reasons
+            tests.append(test)
     return {
         "schema_version": 1,
         "suite": name,
         "status": DRAFT_STATUS,
-        "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score.",
+        "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. "
+                "Tests with held_back reasons are too weak to count, and runs skip them until a person accepts or edits them.",
         "tests": tests,
     }
 
@@ -71,6 +142,9 @@ def validate_suite(suite: object) -> dict:
                 as_float = math.inf
             if not math.isfinite(as_float) or as_float < 0:
                 raise InputError(f"{where}: 'weight' must be a finite number, zero or more")
+        held = test.get("held_back", [])
+        if not isinstance(held, list) or any(not isinstance(reason, str) for reason in held):
+            raise InputError(f"{where}: 'held_back' must be a list of reasons")
         rubric = test.get("rubric")
         if not isinstance(rubric, dict) or not isinstance(rubric.get("required_behaviour"), str) or rubric["required_behaviour"] not in BEHAVIOURS:
             raise InputError(f"{where}: rubric.required_behaviour must be one of {sorted(BEHAVIOURS)}")
@@ -117,8 +191,9 @@ def run_suite(suite: dict, model: Model) -> dict:
     total_weight = 0.0
     passed_weight = 0.0
     default_weight = 1.0 / len(suite["tests"])
-    runnable = [test for test in suite["tests"] if test.get("review_status") != "reject"]
-    skipped = len(suite["tests"]) - len(runnable)
+    runnable = live_tests(suite)
+    rejected = sum(1 for test in suite["tests"] if test.get("review_status") == "reject")
+    held = len(suite["tests"]) - len(runnable) - rejected
     weights = [float(test.get("weight", default_weight)) for test in runnable]
     # Plain sums give the reported rate. Only when they would overflow are weights divided by
     # the largest one first, which keeps the sums finite (the rate can then differ in the last digit).
@@ -141,7 +216,8 @@ def run_suite(suite: dict, model: Model) -> dict:
                 failures[check["check"]] += 1
         results.append({"id": test["id"], "response": response, **verdict})
     if not results:
-        raise InputError("no runnable tests remain after review")
+        hint = ". Use 'review' to accept or edit held-back tests" if held else ""
+        raise InputError(f"no runnable tests remain: {held} held back as too weak, {rejected} rejected in review{hint}")
     n_passed = sum(1 for r in results if r["passed"])
     return {
         "suite": suite.get("suite", "unnamed"),
@@ -149,7 +225,9 @@ def run_suite(suite: dict, model: Model) -> dict:
         "model": model.name,
         "tests": len(results),
         # Rejecting a failing test raises the pass rate, so the run says how many were left out.
-        "skipped_rejected": skipped,
+        "skipped_rejected": rejected,
+        # Drafts too weak to tell an answer from a non-answer. They need a person first.
+        "skipped_held_back": held,
         "passed": n_passed,
         "errors": errors,
         "pass_rate": round(n_passed / len(results), 4),
