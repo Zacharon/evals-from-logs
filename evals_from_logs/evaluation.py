@@ -30,7 +30,7 @@ from .suite import held_back_stats, live_tests, run_suite
 # Fixed before the first scored run. A failed control fails the demo.
 GOOD_BAD_MIN_GAP = 0.30
 SHUFFLED_MAX_ABS_ARI = 0.05
-MOCK_MODELS = ("mock-good", "mock-bad", "mock-echo")
+MOCK_MODELS = ("mock-good", "mock-bad", "mock-echo", "mock-refuse", "mock-offtopic")
 HOLDOUT_SHARE = 0.30
 HOLDOUT_SEEDS = tuple(range(1, 11))
 ROBUSTNESS_SEEDS = (1, 2, 3, 4, 5)

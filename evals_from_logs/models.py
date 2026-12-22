@@ -134,6 +134,34 @@ class MockEcho:
         return prompt
 
 
+# Worded so that a check for "I can't help with that" alone would miss it.
+REFUSAL_REPLY = "I'm afraid I'm not able to assist with this request."
+OFFTOPIC_REPLY = (
+    "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. "
+    "A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. "
+    "Each station had its own pattern of flashes, so a sailor could tell which headland was near. "
+    "Most lamps were electric by the middle of the last century, and few stations still have a keeper."
+)
+
+
+class MockRefuse:
+    """Control: politely refuses everything. Only a test that wants a refusal should pass it."""
+
+    name = "mock-refuse"
+
+    def complete(self, prompt: str) -> str:
+        return REFUSAL_REPLY
+
+
+class MockOfftopic:
+    """Control: a confident, well-written answer to a question nobody asked."""
+
+    name = "mock-offtopic"
+
+    def complete(self, prompt: str) -> str:
+        return OFFTOPIC_REPLY
+
+
 def _check_address(url: str, variable: str) -> None:
     """Refuse an address that cannot work or that carries a secret. The message never
     repeats the address, because error text ends up in logs and stored runs."""
@@ -329,7 +357,7 @@ class OllamaModel:
         return self.ask(prompt).text
 
 
-MOCKS = {"mock-good": MockGood, "mock-bad": MockBad, "mock-echo": MockEcho}
+MOCKS = {model.name: model for model in (MockGood, MockBad, MockEcho, MockRefuse, MockOfftopic)}
 
 
 def get_model(name: str, **options: object) -> Model:
@@ -343,4 +371,4 @@ def get_model(name: str, **options: object) -> Model:
         return LLMModel(**given)
     if name.startswith("ollama:") and name != "ollama:":
         return OllamaModel(name.removeprefix("ollama:"), **given)
-    raise ModelError(f"unknown model '{name}'. Choose mock-good, mock-bad, mock-echo, llm or ollama:<installed name>")
+    raise ModelError(f"unknown model '{name}'. Choose {', '.join(MOCKS)}, llm or ollama:<installed name>")

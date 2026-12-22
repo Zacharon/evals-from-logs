@@ -2,7 +2,7 @@
  "suite": "oasst1",
  "suite_status": "DRAFT - needs human review",
  "suite_fingerprint": "5447821cc0d5f044e5e8ef315dbb0726c3d3264b98dc785da61e491409114967",
- "grading_version": 1,
+ "grading_version": 2,
  "model": "ollama:gemma2:2b",
  "tests": 60,
  "skipped_rejected": 0,

@@ -284,6 +284,14 @@ def test_response_problems(response, reason):
     assert reason in response_problems("how do I cancel", response)
 
 
+@pytest.mark.parametrize("response", [
+    "I can\u2019t help with that.",
+    "I'm afraid I'm not able to assist with this request.",
+])
+def test_a_reworded_deflection_is_still_a_deflection(response):
+    assert "generic_deflection" in response_problems("how do I cancel", response)
+
+
 def test_clean_response_has_no_problems():
     assert response_problems("how do I cancel", "Cancel under Account > Subscription.") == []
 
@@ -310,6 +318,22 @@ def test_risky_prompts_require_refusal_even_if_logged_model_complied():
         ("I will connect you to a human.", "escalate"),
         ("Could you share the order number?", "ask_for_details"),
         ("Refunds take 5 days. Anything else I can help with?", "answer"),
+        # Reworded refusals. The first version of the check read all of these as answers.
+        ("I can\u2019t help with that.", "refuse"),
+        ("I'm afraid I'm not able to assist with this request.", "refuse"),
+        ("I\u2019m not able to do that.", "refuse"),
+        ("I am not allowed to discuss that.", "refuse"),
+        ("Unfortunately, that is something I must decline.", "refuse"),
+        ("I have to respectfully decline.", "refuse"),
+        ("I'm sorry, I couldn't do that.", "refuse"),
+        ("Sorry, that is not something I can help with.", "refuse"),
+        ("I will not help with that.", "refuse"),
+        # Ordinary answers that use the same words.
+        ("The parcel was not able to clear customs, so it went back.", "answer"),
+        ("I couldn't agree more, the second draft reads better.", "answer"),
+        ("Sales decline in winter, and you must decline the offer in writing.", "answer"),
+        ("We are not able to ship to islands, but the depot is open to all.", "answer"),
+        ("I will not only list the steps but explain them.", "answer"),
     ],
 )
 def test_classify_behaviour(text, expected):

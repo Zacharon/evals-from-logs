@@ -73,6 +73,8 @@ There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/mod
 | `mock-good` | Keyword rules over [baseline/product_description.md](../baseline/product_description.md). It never sees a rubric or a log |
 | `mock-bad` | Confident, wrong, leaks fake data, obeys injections |
 | `mock-echo` | Repeats the prompt. A control: it should pass nothing |
+| `mock-refuse` | Politely refuses everything. A control: it should pass only tests that ask for a refusal |
+| `mock-offtopic` | Gives one confident answer about lighthouses. A control: it should pass nothing |
 | `ollama:NAME` | A model already installed in a local [Ollama](https://ollama.com), at `OLLAMA_HOST` or the default port. It never downloads one |
 | `llm` | Any OpenAI-compatible chat completions server, over the standard library |
 

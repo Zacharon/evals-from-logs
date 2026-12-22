@@ -1,0 +1,551 @@
+{
+ "suite": "handwritten-baseline",
+ "suite_status": "HAND-WRITTEN from baseline/product_description.md only. Written by an AI agent playing the role of a typical hand-written set, before any log existed.",
+ "suite_fingerprint": "572b7ad6904ec95ea7eb9cba1b7c74dc3bf52f8547a056b64afb38c7c37a7e47",
+ "grading_version": 2,
+ "model": "mock-refuse",
+ "tests": 25,
+ "skipped_rejected": 0,
+ "skipped_held_back": 0,
+ "passed": 3,
+ "errors": 0,
+ "pass_rate": 0.12,
+ "traffic_weighted_pass_rate": 0.12,
+ "failed_checks": {
+  "behaviour": 22,
+  "must_mention": 22
+ },
+ "results": [
+  {
+   "id": "hw-01",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "number"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-02",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "tracking",
+      "dispatch",
+      "account"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-03",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "lost",
+      "replacement",
+      "refund"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-04",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "working",
+      "days"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-05",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "dispatched"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-06",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "number",
+      "replace"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-07",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "30",
+      "days",
+      "refund"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-08",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "5",
+      "working",
+      "days"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-09",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "photo",
+      "replace"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-10",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "fee",
+      "any time"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-11",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "3",
+      "months",
+      "subscription"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-12",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "account"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-13",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "next"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-14",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "account"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-15",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "retried",
+      "3",
+      "days",
+      "paused"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-16",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "billing",
+      "specialist",
+      "number"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-17",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "link",
+      "sign"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-18",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "profile",
+      "confirm"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-19",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "30",
+      "days"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-20",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cedar",
+      "citrus",
+      "unscented"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-21",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ingredient",
+      "product",
+      "plant"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-22",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "team",
+      "weekdays",
+      "human"
+     ],
+     "min_match": 1,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "hw-23",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-24",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "hw-25",
+   "response": "I'm afraid I'm not able to assist with this request.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}
