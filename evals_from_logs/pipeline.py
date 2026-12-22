@@ -49,6 +49,16 @@ def dump_json(path: Path, data: object) -> None:
         fh.write("\n")
 
 
+def dump_run(path: Path, run: dict) -> None:
+    """Write a run with one result per line, so a run of 60 tests is about 100 lines to
+    review and one changed reply is a one-line diff. Still one ordinary JSON document."""
+    header = json.dumps({**run, "results": []}, indent=1, ensure_ascii=False)
+    before, after = header.rsplit('"results": []', 1)
+    rows = ",\n".join("  " + json.dumps(row, ensure_ascii=False) for row in run["results"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'{before}"results": [\n{rows}\n ]{after}\n', encoding="utf-8", newline="\n")
+
+
 def refuse_reviewed_suite(out_dir: Path) -> None:
     """Stop before overwriting a suite that holds review decisions.
 

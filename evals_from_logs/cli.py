@@ -12,7 +12,7 @@ from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
 from .models import LLMModel, get_model
-from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
+from .pipeline import dump_run, mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
 from .suite import held_back_stats, load_suite, run_suite
@@ -67,7 +67,7 @@ def cmd_run(args: argparse.Namespace) -> dict:
         progress=(lambda done, total: print(f"{done} of {total}", file=sys.stderr, flush=True)) if real else None,
     )
     if args.out:
-        dump_json(Path(args.out), result)
+        dump_run(Path(args.out), result)
     if result["errors"] == result["tests"]:
         first = result["results"][0]["error"]
         raise EvalsError(f"every test failed with a model error. First error: {first}")

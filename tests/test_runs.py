@@ -15,6 +15,7 @@ from evals_from_logs import runs
 from evals_from_logs.cli import main
 from evals_from_logs.errors import InputError, ModelError, TransientModelError
 from evals_from_logs.models import MockEcho, Reply, get_model
+from evals_from_logs.pipeline import dump_run
 from evals_from_logs.rubrics import GRADING_VERSION, PLEASANTRY, grade
 from evals_from_logs.runs import suite_fingerprint
 from evals_from_logs.suite import live_tests, load_suite, run_suite
@@ -339,3 +340,15 @@ def test_the_quick_pattern_still_drops_the_same_closing_sentence():
     quadratic = re.compile(r"[^.!?]*\banything else\b[^.!?]*[.!?]?", re.I)
     for text in ("Done. Is there anything else you need? Bye.", "anything else", "No!Anything else.Yes", "nothing", "a? b anything else c anything else d! e"):
         assert PLEASANTRY.sub(" ", text) == quadratic.sub(" ", text)
+
+
+def test_a_saved_run_is_the_same_data_with_one_result_per_line(tmp_path):
+    result = run_suite(suite_of(3), get_model("mock-echo"))
+    result["settings"] = {"system": 'Say "results": [] and\nnothing else'}
+    path = tmp_path / "new folder" / "run.json"
+    dump_run(path, result)
+    assert json.loads(path.read_text(encoding="utf-8")) == result
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert sum(line.startswith('  {"id": ') for line in lines) == len(result["results"])
+    dump_run(path, {**result, "results": []})
+    assert json.loads(path.read_text(encoding="utf-8")) == {**result, "results": []}
