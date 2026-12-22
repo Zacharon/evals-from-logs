@@ -146,7 +146,7 @@ def render_examples(tests: list[dict], runs: list[dict]) -> str:
         verdicts = []
         if test.get("held_back"):
             verdicts.append("Not run: " + html.escape("; ".join(test["held_back"])))
-        for run, results in zip(runs, by_run):
+        for run, results in zip(runs, by_run, strict=True):
             row = results.get(test["id"])
             if row is None:
                 continue

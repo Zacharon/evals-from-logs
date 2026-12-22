@@ -21,9 +21,9 @@ from .scoring import (
     pii_scores,
     response_flag_scores,
     rubric_behaviour_scores,
-    test_behaviour_scores,
     rubric_poison,
     shuffled_control,
+    test_behaviour_scores,
 )
 from .suite import held_back_stats, live_tests, run_suite
 

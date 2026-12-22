@@ -289,7 +289,7 @@ class IntentMapper:
 
     def leave_one_out_accuracy(self, threshold: float = MAP_MIN_SIMILARITY) -> float:
         """Share of log prompts the mapper labels correctly from the other prompts."""
-        right = sum(self.map(p, threshold) == i for p, i in zip(self.prompts, self.intents))
+        right = sum(self.map(p, threshold) == i for p, i in zip(self.prompts, self.intents, strict=True))
         return round(right / len(self.prompts), 4)
 
 
