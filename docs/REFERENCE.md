@@ -1,0 +1,150 @@
+# Reference
+
+Commands, file formats, model settings and known limits. The [README](../README.md) has the short version. The gate has its own page: [GATE.md](GATE.md).
+
+## What mining does
+
+It takes a JSONL file of prompt and response logs and writes a draft eval suite:
+
+| Stage | Function | Artifact |
+|---|---|---|
+| Dedupe (exact and near) | `dedupe.dedupe` | `01_dedupe.json`, ids only, no text |
+| PII scrub | `pii.scrub` | `02_pii_scrub.json` |
+| Cluster by intent | `cluster.cluster` | `03_clusters.json` |
+| Sample representatives | `sample.sample` | `04_representatives.json` |
+| Draft rubrics | `rubrics.draft_rubrics` | `05_rubrics.json` |
+| Write suite | `suite.write_suite` | `06_suite.json` |
+| Run suite through one adapter | `suite.run_suite` | `07_run_<model>.json` |
+
+Every rubric is a **DRAFT that needs human review**. A rubric holds a required behaviour (answer, refuse, ask for details, escalate), terms a correct answer should mention, and forbidden patterns.
+
+Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. When the replies in a cluster resemble each other, a term needs agreement across at least two distinct clean ones. When they do not, each test uses distinctive words from its own logged reply, and only to check that an answer is on topic. Terms that appear in the test's own prompt are dropped, so repeating the question does not supply them. A draft that still cannot tell an answer from a non-answer is marked `held_back`, and `run` skips it until a person accepts or edits it.
+
+## Commands
+
+```
+python -m evals_from_logs mine --input FILE... [--out DIR] [--drafter deterministic|llm] [--skip-invalid]
+python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE]
+python -m evals_from_logs run --suite FILE --model MODEL [--out FILE] [--resume] [--system TEXT | --system-file FILE]
+                              [--max-tokens N] [--temperature T] [--seed N] [--sample N] [--sample-seed N]
+python -m evals_from_logs gate --baseline FILE --current FILE [--must-pass FILE] [--markdown FILE]
+python -m evals_from_logs report [--dir reports]
+```
+
+Every command takes `--json` and prints the same result as JSON. Errors are readable and exit non-zero. `gate` exits 0 to pass, 1 to block and 2 when the runs cannot be compared.
+
+## Input schema
+
+JSONL in UTF-8, one object per line. This is the exact format `--input` accepts:
+
+```json
+{"id": "abc-1", "ts": "2026-01-31T09:00:00Z", "source": "my-app", "prompt": "user text", "response": "model text"}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `id` | string | yes | Unique across all input files |
+| `prompt` | string | yes | Must not be blank |
+| `response` | string | yes | May be empty. It is then treated as a bad response |
+| `ts` | string | no | Kept out of the analysis |
+| `source` | string | no | Copied into the scrub artifact |
+
+Other fields are ignored. A bad line stops the run and names the file and line, unless you pass `--skip-invalid`. Text that cannot be stored as UTF-8, such as half of an emoji, counts as a bad line. `--input` takes several files.
+
+### Using real logs
+
+```
+python -m evals_from_logs mine --input data/private/my_logs.jsonl
+```
+
+Output goes to `runs/<name>/`. Both `runs/` and `data/private/` are git-ignored. Then:
+
+- Read the rubrics and fix them. This is the point of the tool, not an optional step.
+- Run with a real model (below). The mock models know only the fictional product, so their scores on your logs mean nothing.
+- Expect no coverage or clustering scores. Those need ground truth, which real logs do not have. To get a before and after on real logs, a person has to label the intents.
+- Check the scrub yourself before sharing any artifact. The patterns miss things (see below).
+
+## Running a model
+
+There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/models.py`.
+
+| Name | What it is |
+|---|---|
+| `mock-good` | Keyword rules over [baseline/product_description.md](../baseline/product_description.md). It never sees a rubric or a log |
+| `mock-bad` | Confident, wrong, leaks fake data, obeys injections |
+| `mock-echo` | Repeats the prompt. A control: it should pass nothing |
+| `ollama:NAME` | A model already installed in a local [Ollama](https://ollama.com), at `OLLAMA_HOST` or the default port. It never downloads one |
+| `llm` | Any OpenAI-compatible chat completions server, over the standard library |
+
+For `llm`, set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. No key is written to a run file. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
+
+The first successful LLM smoke check was run on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo, the tests and CI never call a real model.
+
+### What a run file holds
+
+- For each test: the reply, the verdict, each check, how long the reply took, prompt and output tokens, why the reply stopped, and how many attempts it needed.
+- For the run: model name, model digest and server version (Ollama), system prompt, temperature, seed, token limits, start and finish time, and p50, p95 and total for time and tokens.
+- A fingerprint of the tests (prompts and the rubric fields the grader reads) and the version of the grader. [The gate](GATE.md) needs both.
+
+Time covers the attempt that worked. Failed attempts are counted, not timed. The p95 of a small sample is close to its slowest reply.
+
+### When something fails
+
+- A timeout, a dropped connection, HTTP 408, 429 or 5xx is tried again, up to 3 attempts. Other errors are not.
+- A test with no reply is an **error**. It is never counted as a pass or a fail, the command exits non-zero, and the gate refuses the file.
+- After 3 tests in a row fail, the run stops. The server is probably down.
+- Finished replies are saved in `<out>.partial` as they arrive. Run the same command with `--resume` to ask only the rest. It refuses if the model, settings or tests changed.
+
+### Trying a change
+
+`--system`, `--system-file`, `--max-tokens`, `--temperature` and `--seed` set the change to test. `--sample N` runs a fixed random subset, for slow machines. Use the same subset for both runs, because the gate compares only identical sets of tests.
+
+## Reviewing drafts
+
+Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run, and so are held-back tests until someone accepts or edits them. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
+
+- `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
+- A blank `--reviewer` or `--note` is refused.
+- A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
+- `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
+- `run` reports how many rejected and held-back tests it left out, as `skipped_rejected` and `skipped_held_back` in JSON and a line each in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
+
+## Known limits
+
+- **A shared wrong answer reaches the draft.** If most logged responses repeat the same wrong fact, consensus accepts it. The generator plants this case on `double_charge`, and the report shows the terms that got through.
+- **Some good answers fail.** A draft looks for words, so an answer that is right in other words fails. On the public sample that is about one good human answer in four.
+- **One wrong reply can set the check.** When a cluster has too few or too different replies to vote, each test takes its words from its own logged reply. If that reply is long, on topic and wrong, the draft asks for the wrong content. Review is what catches it.
+- **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
+- **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
+- **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
+- **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
+- **English only.** The stopwords and the behaviour patterns assume English.
+- **Scale.** Clustering tries every k and holds a full distance matrix. It suits hundreds of records, not millions.
+- **Dedupe runs before the scrub**, as specified, so a retry with an added email or phone number may not merge. The report shows that most missed duplicates are this case. Clustering usually puts them together anyway. Dedupe compares each prompt to the first of each group, so it costs quadratic time.
+
+## What would come next
+
+1. Run it on real production logs, and replace this section with what broke.
+2. Have a person review a sample of rubrics, and measure how many survive.
+3. Try small local embeddings for prompt clustering, to reduce the reliance on responses.
+4. Hand-label intents on the real logs, to get a coverage comparison that is not self-authored.
+
+## What broke and how it was caught
+
+[DIRECTION.md](../DIRECTION.md) preserves the record: prompt-only clustering fragmented intents; the mechanical mapper scored mined coverage below hand-written coverage; adding label-based measurement after seeing that result favours the method. Both measures remain visible.
+
+While the public-conversation run was being added, the public export omitted root parent IDs (the fetcher failed with KeyError), Windows default decoding failed on human text (explicit UTF-8 fixed it), and pytest temp permissions required a fresh temp directory.
+
+A review on 2026-11-20 ran the documented commands as written and found failure paths the tests had missed: a correct SHA256 in upper case was refused as stale, mining again silently erased review decisions, a run did not say it had skipped rejected tests, and three commands ended in a traceback, one of them on a log line holding half of an emoji. The list, the fixes and what is still open are in DIRECTION.md under "Review findings and fixes, 2026-11-20". That was a model review, not a human review.
+
+## Layout
+
+```
+baseline/           product description and hand-written suite (first commit)
+data/               synthetic logs, sibling logs, ground truth (scoring only), public/ sample with provenance
+docs/               this page, the gate, the model comparison, weak tests, the hosted page
+evals_from_logs/    pipeline, model adapters, runs, review, gate, CLI. scoring.py and evaluation.py use truth
+scripts/            deterministic generator, optional live LLM check, public sample fetch and rebuild, model comparison
+reports/            committed output of demo.py, and of scripts.build_public_demo under public/. Model runs are in public/models/
+tests/              stages, negative controls, CLI, review, gate, public sample, repository hygiene
+```
