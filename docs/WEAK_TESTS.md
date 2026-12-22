@@ -2,7 +2,23 @@
 
 A draft test is weak when it passes a reply that answers nothing. This page covers why the first version made so many, what changed, and what the change does not fix.
 
-Reproduce the main table with `python -m scripts.public_controls`.
+## The main table
+
+Each test was given four replies whose right verdict is known in advance.
+
+<!-- controls:start (written by scripts.build_public_demo) -->
+| Reply given to the tests | Should | Before, all tests | Before, the 137 that still count | After |
+|---|---|---|---|---|
+| Reply only repeats the prompt | fail | 49.7% (84 of 169) | 48.2% (66 of 137) | 0.0% (0 of 137) |
+| Stock reply with no content | fail | 50.3% (85 of 169) | 47.4% (65 of 137) | 0.0% (0 of 137) |
+| Human answer to a different prompt | fail | 48.9% (248 of 507) | 47.4% (195 of 411) | 3.6% (15 of 411) |
+| Another human's answer to the same prompt | pass | 58.6% (99 of 169) | 59.9% (82 of 137) | 73.7% (101 of 137) |
+
+32 of 169 tests, 17.9% of the log traffic, are now held back as too weak. A run skips them until a person writes the missing check.
+Of the 84 tests that used to pass a repeated prompt, 66 now ask for content and count, and 18 are held back.
+<!-- controls:end -->
+
+Reproduce it with `python -m scripts.public_controls`.
 
 ## What was wrong
 
@@ -49,3 +65,19 @@ For the least number of distinctive words, 4, 6, 8, 10, 12 and 15 were tried. 15
 - If a test's own logged reply is long, on topic and wrong, the draft asks for the wrong words.
 - Held-back tests are gaps. On the synthetic logs, where the true intents are known, leaving them out lowers intent coverage from 94.3% to 68.6%.
 - No person has reviewed these drafts.
+
+## The public run in numbers
+
+<!-- public-numbers:start (written by scripts.build_public_demo) -->
+The public run has 300 records with 300 distinct English human-written root prompts, 300 dedupe groups (0 exact and 0 near duplicates), 156 clusters (72 singletons), 169 draft tests, 28 excluded responses and 32 drafts held back as too weak (17.9% of the traffic). Echo passes 0/137 (0.0%); the other controls are in the main table. None of this establishes accuracy or coverage.
+
+Selection: seeded SHA256 ordering, seed 20261111, 300 of 3634 eligible distinct root texts; one separately hash-selected direct human reply per prompt. No source-order or answer-rating selection. Upstream absolute Windows paths replaced: 2. The pinned revision and Apache-2.0 attribution remain in provenance.json.
+
+The rubrics have had no human grading. No labelled intent coverage or production-log result is claimed.
+<!-- public-numbers:end -->
+
+The second human replies are in `data/public/oasst1_other_replies.jsonl`. The suite from before the weak-test fix is kept in `reports/public/before/`, so both columns of the main table are scored by the same code.
+
+Fetch the pinned public sample with `python -m scripts.fetch_public`. Rebuild the pipeline output, tables, [transcript](TRANSCRIPT.txt) and page with `python -m scripts.build_public_demo`. The rebuild makes no network or model request.
+
+Real models have since been scored on these tests. [MODEL_COMPARISON.md](MODEL_COMPARISON.md) has the results.

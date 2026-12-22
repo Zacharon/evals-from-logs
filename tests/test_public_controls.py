@@ -28,7 +28,7 @@ def result():
 def test_published_controls_are_what_the_committed_files_score(result):
     summary = json.loads((ROOT / "reports" / "public" / "summary.json").read_text(encoding="utf-8"))
     assert summary["controls"] == result
-    assert public_controls.table(result) in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert public_controls.table(result) in (ROOT / "docs" / "WEAK_TESTS.md").read_text(encoding="utf-8")
 
 
 def test_new_drafts_beat_the_old_drafts_of_the_same_tests(result):

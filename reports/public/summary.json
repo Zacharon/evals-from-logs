@@ -438,5 +438,366 @@
    "artifact": "echo.json"
   }
  ],
+ "model_comparisons": [
+  {
+   "change": "Swap gemma2:2b for the smaller qwen3:0.6b",
+   "baseline_run": "gemma2-2b.json",
+   "current_run": "qwen3-0.6b.json",
+   "ok": false,
+   "verdict": "worse",
+   "reason": "tests broken: 17, tests fixed: 5, more uneven than chance explains",
+   "blocked_by": [
+    "the new run is worse"
+   ],
+   "baseline": {
+    "model": "ollama:gemma2:2b",
+    "passed": 47,
+    "tests": 60,
+    "pass_rate": 0.7833,
+    "usage": {
+     "latency_ms": {
+      "p50": 17428.1,
+      "p95": 52735.6,
+      "total": 1323907.8,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 28,
+      "p95": 85,
+      "total": 2648,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 14348,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 53,
+     "retried": 1
+    }
+   },
+   "current": {
+    "model": "ollama:qwen3:0.6b",
+    "passed": 35,
+    "tests": 60,
+    "pass_rate": 0.5833,
+    "usage": {
+     "latency_ms": {
+      "p50": 5973.4,
+      "p95": 14676.6,
+      "total": 445033.7,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 35,
+      "p95": 95,
+      "total": 2997,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 12935,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 40,
+     "retried": 0
+    }
+   },
+   "settings_changed": {
+    "digest": [
+     "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+     "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435"
+    ],
+    "model": [
+     "gemma2:2b",
+     "qwen3:0.6b"
+    ],
+    "quantization": [
+     "Q4_0",
+     "Q4_K_M"
+    ]
+   },
+   "difference": -0.2,
+   "difference_95": [
+    -0.35,
+    -0.05
+   ],
+   "p_value": 0.0169,
+   "newly_failing": 17,
+   "newly_passing": 5,
+   "unchanged": {
+    "passing": 30,
+    "failing": 8
+   },
+   "must_pass": {
+    "tests": 0,
+    "newly_failing": [],
+    "failing_in_both": []
+   }
+  },
+  {
+   "change": "Tell gemma2:2b to \"Answer in one short sentence.\"",
+   "baseline_run": "gemma2-2b.json",
+   "current_run": "gemma2-2b-short.json",
+   "ok": false,
+   "verdict": "worse",
+   "reason": "tests broken: 22, tests fixed: 1, more uneven than chance explains",
+   "blocked_by": [
+    "the new run is worse"
+   ],
+   "baseline": {
+    "model": "ollama:gemma2:2b",
+    "passed": 47,
+    "tests": 60,
+    "pass_rate": 0.7833,
+    "usage": {
+     "latency_ms": {
+      "p50": 17428.1,
+      "p95": 52735.6,
+      "total": 1323907.8,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 28,
+      "p95": 85,
+      "total": 2648,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 14348,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 53,
+     "retried": 1
+    }
+   },
+   "current": {
+    "model": "ollama:gemma2:2b",
+    "passed": 26,
+    "tests": 60,
+    "pass_rate": 0.4333,
+    "usage": {
+     "latency_ms": {
+      "p50": 2460.3,
+      "p95": 38430.0,
+      "total": 700793.9,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 39,
+      "p95": 96,
+      "total": 3308,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 23,
+      "p95": 246,
+      "total": 2557,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 3,
+     "retried": 1
+    }
+   },
+   "settings_changed": {
+    "system": [
+     null,
+     "Answer in one short sentence."
+    ]
+   },
+   "difference": -0.35,
+   "difference_95": [
+    -0.4833,
+    -0.2167
+   ],
+   "p_value": 5.722e-06,
+   "newly_failing": 22,
+   "newly_passing": 1,
+   "unchanged": {
+    "passing": 25,
+    "failing": 12
+   },
+   "must_pass": {
+    "tests": 0,
+    "newly_failing": [],
+    "failing_in_both": []
+   }
+  },
+  {
+   "change": "Nothing: qwen3:0.6b run twice",
+   "baseline_run": "qwen3-0.6b.json",
+   "current_run": "qwen3-0.6b-repeat.json",
+   "ok": true,
+   "verdict": "no clear difference",
+   "reason": "every test gave the same verdict in both runs",
+   "blocked_by": [],
+   "baseline": {
+    "model": "ollama:qwen3:0.6b",
+    "passed": 35,
+    "tests": 60,
+    "pass_rate": 0.5833,
+    "usage": {
+     "latency_ms": {
+      "p50": 5973.4,
+      "p95": 14676.6,
+      "total": 445033.7,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 35,
+      "p95": 95,
+      "total": 2997,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 12935,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 40,
+     "retried": 0
+    }
+   },
+   "current": {
+    "model": "ollama:qwen3:0.6b",
+    "passed": 35,
+    "tests": 60,
+    "pass_rate": 0.5833,
+    "usage": {
+     "latency_ms": {
+      "p50": 5579.7,
+      "p95": 14568.6,
+      "total": 421909.9,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 35,
+      "p95": 95,
+      "total": 2997,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 12935,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 40,
+     "retried": 0
+    }
+   },
+   "settings_changed": {},
+   "difference": 0.0,
+   "difference_95": [
+    0.0,
+    0.0
+   ],
+   "p_value": 1.0,
+   "newly_failing": 0,
+   "newly_passing": 0,
+   "unchanged": {
+    "passing": 35,
+    "failing": 25
+   },
+   "must_pass": {
+    "tests": 0,
+    "newly_failing": [],
+    "failing_in_both": []
+   }
+  },
+  {
+   "change": "Nothing: qwen3:0.6b twice with random sampling on",
+   "baseline_run": "qwen3-0.6b-warm-1.json",
+   "current_run": "qwen3-0.6b-warm-2.json",
+   "ok": true,
+   "verdict": "no clear difference",
+   "reason": "tests broken: 6, tests fixed: 4, a split chance could easily give",
+   "blocked_by": [],
+   "baseline": {
+    "model": "ollama:qwen3:0.6b",
+    "passed": 38,
+    "tests": 60,
+    "pass_rate": 0.6333,
+    "usage": {
+     "latency_ms": {
+      "p50": 6006.2,
+      "p95": 16306.7,
+      "total": 462122.4,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 35,
+      "p95": 95,
+      "total": 2997,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 13154,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 43,
+     "retried": 0
+    }
+   },
+   "current": {
+    "model": "ollama:qwen3:0.6b",
+    "passed": 36,
+    "tests": 60,
+    "pass_rate": 0.6,
+    "usage": {
+     "latency_ms": {
+      "p50": 5869.2,
+      "p95": 14294.7,
+      "total": 432581.1,
+      "tests": 60
+     },
+     "prompt_tokens": {
+      "p50": 35,
+      "p95": 95,
+      "total": 2997,
+      "tests": 60
+     },
+     "output_tokens": {
+      "p50": 256,
+      "p95": 256,
+      "total": 12867,
+      "tests": 60
+     },
+     "cut_off_at_token_limit": 40,
+     "retried": 0
+    }
+   },
+   "settings_changed": {
+    "seed": [
+     1,
+     2
+    ]
+   },
+   "difference": -0.0333,
+   "difference_95": [
+    -0.1333,
+    0.0667
+   ],
+   "p_value": 0.7539,
+   "newly_failing": 6,
+   "newly_passing": 4,
+   "unchanged": {
+    "passing": 32,
+    "failing": 18
+   },
+   "must_pass": {
+    "tests": 0,
+    "newly_failing": [],
+    "failing_in_both": []
+   }
+  }
+ ],
  "note": "Draft keyword/behaviour checks, not correctness or labelled coverage. No human rubric grading."
 }

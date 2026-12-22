@@ -1,6 +1,8 @@
 {
  "suite": "oasst1",
  "suite_status": "DRAFT - needs human review",
+ "suite_fingerprint": "680a42f621dbb7cb10b0db663bb723923a2e1d039d366d0b57b1fef0aabb9fce",
+ "grading_version": 1,
  "model": "mock-echo",
  "tests": 137,
  "skipped_rejected": 0,

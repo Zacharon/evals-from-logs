@@ -54,8 +54,71 @@ Rubrics are DRAFTS, so this score is provisional.
 Mock models know only the fictional product. Their scores mean nothing on other logs.
 [exit 0]
 
-$ python -m evals_from_logs gate --baseline reports/public/echo.json --current reports/public/echo.json
-Gate PASS: baseline 0.0%, current 0.0%
+$ python -m evals_from_logs gate --baseline reports/public/models/gemma2-2b.json --current reports/public/models/qwen3-0.6b.json
+Gate BLOCKED: worse
+  why: tests broken: 17, tests fixed: 5, more uneven than chance explains
+  blocked because the new run is worse
+  baseline ollama:gemma2:2b: 47 of 60 (78.3%)
+  current  ollama:qwen3:0.6b: 35 of 60 (58.3%)
+  Change in pass rate: -20.0 points (95% interval -35.0 points to -5.0 points, exact McNemar p = 0.0169)
+  Newly failing 17, newly passing 5, unchanged 38 (30 passing, 8 failing)
+  Settings that differ: digest, model, quantization
+  Latency per reply, median: 17.4 s -> 6.0 s
+  Latency per reply, 95th percentile: 52.7 s -> 14.7 s
+  Output tokens per reply, median: 256 -> 256
+  Output tokens, total: 14,348 -> 12,935
+  Prompt tokens, total: 2,648 -> 2,997
+  newly failing: c017-t1 (must_mention), c019-t1 (must_mention), c032-t1 (must_mention), c036-t1 (must_mention), c040-t1 (must_mention), c049-t1 (must_mention), c058-t1 (must_mention), c063-t1 (must_mention), c067-t1 (must_mention), c068-t1 (must_mention), c069-t1 (must_mention), c092-t1 (must_mention), c102-t1 (must_mention), c117-t1 (must_mention), c125-t1 (must_mention), c127-t1 (must_mention), c142-t1 (must_mention)
+  newly passing: c059-t1, c088-t1, c124-t1, c133-t1, c138-t1
+[exit 1]
+
+$ python -m evals_from_logs gate --baseline reports/public/models/gemma2-2b.json --current reports/public/models/gemma2-2b-short.json
+Gate BLOCKED: worse
+  why: tests broken: 22, tests fixed: 1, more uneven than chance explains
+  blocked because the new run is worse
+  baseline ollama:gemma2:2b: 47 of 60 (78.3%)
+  current  ollama:gemma2:2b: 26 of 60 (43.3%)
+  Change in pass rate: -35.0 points (95% interval -48.3 points to -21.7 points, exact McNemar p under 0.0001)
+  Newly failing 22, newly passing 1, unchanged 37 (25 passing, 12 failing)
+  Settings that differ: system
+  Latency per reply, median: 17.4 s -> 2.5 s
+  Latency per reply, 95th percentile: 52.7 s -> 38.4 s
+  Output tokens per reply, median: 256 -> 23
+  Output tokens, total: 14,348 -> 2,557
+  Prompt tokens, total: 2,648 -> 3,308
+  newly failing: c001-t2 (must_mention), c002-t1 (must_mention), c006-t1 (must_mention), c012-t2 (must_mention), c016-t1 (must_mention), c017-t1 (must_mention), c032-t1 (must_mention), c036-t1 (must_mention), c041-t1 (must_mention), c043-t1 (must_mention), c048-t1 (must_mention), c049-t1 (must_mention), c063-t1 (must_mention), c064-t1 (must_mention), c067-t1 (must_mention), c068-t1 (must_mention), c069-t1 (must_mention), c072-t1 (must_mention), c082-t1 (must_mention), c090-t1 (must_mention), and 2 more (see --json)
+  newly passing: c035-t1
+[exit 1]
+
+$ python -m evals_from_logs gate --baseline reports/public/models/qwen3-0.6b.json --current reports/public/models/qwen3-0.6b-repeat.json
+Gate PASS: no clear difference
+  why: every test gave the same verdict in both runs
+  baseline ollama:qwen3:0.6b: 35 of 60 (58.3%)
+  current  ollama:qwen3:0.6b: 35 of 60 (58.3%)
+  Change in pass rate: +0.0 points (95% interval +0.0 points to +0.0 points, exact McNemar p = 1)
+  Newly failing 0, newly passing 0, unchanged 60 (35 passing, 25 failing)
+  Latency per reply, median: 6.0 s -> 5.6 s
+  Latency per reply, 95th percentile: 14.7 s -> 14.6 s
+  Output tokens per reply, median: 256 -> 256
+  Output tokens, total: 12,935 -> 12,935
+  Prompt tokens, total: 2,997 -> 2,997
+[exit 0]
+
+$ python -m evals_from_logs gate --baseline reports/public/models/qwen3-0.6b-warm-1.json --current reports/public/models/qwen3-0.6b-warm-2.json
+Gate PASS: no clear difference
+  why: tests broken: 6, tests fixed: 4, a split chance could easily give
+  baseline ollama:qwen3:0.6b: 38 of 60 (63.3%)
+  current  ollama:qwen3:0.6b: 36 of 60 (60.0%)
+  Change in pass rate: -3.3 points (95% interval -13.3 points to +6.7 points, exact McNemar p = 0.7539)
+  Newly failing 6, newly passing 4, unchanged 50 (32 passing, 18 failing)
+  Settings that differ: seed
+  Latency per reply, median: 6.0 s -> 5.9 s
+  Latency per reply, 95th percentile: 16.3 s -> 14.3 s
+  Output tokens per reply, median: 256 -> 256
+  Output tokens, total: 13,154 -> 12,867
+  Prompt tokens, total: 2,997 -> 2,997
+  newly failing: c019-t1 (must_mention), c040-t1 (must_mention), c049-t1 (must_mention), c092-t1 (must_mention), c124-t1 (must_mention), c138-t1 (must_mention)
+  newly passing: c001-t2, c008-t1, c107-t1, c128-t1
 [exit 0]
 
 Suite controls, before and after the weak-test fix (python -m scripts.public_controls):
