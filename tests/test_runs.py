@@ -201,6 +201,43 @@ def test_resume_refuses_another_model_or_suite(tmp_path):
         run_suite(suite_of(4), Scripted(), out=out)
 
 
+@pytest.mark.parametrize("damaged", ["[]\n", "not json\n{}\n", '"text"\n'])
+def test_resume_refuses_a_file_that_is_not_a_journal_and_leaves_it_alone(tmp_path, damaged):
+    journal = tmp_path / "run.json.partial"
+    journal.write_text(damaged, encoding="utf-8", newline="\n")
+    model = Scripted()
+    with pytest.raises(InputError, match="is damaged"):
+        run_suite(suite_of(2), model, out=tmp_path / "run.json", resume=True)
+    assert model.asked == [] and journal.read_text(encoding="utf-8") == damaged
+
+
+@pytest.mark.parametrize("row", ["[]", "{}", '{"id": "t0"}', '{"id": ["t0"], "response": "tea"}'])
+def test_resume_refuses_a_damaged_reply(tmp_path, row):
+    out, journal = tmp_path / "run.json", tmp_path / "run.json.partial"
+    with pytest.raises(KeyboardInterrupt):
+        run_suite(suite_of(4), Scripted({"question 2": [KeyboardInterrupt()]}), out=out)
+    with journal.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(row + "\n")
+    before = journal.read_bytes()
+    with pytest.raises(InputError, match="is damaged"):
+        run_suite(suite_of(4), Scripted(), out=out, resume=True)
+    assert journal.read_bytes() == before
+
+
+@pytest.mark.parametrize("option", ["--suite", "--system-file"])
+def test_the_result_is_never_written_over_an_input(tmp_path, capsys, option):
+    suite = suite_file(tmp_path)
+    system = tmp_path / "system.txt"
+    system.write_text("Be brief.", encoding="utf-8")
+    target = {"--suite": suite, "--system-file": str(system)}[option]
+    before = Path(target).read_bytes()
+    # A mock refuses a system prompt, so the first case leaves it out.
+    extra = ["--system-file", str(system)] if option == "--system-file" else []
+    assert main(["run", "--suite", suite, "--model", "mock-echo", *extra, "--out", target]) == 1
+    assert "is also an input" in capsys.readouterr().err
+    assert Path(target).read_bytes() == before
+
+
 def test_only_errored_tests_are_asked_again(tmp_path):
     out = tmp_path / "run.json"
     first = run_suite(suite_of(4), Scripted({"question 1": [ModelError("bad")]}), out=out)

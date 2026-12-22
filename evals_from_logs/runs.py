@@ -100,12 +100,25 @@ def endpoint_id(model: Model) -> str | None:
     return hashlib.sha256(url.rstrip("/").encode("utf-8")).hexdigest()[:16] if url else None
 
 
+def same_file(first: Path, second: Path) -> bool:
+    """True when both names lead to one file, also through a link."""
+    if os.path.normcase(os.path.realpath(first)) == os.path.normcase(os.path.realpath(second)):
+        return True
+    return first.exists() and second.exists() and first.samefile(second)
+
+
+def refuse_input_as_output(option: str, output: str | None, inputs: list[str | None]) -> None:
+    """Writing over a file this command reads would destroy it for the next run."""
+    for source in inputs:
+        if output and source and same_file(Path(output), Path(source)):
+            raise InputError(f"{option} {output} is also an input ({source}), and writing there would damage it. Choose another file.")
+
+
 def journal_path(out: Path) -> Path:
     """Where the finished replies for `out` are kept. Refuses a link that makes the two one
     file, because removing the journal at the end would then remove the result."""
     path = out.with_name(out.name + ".partial")
-    same = os.path.normcase(os.path.realpath(out)) == os.path.normcase(os.path.realpath(path))
-    if same or (out.exists() and path.exists() and out.samefile(path)):
+    if same_file(out, path):
         raise InputError(f"{out.as_posix()} and {path.as_posix()} are the same file through a link. Choose another --out.")
     return path
 
@@ -130,22 +143,32 @@ class Journal:
             raise EvalsError(f"cannot write {path.as_posix()}: {exc}. No test was asked, and any earlier replies there are kept.") from None
 
     def _read(self, header: dict) -> dict[str, dict]:
+        text = self.path.read_text(encoding="utf-8", errors="replace")
         rows = []
         # Not splitlines(): it also splits at characters a reply may hold, such as U+2028.
-        for line in self.path.read_text(encoding="utf-8", errors="replace").split("\n"):
+        for line in text.split("\n"):
             try:
                 rows.append(json.loads(line))
             except json.JSONDecodeError:
                 break  # the line being written when the run stopped
-        if not rows:
+        if not text.strip():
             return {}
+        replies = rows[1:]
+        if not rows or not isinstance(rows[0], dict) or any(
+            not isinstance(row, dict) or not isinstance(row.get("id"), str) or not isinstance(row.get("response"), str)
+            for row in replies
+        ):
+            raise InputError(
+                f"cannot resume: {self.path.as_posix()} is damaged, or is not the unfinished run of this program. "
+                "It was left as it is. Move or delete that file to start again."
+            )
         if rows[0] != header:
             changed = sorted(key for key in {*rows[0], *header} if rows[0].get(key) != header.get(key))
             raise InputError(
                 f"cannot resume {self.path.as_posix()}: it was started with a different {', '.join(changed)}. "
                 "Mixing the two would give a score for neither. Delete that file to start again."
             )
-        return {row["id"]: row for row in rows[1:]}
+        return {row["id"]: row for row in replies}
 
     def add(self, row: dict) -> None:
         try:

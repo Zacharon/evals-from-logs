@@ -165,7 +165,8 @@ def _request_json(url: str, payload: dict | None, timeout: float, api_key: str =
         raise TransientModelError(f"the reply from the LLM endpoint was cut off or garbled ({type(exc).__name__})") from exc
     except urllib.error.HTTPError as exc:
         kind = TransientModelError if exc.code in {408, 429} or exc.code >= 500 else ModelError
-        raise kind(f"LLM endpoint returned HTTP {exc.code}: {exc.reason}") from exc
+        phrase = http.client.responses.get(exc.code)  # not exc.reason: the server writes that, and can name itself
+        raise kind(f"LLM endpoint returned HTTP {exc.code}" + (f" ({phrase})" if phrase else "")) from exc
     except OSError as exc:  # URLError and timeouts are OSError
         host = urllib.parse.urlsplit(url).hostname or url  # lower case, though the error may not be
         reason = re.sub(re.escape(host), "<host>", str(getattr(exc, "reason", None) or exc), flags=re.IGNORECASE)

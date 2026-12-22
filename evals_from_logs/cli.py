@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import traceback
+from contextlib import suppress
 from pathlib import Path
 
 from .errors import EvalsError, InputError
@@ -16,7 +18,7 @@ from .models import LLMModel, get_model
 from .pipeline import mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
-from .runs import dump_run
+from .runs import dump_run, refuse_input_as_output
 from .suite import held_back_stats, load_suite, run_suite
 
 
@@ -54,6 +56,7 @@ def cmd_mine(args: argparse.Namespace) -> dict:
 def cmd_run(args: argparse.Namespace) -> dict:
     if args.resume and not args.out:
         raise InputError("--resume needs --out: the unfinished replies are kept beside that file")
+    refuse_input_as_output("--out", args.out, [args.suite, args.system_file])
     system = args.system
     if args.system_file:
         try:
@@ -152,24 +155,43 @@ COMMANDS = {
 }
 
 
-def main(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    args = build_parser().parse_args(argv)
+def _run(args: argparse.Namespace) -> int:
     handler, render = COMMANDS[args.command]
     try:
         result = handler(args)
-        text = json.dumps(result, indent=1) if args.json else render(result)
     except EvalsError as exc:
         if args.json:
             print(json.dumps({"ok": False, "error": str(exc)}))
         else:
             print(f"error: {exc}", file=sys.stderr)
         return 2 if args.command == "gate" else 1  # so CI can tell "worse" from "could not compare"
+    print(json.dumps(result, indent=1) if args.json else render(result))
+    return 1 if result.get("ok") is False else 0
+
+
+def _report_crash() -> None:
+    """Say what went wrong, if anyone can still read it. Text left for a closed pipe is
+    thrown away, or Python would try it again on the way out and change the exit code."""
+    with suppress(OSError, ValueError):
+        traceback.print_exc()
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError):
+            with suppress(OSError, ValueError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    args = build_parser().parse_args(argv)
+    try:
+        code = _run(args)
+        sys.stdout.flush()  # here, so a verdict that could not be delivered is noticed
+        return code
     except Exception:
         if args.command != "gate":
             raise
-        traceback.print_exc()  # a crash exits 1 by default, which would read as "worse"
+        _report_crash()  # a crash exits 1 by default, which would read as "worse"
         return 2
-    print(text)
-    return 1 if result.get("ok") is False else 0

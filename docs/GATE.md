@@ -77,9 +77,10 @@ It exits 2, and says what to do, when:
 - either file was written before runs carried a fingerprint
 - either run has a test with a model error, so it is not finished
 - a verdict disagrees with its own checks, a check has no name, a total or the pass rate disagrees with the results, or a key appears twice in one object
-- the settings, times or token counts are not in the form the report prints
+- the settings, times or token counts are not in the form the report prints, or a number is NaN or infinite
 - the must-pass list names a test that is not in the runs, names none at all, or `--must-pass` is empty (an unset variable in a script), since each would protect nothing
-- the summary file cannot be written
+- the summary file cannot be written, or is one of the files being read
+- nobody is left to read the verdict, because the output pipe was closed
 
 Exit code 1 only ever means "blocked". An unexpected crash prints its traceback and exits 2 as well.
 

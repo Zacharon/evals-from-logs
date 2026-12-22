@@ -14,12 +14,15 @@ from pathlib import Path
 
 from .errors import InputError
 from .reporting import gate_markdown
+from .runs import refuse_input_as_output
 
 ALPHA = 0.05
 RESAMPLES = 10_000
 BOOTSTRAP_SEED = 0
 # With fewer changed tests than this, even a clean sweep in one direction has p >= ALPHA.
 MIN_CHANGED = next(n for n in range(1, 100) if 2 * 0.5**n < ALPHA)  # 6
+# No run takes this many milliseconds or tokens. A larger number is damage.
+MAX_STATISTIC = 1e15
 
 
 def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict:
@@ -31,10 +34,21 @@ def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict:
     return found
 
 
+def _real_number(text: str) -> float:
+    """Python reads NaN and 1e999, but no other JSON reader has to accept what the gate then prints."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"{text} is not a number a run can hold")
+    return value
+
+
 def load_run(path: Path) -> dict:
     """Read a stored run, and refuse one that cannot support a comparison."""
     try:
-        run = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_repeated_keys)
+        run = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_repeated_keys, parse_float=_real_number, parse_constant=_real_number,
+        )
     except (OSError, ValueError, RecursionError) as exc:
         raise InputError(f"cannot read run {path}: {exc}") from None
     rows = run.get("results") if isinstance(run, dict) else None
@@ -84,19 +98,21 @@ def _check_adds_up(path: Path, run: dict) -> None:
         if type(said) is not int or said != found:
             raise InputError(f"{path}: the file says {key}: {said}, but its results give {found}, so it was changed or damaged")
     rate = round(declared["passed"][1] / len(rows), 4)
-    if run.get("pass_rate", rate) != rate:
-        raise InputError(f"{path}: the file says pass_rate: {run['pass_rate']}, but its results give {rate}, so it was changed or damaged")
+    said = run.get("pass_rate", rate)
+    if type(said) not in {int, float} or said != rate:  # True == 1 in Python
+        raise InputError(f"{path}: the file says pass_rate: {said}, but its results give {rate}, so it was changed or damaged")
 
 
 def _check_extras(path: Path, run: dict) -> None:
     """Settings, times and tokens never decide the verdict, but the report prints them."""
     for key in ("settings", "usage"):
-        if not isinstance(run.get(key) or {}, dict):
+        if not isinstance(run.get(key, {}), dict):
             raise InputError(f"{path}: '{key}' is not an object, so the file was changed or damaged")
     usage = run.get("usage") or {}
     for key, stats in (("latency_ms", ("p50", "p95")), ("output_tokens", ("p50", "total")), ("prompt_tokens", ("total",))):
         if key in usage and not (
-            isinstance(usage[key], dict) and all(type(usage[key].get(stat)) in {int, float} for stat in stats)
+            isinstance(usage[key], dict)
+            and all(type(usage[key].get(stat)) in {int, float} and 0 <= usage[key][stat] < MAX_STATISTIC for stat in stats)
         ):
             raise InputError(f"{path}: 'usage' has no usable numbers for {key}, so the file was changed or damaged")
 
@@ -218,6 +234,7 @@ def compare(baseline: dict, current: dict, must_pass: list[str] | None = None) -
 
 
 def gate(args: argparse.Namespace) -> dict:
+    refuse_input_as_output("--markdown", args.markdown, [args.baseline, args.current, args.must_pass])
     try:
         baseline, current = load_run(Path(args.baseline)), load_run(Path(args.current))
         must_pass = None

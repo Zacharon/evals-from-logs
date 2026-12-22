@@ -116,7 +116,7 @@ The gate blocked "Answer in one short sentence" more firmly than the smaller mod
 | c092-t1 | Weak test | A fair one-sentence reason |
 | c110-t1 | Weak test | Says it cannot make images and gives a labelled placeholder |
 
-Nine of these 15 passed before the change. Of those nine, 5 are real losses and 4 are weak tests. So the change did hurt, and the 35-point drop overstates how much. Someone who wants short answers needs tests written for short answers.
+Nine of these 15 passed before the change. Of those nine, 5 are real losses and 4 are weak tests. So by the agent's reading the change did hurt, and the 35-point drop overstates how much. Someone who wants short answers needs tests written for short answers.
 
 ## What this does and does not show
 

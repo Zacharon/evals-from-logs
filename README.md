@@ -19,7 +19,7 @@ An AI agent wrote the code, the tests and the reviews under the owner's directio
 
 "Broke" is a test that passed before and fails now. The last row fell 3.3 points with nothing changed but the random sampling; a gate that compares two pass rates would have blocked it. The predictions were [written first](docs/MODEL_COMPARISON_PLAN.md).
 
-**"Worse" means worse on these tests.** An AI agent, not a person, read 15 of the failed one-sentence replies. Seven were bad. Eight were fine, such as "A carbon atom has 6 protons", but missed the words the test looks for. So the change did hurt, and the tests overstate how much. In a blind read of 20 pairs the agent also preferred gemma2:2b, but 7 of 18 bad replies had passed. [Full comparison](docs/MODEL_COMPARISON.md).
+**"Worse" means worse on these tests.** An AI agent, not a person, read 15 of the failed one-sentence replies. Seven were bad. Eight were fine, such as "A carbon atom has 6 protons", but missed the words the test looks for. By that reading the change did hurt, and the tests overstate how much. In a blind read of 20 pairs the agent also preferred gemma2:2b, but 7 of 18 bad replies had passed. [Full comparison](docs/MODEL_COMPARISON.md).
 
 See the result on one page: [hosted](https://Zacharon.github.io/evals-from-logs/), or open `docs/index.html`.
 
@@ -49,7 +49,7 @@ If a run is cut off, repeat the command with `--resume`.
 ## How it works
 
 1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A draft that passes a reply with no answer in it is held back until a person fixes it.
-2. **`run`** asks a model every test and stores each reply with its time, tokens, settings and the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
+2. **`run`** asks a model every test and stores each reply with its time, tokens and settings, and for Ollama the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
 3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses runs made with different tests or a different grader, and files that contradict themselves.
 
 [GATE.md](docs/GATE.md) explains the rule and shows how small a drop it can miss.

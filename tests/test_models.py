@@ -19,6 +19,7 @@ from evals_from_logs.suite import run_suite
 class Stub(BaseHTTPRequestHandler):
     reply = {"choices": [{"message": {"content": "stub says hi"}}]}
     status = 200
+    reason = None  # None sends the standard phrase
     seen: list = []
 
     def do_POST(self):
@@ -29,7 +30,7 @@ class Stub(BaseHTTPRequestHandler):
             "body": json.loads(self.rfile.read(length)),
         })
         body = json.dumps(Stub.reply).encode()
-        self.send_response(Stub.status)
+        self.send_response(Stub.status, Stub.reason)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -43,6 +44,7 @@ class Stub(BaseHTTPRequestHandler):
 def stub_url():
     Stub.seen = []
     Stub.status = 200
+    Stub.reason = None
     Stub.reply = {"choices": [{"message": {"content": "stub says hi"}}]}
     server = HTTPServer(("127.0.0.1", 0), Stub)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -93,6 +95,15 @@ def test_llm_http_error_is_a_model_error(stub_url):
     Stub.status = 500
     with pytest.raises(ModelError, match="HTTP 500"):
         LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
+
+
+@pytest.mark.parametrize("status,said", [(401, "HTTP 401 (Unauthorized)"), (599, "HTTP 599")])
+def test_the_server_cannot_put_its_own_words_in_a_stored_error(stub_url, status, said):
+    """The reason text comes from the server and can name a private host. The code says enough."""
+    Stub.status, Stub.reason = status, "refused at MODEL.example.test"
+    with pytest.raises(ModelError) as caught:
+        LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
+    assert str(caught.value) == f"LLM endpoint returned {said}"
 
 
 def test_llm_malformed_reply_is_a_model_error(stub_url):

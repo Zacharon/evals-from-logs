@@ -1,12 +1,17 @@
 """The gate pairs two runs test by test, says how sure it is, and refuses bad comparisons."""
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from evals_from_logs.cli import main
 from evals_from_logs.gate import bootstrap_interval, compare, decide, mcnemar_p
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def make_run(verdicts: str, **changes) -> dict:
@@ -182,6 +187,20 @@ def test_a_refusal_also_reaches_the_job_summary(tmp_path):
     assert "CANNOT COMPARE" in summary.read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("target", ["a.json", "b.json", "must.txt", "link.md"])
+def test_the_summary_is_never_written_into_a_file_the_gate_reads(tmp_path, capsys, target):
+    """Appending Markdown to the baseline would pass today and break every comparison after it."""
+    must = write(tmp_path / "must.txt", "t0\n")
+    write(tmp_path / "a.json", make_run("PP"))
+    (tmp_path / "link.md").hardlink_to(tmp_path / "a.json")
+    before = json.dumps(make_run("PP"))
+    args = ["gate", "--baseline", str(tmp_path / "a.json"), "--current", write(tmp_path / "b.json", before)]
+    assert main([*args, "--must-pass", must, "--markdown", str(tmp_path / target)]) == 2
+    assert "is also an input" in capsys.readouterr().err
+    assert (tmp_path / "a.json").read_text(encoding="utf-8") == (tmp_path / "b.json").read_text(encoding="utf-8") == before
+    assert Path(must).read_text(encoding="utf-8") == "t0\n"
+
+
 # ---- refusals
 
 
@@ -213,7 +232,16 @@ BAD_RUNS = [
     ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[{"passed": True}])]}, "t1: a check has no name"),
     ({**make_run("PP"), "results": [row("t0"), row("t1", checks=[{"check": ["x"], "passed": True}])]}, "t1: a check has no name"),
     (make_run("PP", pass_rate=0.5), "says pass_rate: 0.5, but its results give 1.0"),
+    (make_run("PP", pass_rate=True), "says pass_rate: True, but its results give 1.0"),
+    (make_run("PP", pass_rate=None), "says pass_rate: None"),
     (make_run("PP", grading_version="1"), "written by an older version"),
+    (make_run("PP", settings=[]), "'settings' is not an object"),
+    (make_run("PP", usage=[]), "'usage' is not an object"),
+    (make_run("PP", settings={"temperature": float("nan")}), "NaN is not a number"),
+    (json.dumps(make_run("PP", settings={"temperature": 1.5})).replace("1.5", "1e999"), "1e999 is not a number"),
+    (make_run("PP", usage={"latency_ms": {"p50": 1, "p95": float("nan")}}), "NaN is not a number"),
+    (make_run("PP", usage={"latency_ms": {"p50": 1, "p95": -1}}), "no usable numbers for latency_ms"),
+    (make_run("PP", usage={"latency_ms": {"p50": 1, "p95": 10**400}}), "no usable numbers for latency_ms"),
     (make_run("PP", settings=["seed"]), "'settings' is not an object"),
     (make_run("PP", usage=[1]), "'usage' is not an object"),
     (make_run("PP", usage={"latency_ms": {"p50": 1}}), "no usable numbers for latency_ms"),
@@ -249,3 +277,21 @@ def test_a_crash_in_the_gate_does_not_read_as_a_worse_model(tmp_path, monkeypatc
 def test_a_missing_file_exits_2(tmp_path, capsys):
     assert main(["gate", "--baseline", str(tmp_path / "none.json"), "--current", str(tmp_path / "none.json")]) == 2
     assert "cannot read" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("options", [[], ["--json"]])
+@pytest.mark.parametrize("flags", [[], ["-u"]])
+def test_output_that_nobody_reads_does_not_read_as_a_worse_model(tmp_path, flags, options):
+    """A log collector that dies closes the pipe. The verdict never arrived, so this is not a 1."""
+    run = write(tmp_path / "a.json", make_run("PP"))
+    reader, writer = os.pipe()
+    os.close(reader)
+    try:
+        done = subprocess.run(
+            [sys.executable, *flags, "-m", "evals_from_logs", "gate", "--baseline", run, "--current", run, *options],
+            cwd=ROOT, stdout=writer, stderr=subprocess.PIPE, text=True, timeout=120,
+        )
+    finally:
+        os.close(writer)
+    assert done.returncode == 2, done.stderr
+    assert "Error" in done.stderr

@@ -76,7 +76,7 @@ There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/mod
 | `ollama:NAME` | A model already installed in a local [Ollama](https://ollama.com), at `OLLAMA_HOST` or the default port. It never downloads one |
 | `llm` | Any OpenAI-compatible chat completions server, over the standard library |
 
-For `llm`, set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. No key or server address is written to a run file. An address that holds a user name, a password or a query is refused. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
+For `llm`, set `LLM_BASE_URL` (for example `http://localhost:11434/v1`), `LLM_MODEL`, and `LLM_API_KEY` if the endpoint needs one. There is no default provider. No key or server address is written to a run file, and an HTTP error is stored as its code, not in the server's words. An address that holds a user name, a password or a query is refused. `--drafter llm` uses the same slot to revise drafts. Its output stays a draft.
 
 The first successful LLM smoke check was run on a small subset against a small local Ollama model, to check the wire format with `scripts/live_smoke.py`. No score is claimed from it. See DIRECTION.md. The demo, the tests and CI never call a real model.
 
@@ -93,7 +93,7 @@ Time covers the attempt that worked. Failed attempts are counted, not timed. The
 - A timeout, a dropped connection, a reply cut off in transit, HTTP 408, 429 or 5xx is tried again, up to 3 attempts. Other errors are not.
 - A test with no reply is an **error**. It is never counted as a pass or a fail, the command exits non-zero, and the gate refuses the file.
 - After 3 tests in a row fail, the run stops. The server is probably down.
-- Finished replies are saved in `<out>.partial` as they arrive. Run the same command with `--resume` to ask only the rest. It refuses if the model, settings, tests or server address changed; the address is kept only as a hash. The file is removed once the result is saved, so a full disk at the end costs no replies. If the result and this file are the same file through a link, the run refuses to start.
+- Finished replies are saved in `<out>.partial` as they arrive. Run the same command with `--resume` to ask only the rest. It refuses if the model, settings, tests or server address changed; the address is kept only as a hash. The file is removed once the result is saved, so a full disk at the end costs no replies. If the result and this file are the same file through a link, the run refuses to start. It also refuses an `--out` that is the suite or the system prompt file, and a `.partial` file that is damaged, which it leaves as it is.
 
 ### Trying a change
 
@@ -112,7 +112,7 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 ## Known limits
 
 - **A shared wrong answer reaches the draft.** If most logged responses repeat the same wrong fact, consensus accepts it. The generator plants this case on `double_charge`, and the report shows the terms that got through.
-- **Some good answers fail.** A draft looks for words, so an answer that is right in other words fails. On the public sample, about one in four of the answers a second person gave to the same question fails. Nobody checked those answers for correctness, so some may deserve it.
+- **An answer in other words can fail.** A draft looks for words, so an answer that is right but worded differently can fail. On the public sample, about one in four of the answers a second person gave to the same question fails. Nobody checked those answers for correctness, so some may deserve it.
 - **One wrong reply can set the check.** When a cluster has too few or too different replies to vote, each test takes its words from its own logged reply. If that reply is long, on topic and wrong, the draft asks for the wrong content. Review is what catches it.
 - **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
