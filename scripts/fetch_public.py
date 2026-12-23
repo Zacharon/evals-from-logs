@@ -40,7 +40,7 @@ def download(name: str) -> bytes:
 
 def seeded_key(message_id: str, kind: str, seed: int) -> str:
     """Use a stable order across Python versions and input permutations."""
-    return hashlib.sha256(f"{seed}:{kind}:{message_id}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{seed}:{kind}:{message_id}".encode()).hexdigest()
 
 
 def is_human_english(row: dict) -> bool:

@@ -20,9 +20,9 @@ from evals_from_logs.logs import load_logs  # noqa: E402
 from evals_from_logs.pii import find_pii  # noqa: E402
 from evals_from_logs.pipeline import dump_json, mine, write_artifacts  # noqa: E402
 from evals_from_logs.reporting import (  # noqa: E402
-    README_END,
-    README_START,
-    readme_block,
+    NUMBERS_END,
+    NUMBERS_START,
+    numbers_block,
     render_report,
     render_sibling,
 )
@@ -42,16 +42,16 @@ def write_text(path: Path, text: str) -> None:
         fh.write(text)
 
 
-def update_readme(summary: dict) -> None:
-    readme = Path("README.md")
-    if not readme.exists():
+def update_numbers(summary: dict) -> None:
+    page = Path("docs/SYNTHETIC_RESULTS.md")
+    if not page.exists():
         return
-    text = readme.read_text(encoding="utf-8")
-    if README_START not in text or README_END not in text:
-        raise SystemExit("README.md lost its numbers markers")
-    head, rest = text.split(README_START, 1)
-    _, tail = rest.split(README_END, 1)
-    write_text(readme, f"{head}{README_START}\n{readme_block(summary)}\n{README_END}{tail}")
+    text = page.read_text(encoding="utf-8")
+    if NUMBERS_START not in text or NUMBERS_END not in text:
+        raise SystemExit("docs/SYNTHETIC_RESULTS.md lost its numbers markers")
+    head, rest = text.split(NUMBERS_START, 1)
+    _, tail = rest.split(NUMBERS_END, 1)
+    write_text(page, f"{head}{NUMBERS_START}\n{numbers_block(summary)}\n{NUMBERS_END}{tail}")
 
 
 def synthetic() -> dict:
@@ -92,9 +92,9 @@ def main() -> int:
     dump_json(Path("reports/summary.json"), summary)
     write_text(Path("reports/synthetic_report.md"), render_report(summary))
     write_text(Path("reports/sibling_report.md"), render_sibling(summary))
-    update_readme(summary)
+    update_numbers(summary)
 
-    print(readme_block(summary))
+    print(numbers_block(summary))
     print("\nWrote reports/summary.json, reports/synthetic_report.md, reports/sibling_report.md")
     controls = summary["synthetic"]["negative_controls"]
     failed = [name for name, control in controls.items() if not control["passed"]]

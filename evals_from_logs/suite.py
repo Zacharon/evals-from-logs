@@ -5,14 +5,18 @@ from __future__ import annotations
 import json
 import math
 import re
+import time
 from collections import Counter
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
-from .errors import InputError, ModelError
+from .errors import EvalsError, InputError
 from .models import Model
 from .rubrics import (
     ANY_BEHAVIOUR,
     DRAFT_STATUS,
+    GRADING_VERSION,
     REFUSAL,
     behaviour_for_prompt,
     grade,
@@ -21,6 +25,7 @@ from .rubrics import (
     response_problems,
     word_spread,
 )
+from .runs import Journal, collect, dump_run, endpoint_id, journal_path, pick_sample, suite_fingerprint, usage_totals
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
@@ -182,46 +187,74 @@ def load_suite(path: Path | str) -> dict:
         raise InputError(f"suite file {path} is not valid JSON: {exc}") from None
 
 
-def run_suite(suite: dict, model: Model) -> dict:
-    """Run every test through the model and grade it. Weights default to equal."""
+def run_suite(
+    suite: dict,
+    model: Model,
+    *,
+    out: Path | None = None,
+    resume: bool = False,
+    sample: int | None = None,
+    sample_seed: int = 0,
+    sleep: Callable[[float], None] = time.sleep,
+    progress: Callable[[int, int], None] | None = None,
+) -> dict:
+    """Run every test through the model and grade it. Weights default to equal.
+
+    A test the model failed to answer is an error: `passed` is None and it is in neither
+    rate. With `out`, finished replies are journalled beside it until the result is saved there.
+    """
     validate_suite(suite)
-    results = []
-    failures: Counter[str] = Counter()
-    errors = 0
-    total_weight = 0.0
-    passed_weight = 0.0
-    default_weight = 1.0 / len(suite["tests"])
     runnable = live_tests(suite)
     rejected = sum(1 for test in suite["tests"] if test.get("review_status") == "reject")
     held = len(suite["tests"]) - len(runnable) - rejected
+    if not runnable:
+        hint = ". Use 'review' to accept or edit held-back tests" if held else ""
+        raise InputError(f"no runnable tests remain: {held} held back as too weak, {rejected} rejected in review{hint}")
+    counted = len(runnable)
+    if sample is not None:
+        runnable = pick_sample(runnable, sample, sample_seed)
+    if hasattr(model, "prepare"):
+        model.prepare()
+    settings = model.settings() if hasattr(model, "settings") else None
+    fingerprint = suite_fingerprint(runnable)
+    started = datetime.now(UTC).isoformat(timespec="seconds")
+    journal = None
+    if out is not None:
+        header = {"suite_fingerprint": fingerprint, "model": model.name, "settings": settings, "endpoint": endpoint_id(model)}
+        journal = Journal(journal_path(out), header, resume)
+    reused = len(journal.replies) if journal else 0
+    rows = collect(runnable, model, journal, sleep, progress)
+
+    results = []
+    failures: Counter[str] = Counter()
+    total_weight = 0.0
+    passed_weight = 0.0
+    default_weight = 1.0 / len(suite["tests"])
     weights = [float(test.get("weight", default_weight)) for test in runnable]
     # Plain sums give the reported rate. Only when they would overflow are weights divided by
     # the largest one first, which keeps the sums finite (the rate can then differ in the last digit).
     scale = 1.0 if math.isfinite(sum(weights)) else max(weights)
-    for test, raw_weight in zip(runnable, weights):
+    for test, row, raw_weight in zip(runnable, rows, weights, strict=True):
+        if "error" in row:
+            results.append({**row, "passed": None, "checks": []})
+            continue
         weight = raw_weight / scale
         total_weight += weight
-        try:
-            response = model.complete(test["prompt"])
-        except ModelError as exc:
-            errors += 1
-            failures["model_error"] += 1
-            results.append({"id": test["id"], "passed": False, "error": str(exc), "checks": []})
-            continue
-        verdict = grade(test["rubric"], response)
+        verdict = grade(test["rubric"], row["response"])
         if verdict["passed"]:
             passed_weight += weight
         for check in verdict["checks"]:
             if not check["passed"]:
                 failures[check["check"]] += 1
-        results.append({"id": test["id"], "response": response, **verdict})
-    if not results:
-        hint = ". Use 'review' to accept or edit held-back tests" if held else ""
-        raise InputError(f"no runnable tests remain: {held} held back as too weak, {rejected} rejected in review{hint}")
+        results.append({**row, **verdict})
     n_passed = sum(1 for r in results if r["passed"])
-    return {
+    errors = sum(1 for r in results if "error" in r)
+    answered = len(results) - errors
+    result = {
         "suite": suite.get("suite", "unnamed"),
         "suite_status": suite.get("status", ""),
+        "suite_fingerprint": fingerprint,
+        "grading_version": GRADING_VERSION,
         "model": model.name,
         "tests": len(results),
         # Rejecting a failing test raises the pass rate, so the run says how many were left out.
@@ -230,8 +263,28 @@ def run_suite(suite: dict, model: Model) -> dict:
         "skipped_held_back": held,
         "passed": n_passed,
         "errors": errors,
-        "pass_rate": round(n_passed / len(results), 4),
-        "traffic_weighted_pass_rate": round(passed_weight / total_weight, 4) if total_weight else 0.0,
+        "pass_rate": round(n_passed / answered, 4) if answered else None,
+        "traffic_weighted_pass_rate": round(passed_weight / total_weight, 4) if total_weight else None,
         "failed_checks": dict(sorted(failures.items())),
-        "results": results,
     }
+    if sample is not None:
+        result["sample"] = {"tests": sample, "of": counted, "seed": sample_seed}
+    if settings is not None:
+        # Only real models: a clock time in a mock run would make stored reports differ on every rebuild.
+        result["settings"] = settings
+        result["started_utc"] = started
+        result["finished_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
+        result["replies_reused_from_interrupted_run"] = reused
+        result["usage"] = usage_totals(results)
+    result["results"] = results
+    if journal:
+        try:
+            dump_run(out, result)
+        except OSError as exc:
+            raise EvalsError(
+                f"could not save {out.as_posix()}: {exc}. Every finished reply is kept in {journal.path.as_posix()}: "
+                "fix the problem, then add --resume to save the result without asking again."
+            ) from None
+        if not errors:
+            journal.close()
+    return result

@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from evals_from_logs.cli import main
+from evals_from_logs.logs import load_logs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -126,8 +127,9 @@ def test_llm_model_without_config_is_a_clear_error(monkeypatch, capsys):
 def test_llm_unreachable_on_every_test_exits_non_zero(monkeypatch, capsys):
     monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")
     monkeypatch.setenv("LLM_MODEL", "m")
-    import evals_from_logs.models as models
+    from evals_from_logs import models, runs
 
+    monkeypatch.setattr(runs, "BACKOFF_SECONDS", 0)
     original = models.LLMModel.__init__
 
     def short_timeout(self, *args, **kwargs):
@@ -137,7 +139,7 @@ def test_llm_unreachable_on_every_test_exits_non_zero(monkeypatch, capsys):
     monkeypatch.setattr(models.LLMModel, "__init__", short_timeout)
     suite = str(ROOT / "baseline" / "handwritten_suite.json")
     assert main(["run", "--suite", suite, "--model", "llm"]) == 1
-    assert "every test failed" in capsys.readouterr().err
+    assert "stopped after 3 tests in a row failed" in capsys.readouterr().err
 
 
 def test_report_without_a_summary_explains_what_to_do(tmp_path, capsys):
@@ -158,7 +160,7 @@ def test_run_as_a_module_in_a_subprocess(tmp_path):
         # Same limit as the call above: 60 s timed out once while other work loaded the machine.
         cwd=ROOT, capture_output=True, text=True, timeout=120,
     )
-    assert bad.returncode != 0 and "invalid choice" in bad.stderr
+    assert bad.returncode != 0 and "unknown model 'not-a-model'" in bad.stderr
 
 
 @pytest.mark.parametrize("name", ["data/synthetic_logs.jsonl", "data/sibling_logs/sql-guardrail.queries.jsonl"])
@@ -393,3 +395,12 @@ def test_review_and_gate_help_describe_their_arguments(command, expected, capsys
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert expected in out and "print JSON" in out
+
+
+def test_a_message_with_an_unusual_line_break_is_one_line_of_the_log(tmp_path):
+    """JSON may hold U+2028 as it is. str.splitlines() would cut the record in two there."""
+    path = tmp_path / "log.jsonl"
+    record = {"id": "a", "prompt": "first\u2028second", "response": "an answer\x85 with more"}
+    path.write_text(json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
+    records, stats = load_logs([path])
+    assert stats["records"] == 1 and records[0].prompt == "first\u2028second"

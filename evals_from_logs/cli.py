@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import traceback
+from contextlib import suppress
 from pathlib import Path
 
 from .errors import EvalsError, InputError
@@ -12,9 +15,10 @@ from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
 from .models import LLMModel, get_model
-from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
+from .pipeline import mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
+from .runs import dump_run, refuse_input_as_output
 from .suite import held_back_stats, load_suite, run_suite
 
 
@@ -50,14 +54,30 @@ def cmd_mine(args: argparse.Namespace) -> dict:
 
 
 def cmd_run(args: argparse.Namespace) -> dict:
+    if args.resume and not args.out:
+        raise InputError("--resume needs --out: the unfinished replies are kept beside that file")
+    refuse_input_as_output("--out", args.out, [args.suite, args.system_file])
+    system = args.system
+    if args.system_file:
+        try:
+            system = Path(args.system_file).read_text(encoding="utf-8").strip()
+        except (OSError, ValueError) as exc:
+            raise InputError(f"cannot read system prompt {args.system_file}: {exc}") from None
+    model = get_model(args.model, system=system, max_tokens=args.max_tokens, temperature=args.temperature, seed=args.seed)
     suite = load_suite(args.suite)
-    result = run_suite(suite, get_model(args.model))
-    if args.out:
-        dump_json(Path(args.out), result)
+    real = hasattr(model, "ask")
+    result = run_suite(
+        suite, model, out=Path(args.out) if args.out and real else None, resume=args.resume,
+        sample=args.sample, sample_seed=args.sample_seed,
+        progress=(lambda done, total: print(f"{done} of {total}", file=sys.stderr, flush=True)) if real else None,
+    )
+    if args.out and not real:  # run_suite has already saved a real model's result
+        dump_run(Path(args.out), result)
     if result["errors"] == result["tests"]:
         first = result["results"][0]["error"]
         raise EvalsError(f"every test failed with a model error. First error: {first}")
-    return result
+    # A run with holes in it must not look finished to a script that checks the exit code.
+    return {**result, "ok": False} if result["errors"] else result
 
 
 def cmd_report(args: argparse.Namespace) -> dict:
@@ -88,8 +108,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_run = commands.add_parser("run", help="run a suite on a model and grade it")
     p_run.add_argument("--suite", required=True, metavar="FILE")
-    p_run.add_argument("--model", required=True, choices=["mock-good", "mock-bad", "mock-echo", "llm"])
-    p_run.add_argument("--out", help="also write the full result to this JSON file")
+    p_run.add_argument("--model", required=True,
+                       help="mock-good, mock-bad, mock-echo, llm (any chat-completions server), or ollama:NAME for an installed local model")
+    p_run.add_argument("--out", help="also write the full result, with every raw reply, to this JSON file")
+    p_run.add_argument("--resume", action="store_true", help="finish an interrupted run: ask only the tests with no reply yet")
+    system = p_run.add_mutually_exclusive_group()
+    system.add_argument("--system", help="system prompt")
+    system.add_argument("--system-file", metavar="FILE", help="file holding the system prompt")
+    p_run.add_argument("--max-tokens", type=int, help="output token limit per reply (ollama default: 256)")
+    p_run.add_argument("--temperature", type=float, help="sampling temperature (default: 0)")
+    p_run.add_argument("--seed", type=int, help="sampling seed sent to the model (ollama default: 0)")
+    p_run.add_argument("--sample", type=int, metavar="N", help="run a fixed random subset of N tests")
+    p_run.add_argument("--sample-seed", type=int, default=0, help="which random subset (default: 0)")
     p_run.add_argument("--json", action="store_true", help="print JSON")
 
     p_report = commands.add_parser("report", help="show the committed evaluation report")
@@ -107,9 +137,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_review.add_argument("--rubric", metavar="FILE", help="full replacement rubric JSON (edit only)")
     p_review.add_argument("--json", action="store_true", help="print JSON")
 
-    p_gate = commands.add_parser("gate", help="fail when pass rate falls below a stored run")
+    p_gate = commands.add_parser("gate", help="compare two stored runs test by test; exit 1 to block, 2 if they cannot be compared")
     p_gate.add_argument("--baseline", required=True, metavar="FILE", help="stored run to compare against (from run --out)")
     p_gate.add_argument("--current", required=True, metavar="FILE", help="stored run of the same suite to check")
+    p_gate.add_argument("--must-pass", metavar="FILE", help="test ids, one per line; any one newly failing blocks")
+    p_gate.add_argument("--markdown", metavar="FILE", help="also append a Markdown summary, for example to $GITHUB_STEP_SUMMARY")
     p_gate.add_argument("--json", action="store_true", help="print JSON")
     return parser
 
@@ -123,10 +155,7 @@ COMMANDS = {
 }
 
 
-def main(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    args = build_parser().parse_args(argv)
+def _run(args: argparse.Namespace) -> int:
     handler, render = COMMANDS[args.command]
     try:
         result = handler(args)
@@ -135,6 +164,34 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"ok": False, "error": str(exc)}))
         else:
             print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return 2 if args.command == "gate" else 1  # so CI can tell "worse" from "could not compare"
     print(json.dumps(result, indent=1) if args.json else render(result))
     return 1 if result.get("ok") is False else 0
+
+
+def _report_crash() -> None:
+    """Say what went wrong, if anyone can still read it. Text left for a closed pipe is
+    thrown away, or Python would try it again on the way out and change the exit code."""
+    with suppress(OSError, ValueError):
+        traceback.print_exc()
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError):
+            with suppress(OSError, ValueError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    args = build_parser().parse_args(argv)
+    try:
+        code = _run(args)
+        sys.stdout.flush()  # here, so a verdict that could not be delivered is noticed
+        return code
+    except Exception:
+        if args.command != "gate":
+            raise
+        _report_crash()  # a crash exits 1 by default, which would read as "worse"
+        return 2

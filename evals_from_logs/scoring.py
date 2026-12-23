@@ -25,7 +25,7 @@ MAP_MIN_SIMILARITY = 0.20
 
 
 def load_truth(path: Path | str) -> dict[str, dict]:
-    rows = (json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip())
+    rows = (json.loads(line) for line in Path(path).read_text(encoding="utf-8").split("\n") if line.strip())
     return {row["id"]: row for row in rows}
 
 
@@ -289,7 +289,7 @@ class IntentMapper:
 
     def leave_one_out_accuracy(self, threshold: float = MAP_MIN_SIMILARITY) -> float:
         """Share of log prompts the mapper labels correctly from the other prompts."""
-        right = sum(self.map(p, threshold) == i for p, i in zip(self.prompts, self.intents))
+        right = sum(self.map(p, threshold) == i for p, i in zip(self.prompts, self.intents, strict=True))
         return round(right / len(self.prompts), 4)
 
 

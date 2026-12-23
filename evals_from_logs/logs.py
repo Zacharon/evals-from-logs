@@ -73,7 +73,8 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
             raise InputError(f"cannot read input file: {path}") from None
         except UnicodeDecodeError as exc:
             raise InputError(f"input file is not UTF-8: {path} ({exc})") from None
-        for number, line in enumerate(text.splitlines(), 1):
+        # Not splitlines(): it also splits at characters a message may hold, such as U+2028.
+        for number, line in enumerate(text.split("\n"), 1):
             if not line.strip():
                 continue
             try:
@@ -83,7 +84,7 @@ def load_logs(paths: list[Path] | list[str], skip_invalid: bool = False) -> tupl
             except ValueError as exc:
                 if not skip_invalid:
                     raise InputError(
-                        f"{path.name} line {number}: {exc}. See 'Input schema' in the README, "
+                        f"{path.name} line {number}: {exc}. See 'Input schema' in docs/REFERENCE.md, "
                         "or pass --skip-invalid to skip bad lines."
                     ) from None
                 skipped.append({"file": path.name, "line": number, "reason": str(exc)})

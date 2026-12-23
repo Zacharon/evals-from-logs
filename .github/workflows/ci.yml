@@ -3,6 +3,16 @@ name: CI
 on: [push]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.17.8
+      - run: ruff check .
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -20,3 +30,30 @@ jobs:
       - run: python -m scripts.build_public_demo
       - name: Show whether the demo or the public rebuild changed committed reports
         run: git status --short
+
+  # The gate itself, on committed runs of real models. No model is called here.
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      RUNS: reports/public/models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Running the same model twice passes
+        run: >
+          python -m evals_from_logs gate --baseline $RUNS/qwen3-0.6b.json
+          --current $RUNS/qwen3-0.6b-repeat.json --markdown "$GITHUB_STEP_SUMMARY"
+      - name: A better model passes
+        run: >
+          python -m evals_from_logs gate --baseline $RUNS/qwen3-0.6b.json
+          --current $RUNS/gemma2-2b.json --markdown "$GITHUB_STEP_SUMMARY"
+      - name: A real regression is blocked with exit code 1
+        run: |
+          code=0
+          python -m evals_from_logs gate --baseline $RUNS/gemma2-2b.json \
+            --current $RUNS/qwen3-0.6b.json --markdown "$GITHUB_STEP_SUMMARY" || code=$?
+          echo "gate exited $code"
+          test "$code" -eq 1

@@ -3,158 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Draft tests mined from public chat logs, checked with replies that should fail and human answers that should pass.">
-<title>From conversations to draft tests · evals-from-logs</title>
+<meta name="description" content="Turns chat logs into tests for an AI model, then compares two runs test by test and blocks a change that breaks more tests than chance explains.">
+<title>Better, or just different? · evals-from-logs</title>
 <style>
   :root {
     color-scheme: light dark;
-    --paper: #f2f5f8;
-    --card: #ffffff;
-    --ink: #192d43;
-    --muted: #4c6074;
-    --line: #c3ceda;
-    --blue: #245a9b;
-    --wash: #e3edf8;
-    --warning: #75521a;
-    --warning-bg: #fff2d8;
+    --paper: #f2f5f8; --ink: #192d43; --muted: #4c6074; --line: #c3ceda;
+    --blue: #245a9b; --wash: #dfe8f2; --red: #b3372a;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #142334;
-      --card: #1c3045;
-      --ink: #edf3fa;
-      --muted: #b4c6d8;
-      --line: #4d657c;
-      --blue: #92c3ff;
-      --wash: #243e5c;
-      --warning: #ffdda0;
-      --warning-bg: #3a3021;
+      --paper: #142334; --ink: #edf3fa; --muted: #b4c6d8; --line: #4d657c;
+      --blue: #92c3ff; --wash: #243e5c; --red: #ff9a8b;
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: auto; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "Segoe UI", Arial, sans-serif; }
-  main, footer { width: min(1040px, 100%); margin-inline: auto; padding: 32px clamp(18px, 4vw, 48px); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 "Segoe UI", Arial, sans-serif; }
+  main, footer { width: min(1080px, 100%); margin-inline: auto; padding: 28px clamp(18px, 4vw, 48px); }
   a { color: var(--blue); text-underline-offset: .2em; overflow-wrap: anywhere; }
-  a:hover { text-decoration-thickness: 2px; }
   a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
-  header { padding: 20px 0 36px; border-bottom: 2px solid var(--ink); }
-  .eyebrow, .draft-label, .stage-name { font: 600 .78rem/1.5 Consolas, "Courier New", monospace; letter-spacing: .04em; }
-  .eyebrow { color: var(--blue); }
   h1, h2, h3 { line-height: 1.18; }
-  h1 { max-width: 18ch; font: 700 clamp(2.4rem, 6vw, 4.5rem)/1.04 Cambria, Georgia, serif; margin: 22px 0; letter-spacing: -.035em; }
-  h2 { font-size: 1.65rem; margin: 0 0 16px; }
-  h3 { font-size: 1.05rem; }
-  p { margin: .6em 0 1em; }
-  .lead { max-width: 65ch; font-size: 1.13rem; }
-  .status { display: inline-block; background: var(--warning-bg); color: var(--warning); padding: 5px 12px; border-radius: 5px; font-weight: 600; }
-  nav { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 24px; }
-  section { margin: 42px 0; }
-  .caption, .meta { color: var(--muted); font-size: .88rem; }
-  .pipeline { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: stage; }
-  .pipeline li { counter-increment: stage; position: relative; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-  .stage-name { display: block; color: var(--blue); margin-bottom: 12px; }
-  .stage-name::before { content: counter(stage, decimal-leading-zero) " / "; color: var(--muted); }
-  .pipeline strong { display: block; font-size: 1.25rem; line-height: 1.25; }
-  .pipeline p { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
-  .signal { background: var(--wash); border-left: 4px solid var(--blue); padding: 18px 22px; border-radius: 0 8px 8px 0; }
-  .results { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  h1 { max-width: 20ch; font: 700 clamp(2.2rem, 5.4vw, 4rem)/1.04 Cambria, Georgia, serif; margin: 12px 0 18px; letter-spacing: -.03em; }
+  h2 { font-size: 1.65rem; margin: 0 0 14px; }
+  h3 { font-size: 1.1rem; margin: 0 0 8px; }
+  p { margin: .6em 0 1em; max-width: 72ch; }
+  .lead { font-size: 1.13rem; }
+  section { margin: 56px 0; }
+  .note { color: var(--muted); font-size: .92rem; }
+  .gate { list-style: none; padding: 0; margin: 26px 0 14px; border-top: 2px solid var(--ink); }
+  .gate li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 2fr); gap: 8px 28px; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .gate span { display: block; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .marks { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .marks i { width: 12px; height: 18px; border-radius: 2px; }
+  .broke { background: var(--red); }
+  .fixed { border: 2px solid var(--blue); }
+  .decision strong { font-size: 1.3rem; line-height: 1.2; }
+  .blocked .decision strong { color: var(--red); }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .key i { display: inline-block; width: 12px; height: 16px; border-radius: 2px; vertical-align: -2px; margin-right: 7px; }
   .result-row + .result-row { margin-top: 24px; }
-  .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
-  .bar-track { height: 16px; background: var(--wash); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+  .result-heading span { color: var(--muted); font-size: .92rem; }
+  .bar-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px; gap: 12px; align-items: center; margin-top: 8px; font-size: .92rem; }
+  .bar-track { height: 16px; background: var(--wash); border-radius: 3px; overflow: hidden; }
   .bar { height: 16px; background: var(--blue); }
   .bar.old { background: var(--muted); }
-  .bar-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px; gap: 12px; align-items: center; margin-top: 8px; font-size: .9rem; }
-  .bar-line .bar-track { margin-top: 0; }
-  .bar-line .value { font-variant-numeric: tabular-nums; }
-  .result-heading span { color: var(--muted); font-size: .88rem; }
-  .result-row p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
-  .meta { overflow-wrap: anywhere; }
-  .draft { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 18px 0; }
-  .draft-label { color: var(--blue); }
+  .value { font-variant-numeric: tabular-nums; }
+  .result-row + p { margin-top: 26px; }
+  .draft { border-top: 1px solid var(--line); padding: 22px 0 8px; }
   .prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
-  dl { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 16px; padding: 16px 0; border-block: 1px solid var(--line); }
+  dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; margin: 12px 0; }
   dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
-  .verdict { font: .86rem/1.6 Consolas, "Courier New", monospace; }
-  details { margin-top: 16px; }
   summary { cursor: pointer; color: var(--blue); padding: 8px 0; }
-  pre, code { font-family: Consolas, "Courier New", monospace; }
-  pre { max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wash); border-radius: 6px; padding: 18px; font-size: .8rem; }
-  .limits { background: var(--warning-bg); border: 1px solid var(--warning); border-radius: 8px; padding: 26px; }
-  .limits h2 { color: var(--warning); }
-  .limits ul { padding-left: 22px; margin-bottom: 0; }
-  .limits li { margin-block: 10px; }
-  footer { border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: .88rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); }
+  td:last-child { color: var(--muted); }
+  pre, code { font-family: Consolas, "Courier New", monospace; font-size: .88rem; }
+  pre { max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wash); border-radius: 6px; padding: 18px; }
+  .limits li { margin-block: 10px; max-width: 72ch; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
   @media (max-width: 650px) {
-    .pipeline { grid-template-columns: 1fr; }
-    .pipeline li { padding: 18px; }
+    main { padding-top: 14px; } section { margin-block: 42px; }
+    .lead { font-size: 1.03rem; }
+    .gate li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+    .change { grid-column: 1 / -1; }
+    .decision { text-align: right; }
     .bar-line { grid-template-columns: 50px minmax(0, 1fr); } .bar-line .value { grid-column: 2; }
-    .draft, .results, .limits { padding: 18px; }
-    dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 12px; }
-    main { padding-top: 18px; } section { margin-block: 32px; }
+    dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; }
+    th, td { padding-right: 10px; }
   }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="eyebrow">evals-from-logs / public evidence notebook</div>
-    <h1>Can a parrot pass your tests?</h1>
-    <p class="lead">This tool turns chat logs into draft tests. In its first version, a reply that only repeated the prompt passed half of them. Drafts now have to tell an answer from a non-answer, or they wait for a person. This run made <strong>$tests drafts from $records public conversations: $counted count and $held are held back</strong> ($held_traffic of the traffic).</p>
-    <span class="status">No human rubric grading has happened</span>
-    <nav aria-label="Evidence sections"><a href="#results">Results</a><a href="#drafts">Example drafts</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav>
+    <h1>Did your model get better, or just different?</h1>
+    <p class="lead">evals-from-logs turns chat logs into tests, runs a model on them, and compares two runs test by test. It blocks a change when more tests broke than chance explains. These are real local models on 60 tests drafted from public conversations.</p>
+    <ol class="gate" aria-label="Four changes and what the gate decided">$models</ol>
+    <p class="note key"><span><i class="broke"></i>a test that passed before and fails now</span><span><i class="fixed"></i>a test that failed before and passes now</span></p>
   </header>
-  <section id="results" aria-labelledby="results-title">
-    <h2 id="results-title">Replies with a known right verdict</h2>
-    <p>Each test was given four replies. Three should fail and one should pass. The human answers are second replies from the same public dataset, and the drafting step never saw them.</p>
-    <div class="results">$controls$results</div>
-    <p class="signal"><strong>Dropping weak tests is not the whole gain.</strong> On the same $counted tests, the old drafts passed $same_echo of repeated prompts and $same_right of the right-topic answers. The repeated-prompt zero is partly by construction, because a draft that passes a repeated prompt is held back. The two human rows are the fairer check.</p>
-    <p><strong>What is still wrong:</strong> $wrong_fail of the right-topic human answers fail. A failed draft test is a reason to look, not proof of a bad answer.</p>
-    <p class="meta">$model_note</p>
-    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/WEAK_TESTS.md">How weak tests are found and fixed</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/echo.json">Repeated-prompt replies and verdicts</a>$model_link · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured rebuild</a></p>
+  <section aria-labelledby="meaning-title">
+    <h2 id="meaning-title">What the gate caught, and what it overstated</h2>
+    <p><strong>Luck is not a regression.</strong> In the last row nothing changed, but random sampling moved 10 verdicts and the pass rate fell 3.3 points. A gate that compares two pass rates would have blocked it. This one did not.</p>
+    <p><strong>The smaller model did worse, and a blind read agrees.</strong> An AI agent read 20 random pairs of replies without the model names. It preferred gemma2:2b in 12, qwen3:0.6b in 2, and called 6 a tie.</p>
+    <p><strong>"Worse" means worse on these tests.</strong> Of 15 failed one-sentence replies it read, 7 were bad. The other 8 were fine, such as "A carbon atom has 6 protons". The tests look for words that a longer reply would use, so they overstate how much the short answers hurt.</p>
+    <p><strong>Single verdicts are weaker than the total.</strong> In the 20 pairs, 7 of the 18 bad replies had passed their test. The agent built this tool, so its reading is not independent and is not a human review.</p>
+    <p><a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/MODEL_COMPARISON.md">Full results and the AI review of the replies</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/MODEL_COMPARISON_PLAN.md">Predictions written before the runs</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/GATE.md">The blocking rule and what it misses</a></p>
+  </section>
+  <section id="tests" aria-labelledby="tests-title">
+    <h2 id="tests-title">Are the tests any good?</h2>
+    <p>In the first version, a reply that only repeated the question passed half of them. Now a draft has to tell an answer from a non-answer, or it waits for a person. Of $tests drafts from $records public conversations, $counted count and $held are held back ($held_traffic of the traffic). Replies that should fail, and one that should pass, show the difference:</p>
+    $controls
+    <p>Dropping weak tests is not the whole gain. On the same $counted tests, the old drafts passed $same_echo of repeated prompts and $same_right of right-topic human answers. The zero for repeated prompts is partly by construction, because a draft that passes one is held back. The two human rows are the fairer check.</p>
+    <p><strong>Still wrong:</strong> $wrong_fail of right-topic human answers fail, so a pass rate here is not accuracy. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/WEAK_TESTS.md">How weak tests are found and fixed</a></p>
   </section>
   <section id="drafts" aria-labelledby="drafts-title">
-    <h2 id="drafts-title">Read the thing being measured</h2>
-    <p>These are the first draft that counts, the first held-back draft and the first refusal draft in suite order, where present. They were not picked by outcome. Expand a rubric to see its evidence and forbidden patterns.</p>
+    <h2 id="drafts-title">Two of the drafts</h2>
+    <p>The first draft that counts and the first held back, in suite order. They were not picked by outcome. No draft in this suite asks for a refusal.</p>
     $examples
-    <p>A person can record accept, edit or reject decisions with <code>review</code>; agents use that same command with <code>--json</code>. Accepting or editing a held-back draft makes it count. Rejected tests are skipped. This suite has not been reviewed.</p>
   </section>
   <section id="pipeline" aria-labelledby="pipeline-title">
-    <h2 id="pipeline-title">Seven stages, inspectable output</h2>
-    <ol class="pipeline">$stages</ol>
-    <p class="caption"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/mine.json">Mining counts</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clustering candidates</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a></p>
-  </section>
-  <section aria-labelledby="source-title">
-    <h2 id="source-title">What went in</h2>
-    <p>OpenAssistant / oasst1: English, human-written root prompts with one direct human-written reply each. This is crowdsourced conversation data, not production usage.</p>
-    <p>Choose $records distinct prompt texts from $eligible eligible texts by seeded SHA256 ordering (seed <code>$seed</code>); choose one reply by a separate seeded hash. Selection uses neither source order nor answer ratings. Upstream Windows paths replaced before mining: $redactions; membership stayed fixed.</p>
-    <p class="meta">Apache-2.0 · pinned revision <code>$revision</code><br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule, source hashes and root ids</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Upstream attribution</a></p>
+    <h2 id="pipeline-title">From logs to tests</h2>
+    <table>$stages</table>
+    <p class="note"><a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/03_clusters.json">Clusters</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/reports/public/06_suite.json">Full draft suite</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/TRANSCRIPT.txt">Captured rebuild</a></p>
   </section>
   <section id="limits" class="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">What this does not show</h2>
     <ul>
-      <li><strong>No human grading.</strong> Every rubric is still a draft. Consensus in logged replies can repeat a shared wrong answer.</li>
-      <li><strong>No real-usage coverage score.</strong> There are no intent labels here, no production traffic and no measured clustering accuracy.</li>
-      <li><strong>No truth judge.</strong> A wrong response can contain the right words. A correct response can miss them.</li>
-      <li><strong>No privacy guarantee.</strong> Pattern scrubbing misses names and unfamiliar formats. Inspect artifacts before sharing.</li>
-      <li><strong>Open questions.</strong> Input from private logs and human review of the rubrics are still open.</li>
+      <li><strong>No person has reviewed the tests.</strong> Every rubric is a draft. If most logged replies share a wrong answer, so will the test.</li>
+      <li><strong>The tests look for words, not truth.</strong> A wrong reply can contain the right words. A right reply can miss them.</li>
+      <li><strong>No production traffic.</strong> The data is crowdsourced conversation, with no intent labels, so coverage is not scored.</li>
+      <li><strong>Pattern scrubbing misses names.</strong> Read the output before you share it.</li>
     </ul>
   </section>
   <section aria-labelledby="reproduce-title">
-    <h2 id="reproduce-title">Rebuild it</h2>
-    <p>Written by an AI agent under the repository owner's direction. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Decisions, mistakes and reviewer findings</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Checks, failures and what was not verified</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/DEMO_SCRIPT.md">60-second walkthrough</a></p>
-    <pre># The table above, from committed files:
+    <h2 id="reproduce-title">Check it yourself</h2>
+    <pre># The comparison above, from the committed replies. No model needed:
+python -m scripts.compare_models
+# The four known replies:
 python -m scripts.public_controls
 # Mine the sample again and rebuild this page:
-python -m scripts.build_public_demo
-# Download the pinned source again:
-python -m scripts.fetch_public
-# Score an installed local model (optional):
-python -m scripts.run_public_model</pre>
-    <p class="caption">The page is static and uses no scripts, remote fonts or dependencies. Rebuilding checks the stored model run against the suite digest; it does not silently rerun the model.</p>
-    <details><summary>Artifact fingerprints</summary><p class="meta">Sample SHA256: $sample_hash<br>Suite SHA256: $suite_hash</p></details>
+python -m scripts.build_public_demo</pre>
+    <p>The data is OpenAssistant oasst1: English prompts and one direct reply each, all written by people. $records distinct prompts were picked from $eligible by seeded hash (seed $seed), without looking at order or ratings. $redactions Windows paths were replaced before mining.</p>
+    <p>An AI agent wrote this under the repository owner's direction. <a href="https://github.com/Zacharon/evals-from-logs/blob/main/DIRECTION.md">Decisions and mistakes</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/VERIFICATION.md">Dated check record</a></p>
+    <details><summary>Fingerprints and source</summary><p class="note">Dataset revision: $revision<br>Sample SHA256: $sample_hash<br>Suite SHA256: $suite_hash<br><a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/provenance.json">Selection rule and source hashes</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/LICENSE">Dataset license</a> · <a href="https://github.com/Zacharon/evals-from-logs/blob/main/data/public/SOURCE_README.md">Attribution</a></p></details>
   </section>
 </main>
-<footer>Public data: OpenAssistant contributors, Apache-2.0. Pipeline code: MIT. The synthetic experiment remains separate in the <a href="https://github.com/Zacharon/evals-from-logs/blob/main/README.md">repository README</a>.</footer>
+<footer>Public data: OpenAssistant contributors, Apache-2.0. Code: MIT. The generated test data is reported separately in <a href="https://github.com/Zacharon/evals-from-logs/blob/main/docs/SYNTHETIC_RESULTS.md">SYNTHETIC results</a>.</footer>
 </body>
 </html>

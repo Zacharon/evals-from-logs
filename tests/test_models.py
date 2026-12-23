@@ -1,12 +1,15 @@
 """The Model adapter, including the LLM slot against a local stub server."""
 
+import http.client
 import json
 import threading
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from evals_from_logs.errors import ModelError
+from evals_from_logs.errors import ModelError, TransientModelError
 from evals_from_logs.llm_drafter import make_llm_drafter
 from evals_from_logs.models import LLMModel, MockBad, MockEcho, MockGood, get_model
 from evals_from_logs.rubrics import DEFAULT_FORBIDDEN, DRAFT_STATUS
@@ -16,6 +19,7 @@ from evals_from_logs.suite import run_suite
 class Stub(BaseHTTPRequestHandler):
     reply = {"choices": [{"message": {"content": "stub says hi"}}]}
     status = 200
+    reason = None  # None sends the standard phrase
     seen: list = []
 
     def do_POST(self):
@@ -26,7 +30,7 @@ class Stub(BaseHTTPRequestHandler):
             "body": json.loads(self.rfile.read(length)),
         })
         body = json.dumps(Stub.reply).encode()
-        self.send_response(Stub.status)
+        self.send_response(Stub.status, Stub.reason)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -40,6 +44,7 @@ class Stub(BaseHTTPRequestHandler):
 def stub_url():
     Stub.seen = []
     Stub.status = 200
+    Stub.reason = None
     Stub.reply = {"choices": [{"message": {"content": "stub says hi"}}]}
     server = HTTPServer(("127.0.0.1", 0), Stub)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -92,6 +97,15 @@ def test_llm_http_error_is_a_model_error(stub_url):
         LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
 
 
+@pytest.mark.parametrize("status,said", [(401, "HTTP 401 (Unauthorized)"), (599, "HTTP 599")])
+def test_the_server_cannot_put_its_own_words_in_a_stored_error(stub_url, status, said):
+    """The reason text comes from the server and can name a private host. The code says enough."""
+    Stub.status, Stub.reason = status, "refused at MODEL.example.test"
+    with pytest.raises(ModelError) as caught:
+        LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
+    assert str(caught.value) == f"LLM endpoint returned {said}"
+
+
 def test_llm_malformed_reply_is_a_model_error(stub_url):
     Stub.reply = {"nope": 1}
     with pytest.raises(ModelError, match="no choices"):
@@ -101,6 +115,53 @@ def test_llm_malformed_reply_is_a_model_error(stub_url):
 def test_llm_unreachable_is_a_model_error():
     with pytest.raises(ModelError, match="could not reach"):
         LLMModel(base_url="http://127.0.0.1:9/v1", model="m", api_key="", timeout=1).complete("x")
+
+
+def test_a_transport_error_does_not_name_the_server():
+    """Error rows are stored in the run file, and settings leave the address out on purpose."""
+    with pytest.raises(ModelError, match="LLM_BASE_URL") as caught:
+        LLMModel(base_url="http://private-box.invalid:9/team/v1", model="m", api_key="", timeout=1).complete("x")
+    assert "private-box" not in str(caught.value) and "team" not in str(caught.value)
+
+
+def test_the_server_name_is_masked_in_any_letter_case(monkeypatch):
+    def refuse(request, timeout):
+        raise urllib.error.URLError("cannot resolve PRIVATE-box.Invalid")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    with pytest.raises(ModelError, match="cannot resolve <host>"):
+        LLMModel(base_url="http://PRIVATE-box.Invalid:9/v1", model="m", api_key="").complete("x")
+
+
+@pytest.mark.parametrize("url", ["http://[::1]:11434/v1", "http://localhost/proxy/@team/v1"])
+def test_an_ordinary_but_unusual_address_is_accepted(url):
+    assert LLMModel(base_url=url, model="m", api_key="").base_url == url
+
+
+@pytest.mark.parametrize("url", [
+    "http://user:hunter2@localhost/v1", "http://localhost/v1?key=hunter2", "localhost:11434/v1",
+    "ftp://localhost/v1", "http:///v1", "http://localhost:hunter2/v1",
+    "http://localhost/v1?", "http://localhost/v1#",
+])
+def test_an_address_with_a_secret_or_no_host_is_refused_without_repeating_it(url):
+    with pytest.raises(ModelError) as caught:
+        LLMModel(base_url=url, model="m", api_key="")
+    assert "LLM_BASE_URL" in str(caught.value) and "hunter2" not in str(caught.value)
+
+
+def test_a_reply_cut_off_in_transit_may_be_asked_again(stub_url, monkeypatch):
+    def cut_off(self, size=None):
+        raise http.client.IncompleteRead(b"{", 40)
+
+    monkeypatch.setattr(http.client.HTTPResponse, "read", cut_off)
+    with pytest.raises(TransientModelError, match="cut off"):
+        LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
+
+
+def test_a_json_reply_that_is_not_an_object_is_a_model_error(stub_url):
+    Stub.reply = ["not", "an", "object"]
+    with pytest.raises(ModelError, match="did not return a JSON object"):
+        LLMModel(base_url=stub_url, model="m", api_key="").complete("x")
 
 
 def test_model_errors_are_counted_not_raised():
@@ -113,7 +174,7 @@ def test_model_errors_are_counted_not_raised():
     suite = {"schema_version": 1, "tests": [{"id": "a", "prompt": "p", "rubric": {"required_behaviour": "answer"}}]}
     result = run_suite(suite, Broken())
     assert result["errors"] == 1 and result["passed"] == 0
-    assert result["failed_checks"] == {"model_error": 1}
+    assert result["failed_checks"] == {} and result["pass_rate"] is None  # nothing was graded
 
 
 def test_unknown_model_is_a_clear_error():

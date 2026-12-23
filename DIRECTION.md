@@ -273,3 +273,17 @@ An AI agent (Claude) made this change at the owner's request. It is not human gr
 **What it cost.** Held-back tests are gaps in coverage, and on the synthetic logs the count of intents covered falls. Both tables report it. About a quarter of good human answers still fail.
 
 **Record keeping.** The 2026-11-11 model attempt never produced a score and belonged to the old suite, so it moved to `reports/public/before/` with that suite. The public-number paragraph in the 2026-11-11 section above used to be rewritten by every rebuild. It is now left as the dated record it is, and only the README is rewritten.
+
+## Comparing two runs, and the first real model scores, 2026-12-22
+
+An AI agent (Claude) did this at the owner's request. The owner asked for the comparison, the recorded time and tokens, the real runs, the CI demonstration and the shorter README. The choices below are the agent's. Nothing here is a human review.
+
+**What was wrong.** `gate` compared one pass rate with another. It could not see 5 tests break while 5 others were fixed, say whether a drop was noise, or notice that a rubric had been edited to be easier. The 2026-11-20 note above lists that last gap; it is now closed. No real model had ever been scored on the public tests.
+
+**What changed.** `gate` pairs the runs test by test and refuses runs made with different tests or a different grader. `run` records time, tokens, settings and the model digest, continues after an interruption, and counts a missing reply as an error. `docs/GATE.md` gives the rule and what it misses.
+
+**What was removed.** `scripts/run_public_model.py`. `run` now does its job for any Ollama model.
+
+**What the real runs showed.** `docs/MODEL_COMPARISON.md` has the numbers, next to predictions committed before the runs. The gate separated two models that are far apart. It also blocked a change to one-sentence answers partly because the tests expect the words of a longer reply. That is a weakness of the tests, and it is still open.
+
+**What went wrong on the way.** The full 137 tests would have taken too long on this machine, so the runs use a fixed sample of 60. The first attempt at those got no replies because the local model server had hung. The first real comparison with a very small p-value printed "p = 0.0". It now says "under 0.0001", with a test.

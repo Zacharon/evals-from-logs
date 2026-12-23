@@ -1,5 +1,5 @@
 """Repo hygiene: sibling logs are clean, committed files name nothing private, real
-logs stay out of git, and the README's numbers are the ones the demo wrote."""
+logs stay out of git, and the published numbers are the ones the demo wrote."""
 
 import json
 import re
@@ -10,7 +10,7 @@ import pytest
 
 from evals_from_logs.logs import load_logs
 from evals_from_logs.pii import find_pii
-from evals_from_logs.reporting import README_END, README_START, readme_block
+from evals_from_logs.reporting import NUMBERS_END, NUMBERS_START, numbers_block
 from evals_from_logs.suite import load_suite
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +46,8 @@ def test_committed_files_name_nothing_private():
         text = path.read_text(encoding="utf-8", errors="ignore")
         if path == ROOT / "data/public/oasst1_other_replies.jsonl":
             text = text.replace("Obsi" + "dian can spawn as loot", "", 1)  # the game block, in a public reply
+        if path == ROOT / "reports/public/models/gemma2-2b.json":
+            text = text.replace("Obsi" + "dian", "", 2)  # the same game block, in the model's reply to c068-t1
         for word in PRIVATE:
             assert word not in text, f"{word!r} in {path.name}"
 
@@ -71,11 +73,11 @@ def test_readme_first_screen_says_synthetic_in_bold():
     assert "AI agent" in first_screen
 
 
-def test_readme_numbers_match_the_committed_summary():
+def test_synthetic_numbers_match_the_committed_summary():
     summary = json.loads((ROOT / "reports" / "summary.json").read_text(encoding="utf-8"))
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    block = text.split(README_START)[1].split(README_END)[0].strip()
-    assert block == readme_block(summary)
+    text = (ROOT / "docs" / "SYNTHETIC_RESULTS.md").read_text(encoding="utf-8")
+    block = text.split(NUMBERS_START)[1].split(NUMBERS_END)[0].strip()
+    assert block == numbers_block(summary)
 
 
 def test_baseline_suite_is_valid_and_unmined():

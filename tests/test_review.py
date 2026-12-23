@@ -177,7 +177,7 @@ def test_rejected_tests_are_not_sent_to_model(suite_path, tmp_path, capsys, monk
             prompts.append(prompt)
             return "Fixture answer"
 
-    monkeypatch.setattr(cli, "get_model", lambda name: RecordingModel())
+    monkeypatch.setattr(cli, "get_model", lambda name, **settings: RecordingModel())
     out = tmp_path / "run.json"
     assert main(["run", "--suite", str(suite_path), "--model", "mock-echo", "--out", str(out), "--json"]) == 0
     run = json.loads(capsys.readouterr().out)
@@ -202,7 +202,7 @@ def test_all_rejected_tests_refuse_run_without_creating_output(suite_path, tmp_p
         def complete(self, prompt):
             pytest.fail("all rejected tests must skip model calls")
 
-    monkeypatch.setattr(cli, "get_model", lambda name: UnexpectedModel())
+    monkeypatch.setattr(cli, "get_model", lambda name, **settings: UnexpectedModel())
     out = tmp_path / "run.json"
     assert main(["run", "--suite", str(suite_path), "--model", "mock-echo", "--out", str(out)]) == 1
     assert "no runnable tests remain" in capsys.readouterr().err

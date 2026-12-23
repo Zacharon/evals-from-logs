@@ -23,7 +23,7 @@ from sklearn.preprocessing import normalize as l2_normalize
 from .text import PLACEHOLDER, STOPWORDS
 
 RESPONSE_WEIGHT = 0.5
-_TOKEN_PATTERN = r"(?u)\b[a-z0-9']{2,}\b"
+_WORD_PATTERN = r"(?u)\b[a-z0-9']{2,}\b"
 
 
 def clean_for_vectors(text: str) -> str:
@@ -37,7 +37,7 @@ class PromptVectorizer:
         self._parts = [
             TfidfVectorizer(
                 lowercase=True, ngram_range=(1, 2), sublinear_tf=True,
-                stop_words=sorted(STOPWORDS), token_pattern=_TOKEN_PATTERN,
+                stop_words=sorted(STOPWORDS), token_pattern=_WORD_PATTERN,
             ),
             TfidfVectorizer(lowercase=True, analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True),
         ]
@@ -78,7 +78,7 @@ def response_distances(response_pools: list[str]) -> np.ndarray | None:
     """Word TF-IDF cosine distance over pooled responses. None if there is no vocabulary."""
     try:
         vectors = TfidfVectorizer(
-            lowercase=True, stop_words=sorted(STOPWORDS), token_pattern=_TOKEN_PATTERN, sublinear_tf=True,
+            lowercase=True, stop_words=sorted(STOPWORDS), token_pattern=_WORD_PATTERN, sublinear_tf=True,
         ).fit_transform([clean_for_vectors(p) for p in response_pools])
     except ValueError:
         return None
@@ -132,7 +132,7 @@ def cluster(scrubbed: dict, dedupe_artifact: dict, response_weight: float = RESP
     k, table = choose_k(distances)
     labels = labels_for_k(distances, k)
     clusters: dict[int, list[dict]] = {}
-    for label, group in zip(labels.tolist(), groups):
+    for label, group in zip(labels.tolist(), groups, strict=True):
         clusters.setdefault(label, []).append(group)
     total = sum(len(g["member_ids"]) for g in groups)
     out = []
