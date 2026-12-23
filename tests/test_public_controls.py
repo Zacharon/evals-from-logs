@@ -35,8 +35,9 @@ def test_new_drafts_beat_the_old_drafts_of_the_same_tests(result):
     """Dropping tests alone must not explain the gain, in either direction."""
     old, new = result["before_same_tests"], result["after"]
     assert old["counted"] == new["counted"]
-    for control in ("repeats_prompt", "stock_reply", "other_topic"):
+    for control in ("repeats_prompt", "stock_reply", "offtopic_reply", "other_topic"):
         assert new[control]["rate"] < old[control]["rate"]
+    assert old["refusal"]["rate"] == new["refusal"]["rate"] == 0  # the grader catches it, whatever the draft
     assert new["same_prompt"]["rate"] > old["same_prompt"]["rate"]
 
 

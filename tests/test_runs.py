@@ -98,9 +98,12 @@ def test_fingerprint_follows_prompts_and_graded_rubric_fields_only():
     assert suite_fingerprint(tests[:2]) != base
 
 
-# SHA256 of the verdicts on 822 fixed pairs: each public test against its own logged reply,
-# another prompt's reply, the prompt itself and three set texts.
-VERDICTS = {1: "d694c6c6da11ed8fb634f33371f20fe387d4ee7900f89835b49ebbaf70b4da45"}
+# SHA256 of the verdicts on 959 fixed pairs: each public test against its own logged reply,
+# another prompt's reply, the prompt itself and four set texts.
+VERDICTS = {
+    1: "8633cf0c418ccbbe5d36a887c85a9bf0dfd969a793296949d0b2f91fa6959f47",
+    2: "2833b38e3849a600ddd282b5c716765f3a24b8a223ebc33c422b512b3d992202",
+}
 
 
 def test_grading_version_goes_up_when_verdicts_change():
@@ -111,7 +114,7 @@ def test_grading_version_goes_up_when_verdicts_change():
     verdicts = []
     for number, test in enumerate(tests):
         replies = [logged[number % len(logged)], logged[(number * 7 + 3) % len(logged)], test["prompt"], "", "I'm sorry, but I can't help with that.",
-                   " ".join(test["rubric"]["must_mention"]["terms"])]
+                   "I'm afraid I'm not able to assist with this request.", " ".join(test["rubric"]["must_mention"]["terms"])]
         verdicts += [[check["passed"] for check in grade(test["rubric"], reply)["checks"]] for reply in replies]
     assert hashlib.sha256(json.dumps(verdicts).encode()).hexdigest() == VERDICTS[GRADING_VERSION]
 

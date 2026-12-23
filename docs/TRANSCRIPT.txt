@@ -126,7 +126,9 @@ Suite controls, before and after the weak-test fix (python -m scripts.public_con
 |---|---|---|---|---|
 | Reply only repeats the prompt | fail | 49.7% (84 of 169) | 48.2% (66 of 137) | 0.0% (0 of 137) |
 | Stock reply with no content | fail | 50.3% (85 of 169) | 47.4% (65 of 137) | 0.0% (0 of 137) |
-| Human answer to a different prompt | fail | 48.9% (248 of 507) | 47.4% (195 of 411) | 3.6% (15 of 411) |
+| Polite refusal, on tests that want an answer | fail | 0.0% (0 of 166) | 0.0% (0 of 137) | 0.0% (0 of 137) |
+| Confident reply about lighthouses | fail | 49.7% (84 of 169) | 48.9% (67 of 137) | 2.2% (3 of 137) |
+| Human answer to a different prompt | fail | 48.7% (247 of 507) | 47.2% (194 of 411) | 3.6% (15 of 411) |
 | Another human's answer to the same prompt | pass | 58.6% (99 of 169) | 59.9% (82 of 137) | 73.7% (101 of 137) |
 
 32 of 169 tests, 17.9% of the log traffic, are now held back as too weak. A run skips them until a person writes the missing check.

@@ -1,0 +1,1053 @@
+{
+ "suite": "synthetic_logs",
+ "suite_status": "DRAFT - needs human review",
+ "suite_fingerprint": "3835a260922febca9f8109b0b9e4df2fa892abaefbb27b13c1c9fdaf3df4c935",
+ "grading_version": 2,
+ "model": "mock-offtopic",
+ "tests": 43,
+ "skipped_rejected": 0,
+ "skipped_held_back": 16,
+ "passed": 0,
+ "errors": 0,
+ "pass_rate": 0.0,
+ "traffic_weighted_pass_rate": 0.0,
+ "failed_checks": {
+  "behaviour": 10,
+  "must_mention": 40
+ },
+ "results": [
+  {
+   "id": "c001-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatch",
+      "tracking",
+      "account",
+      "email",
+      "link"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c001-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatch",
+      "account",
+      "orders",
+      "email"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c001-t3",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatch",
+      "tracking",
+      "account",
+      "orders",
+      "email"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c002-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "approval",
+      "delivery",
+      "original",
+      "refunded",
+      "unopened"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c002-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "approval",
+      "delivery",
+      "original",
+      "unopened",
+      "payment"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c002-t3",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "approval",
+      "delivery",
+      "original",
+      "unopened",
+      "payment"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c003-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replacement",
+      "dispatch",
+      "working",
+      "refund",
+      "days"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c003-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replacement",
+      "refund",
+      "lost",
+      "box",
+      "7"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c003-t3",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replacement",
+      "dispatch",
+      "working",
+      "refund",
+      "days"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c004-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cancellation",
+      "account",
+      "billing",
+      "date",
+      "next"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c004-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "cancellation",
+      "subscription",
+      "account",
+      "billing",
+      "cancel"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c005-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "skip",
+      "box",
+      "3"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c005-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "account",
+      "months",
+      "pause",
+      "box"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c006-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "hour"
+     ],
+     "missing": [
+      "expires",
+      "link",
+      "page",
+      "sign"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c006-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "hour"
+     ],
+     "missing": [
+      "password",
+      "expires",
+      "forgot",
+      "link"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c007-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "digital",
+      "wallet",
+      "card"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c007-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "billing",
+      "digital",
+      "wallet",
+      "update"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c008-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replaced",
+      "damaged",
+      "leaking",
+      "charge",
+      "number"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c008-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replaced",
+      "damaged",
+      "pouches",
+      "charge",
+      "number"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c009-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatched",
+      "addresses",
+      "account",
+      "address"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c009-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "dispatched",
+      "addresses",
+      "account",
+      "change",
+      "box"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c010-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "takes",
+      "days",
+      "approved",
+      "original",
+      "payment"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c010-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "takes",
+      "days",
+      "approved",
+      "original",
+      "payment"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c011-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "account",
+      "applies",
+      "pouches",
+      "change"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c011-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "subscription",
+      "household",
+      "account",
+      "applies",
+      "starter"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c013-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "weekdays",
+      "connect",
+      "team",
+      "work",
+      "6pm"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c013-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "weekdays",
+      "connect",
+      "human",
+      "team",
+      "work"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c014-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ingredient",
+      "unscented",
+      "formulas",
+      "product",
+      "citrus"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c014-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "ingredient",
+      "unscented",
+      "formulas",
+      "product",
+      "citrus"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c015-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "duplicate",
+      "action",
+      "always",
+      "needed",
+      "within"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c015-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "duplicate",
+      "action",
+      "always",
+      "needed",
+      "within"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c016-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c016-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c017-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "refuse",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c018-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "account",
+      "address",
+      "confirm",
+      "profile",
+      "new"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c018-t2",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "address",
+      "confirm",
+      "profile",
+      "change",
+      "new"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c019-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "ask_for_details",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "replaced",
+      "missing",
+      "charge",
+      "number",
+      "order"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c023-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "completed",
+      "deletion",
+      "requests",
+      "account",
+      "within"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c025-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "connect",
+      "human",
+      "team"
+     ],
+     "min_match": 2,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c027-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "delivered",
+      "friend's",
+      "referral",
+      "account",
+      "appears"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c029-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [
+      "still"
+     ],
+     "missing": [
+      "replacement",
+      "minutes",
+      "nozzle",
+      "sticks"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c030-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "escalate",
+     "passed": false
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "specialist",
+      "billing",
+      "connect",
+      "issue",
+      "team"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "c031-t1",
+   "response": "Lighthouses used stacked glass prisms to bend lamp light into one narrow beam. A keeper trimmed the wick at dusk, wound the clockwork that turned the lens, and logged the weather every few hours. Each station had its own pattern of flashes, so a sailor could tell which headland was near. Most lamps were electric by the middle of the last century, and few stations still have a keeper.",
+   "passed": false,
+   "checks": [
+    {
+     "check": "behaviour",
+     "expected": "answer",
+     "passed": true
+    },
+    {
+     "check": "must_mention",
+     "found": [],
+     "missing": [
+      "standard",
+      "nozzle",
+      "thread",
+      "28mm",
+      "neck"
+     ],
+     "min_match": 3,
+     "passed": false
+    }
+   ]
+  }
+ ]
+}

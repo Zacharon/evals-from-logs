@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .errors import EvalsError, InputError
-from .models import Model
+from .models import REFUSAL_REPLY, Model
 from .rubrics import (
     ANY_BEHAVIOUR,
     DRAFT_STATUS,
@@ -44,6 +44,8 @@ def weak_test_reasons(test: dict, other_replies: list[str]) -> list[str]:
         reasons.append("passes when the reply only repeats the prompt")
     if grade(rubric, STOCK_REPLY)["passed"]:
         reasons.append("passes a stock reply with no content")
+    if rubric["required_behaviour"] != "refuse" and grade(rubric, REFUSAL_REPLY)["passed"]:
+        reasons.append("passes a polite refusal")
     # One refusal can rightly look like another, so refusals skip this check.
     if other_replies and rubric["required_behaviour"] != "refuse":
         share = sum(grade(rubric, reply)["passed"] for reply in other_replies) / len(other_replies)

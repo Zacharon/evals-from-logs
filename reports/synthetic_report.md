@@ -104,6 +104,8 @@ Suite mined from about 70% of records, tested on the rest, over 10 splits. Split
 | mock-good | 81.4% | 90.6% | 96.0% |
 | mock-bad | 0.0% | 0.0% | 4.0% |
 | mock-echo | 0.0% | 0.0% | 4.0% |
+| mock-refuse | 7.0% | 4.6% | 12.0% |
+| mock-offtopic | 0.0% | 0.0% | 0.0% |
 
 Held back as too weak, and not in the mined pass rates: 16 of 59 tests, standing for 14.2% of the log traffic. A draft that passes a reply which only repeats the prompt is always held back, so a mock-echo rate of zero is partly by construction. Read it with the held-back count.
 

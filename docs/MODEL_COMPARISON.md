@@ -130,6 +130,7 @@ Nine of these 15 passed before the change. Of those nine, 5 are real losses and 
 - **60 tests, not 137.** The first gemma2:2b run on all 137 was on course for about 73 minutes. The plan's limit is 45, so it was stopped after 30 tests and every run uses the same fixed sample of 60. No verdict was read before that decision, and those replies are not used.
 - **One dead start.** The first try at 60 tests got no replies because the Ollama server had hung. The runs were moved to a freshly started server.
 - **Most long replies are cut off** at 256 tokens: 53 of 60 for gemma2:2b and 40 of 60 for qwen3:0.6b, against 3 of 60 when asked for one sentence. Both models had the same limit.
+- **Graded twice.** The refusal check was fixed after the runs, so the saved replies were graded again with grader version 2. No pass or fail changed.
 - **Times are rough.** Other work was running on the machine and another program held part of the graphics memory. The time for a failed attempt is not counted. Compare tokens, not seconds.
 
 | Run | Passed | Errors | Median time | 95th percentile | Tokens in | Tokens out | Cut off |

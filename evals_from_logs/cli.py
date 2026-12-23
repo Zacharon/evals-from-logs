@@ -14,7 +14,7 @@ from .errors import EvalsError, InputError
 from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
-from .models import LLMModel, get_model
+from .models import MOCKS, LLMModel, get_model
 from .pipeline import mine, refuse_reviewed_suite, write_artifacts
 from .reporting import render_gate, render_mine, render_report, render_review, render_run
 from .review import review
@@ -109,7 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run = commands.add_parser("run", help="run a suite on a model and grade it")
     p_run.add_argument("--suite", required=True, metavar="FILE")
     p_run.add_argument("--model", required=True,
-                       help="mock-good, mock-bad, mock-echo, llm (any chat-completions server), or ollama:NAME for an installed local model")
+                       help=f"{', '.join(MOCKS)}, llm (any chat-completions server), or ollama:NAME for an installed local model")
     p_run.add_argument("--out", help="also write the full result, with every raw reply, to this JSON file")
     p_run.add_argument("--resume", action="store_true", help="finish an interrupted run: ask only the tests with no reply yet")
     system = p_run.add_mutually_exclusive_group()

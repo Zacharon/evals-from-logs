@@ -12,7 +12,7 @@ import pytest
 from evals_from_logs.errors import ModelError, TransientModelError
 from evals_from_logs.llm_drafter import make_llm_drafter
 from evals_from_logs.models import LLMModel, MockBad, MockEcho, MockGood, get_model
-from evals_from_logs.rubrics import DEFAULT_FORBIDDEN, DRAFT_STATUS
+from evals_from_logs.rubrics import DEFAULT_FORBIDDEN, DRAFT_STATUS, classify_behaviour
 from evals_from_logs.suite import run_suite
 
 
@@ -193,6 +193,13 @@ def test_mock_good_never_reads_a_rubric():
     # Its only input is the prompt, so it cannot be tuned to a suite at run time.
     assert MockGood().complete("Can I get a refund?") == MockGood().complete("Can I get a refund?")
     assert not hasattr(MockGood, "rubric")
+
+
+def test_fixed_reply_controls_ignore_the_prompt():
+    for name in ("mock-refuse", "mock-offtopic"):
+        assert get_model(name).complete("a") == get_model(name).complete("something else")
+    assert classify_behaviour(get_model("mock-refuse").complete("a")) == "refuse"
+    assert classify_behaviour(get_model("mock-offtopic").complete("a")) == "answer"
 
 
 def test_mock_bad_and_echo():

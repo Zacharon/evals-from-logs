@@ -1765,6 +1765,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -1849,6 +1850,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2658,6 +2660,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2736,6 +2739,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -3462,6 +3466,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -3578,6 +3583,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -3644,6 +3650,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -3818,6 +3825,7 @@
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a polite refusal",
     "passes 100% of logged replies to other prompts"
    ]
   }

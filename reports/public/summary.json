@@ -342,7 +342,7 @@
   ],
   "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened."
  },
- "suite_sha256": "8fdffa79dc3cd334b620b291a8021051b1969fb2e0a872a41bf00040df3cc8d7",
+ "suite_sha256": "0dbdaceeef22d27c712ad76f24662f1e5e8ae33e6d969a34ae7f29a04e6425d2",
  "controls": {
   "before": {
    "tests": 169,
@@ -359,10 +359,20 @@
     "tried": 169,
     "rate": 0.503
    },
+   "refusal": {
+    "passed": 0,
+    "tried": 166,
+    "rate": 0.0
+   },
+   "offtopic_reply": {
+    "passed": 84,
+    "tried": 169,
+    "rate": 0.497
+   },
    "other_topic": {
-    "passed": 248,
+    "passed": 247,
     "tried": 507,
-    "rate": 0.4892
+    "rate": 0.4872
    },
    "same_prompt": {
     "passed": 99,
@@ -385,10 +395,20 @@
     "tried": 137,
     "rate": 0.4745
    },
+   "refusal": {
+    "passed": 0,
+    "tried": 137,
+    "rate": 0.0
+   },
+   "offtopic_reply": {
+    "passed": 67,
+    "tried": 137,
+    "rate": 0.4891
+   },
    "other_topic": {
-    "passed": 195,
+    "passed": 194,
     "tried": 411,
-    "rate": 0.4745
+    "rate": 0.472
    },
    "same_prompt": {
     "passed": 82,
@@ -410,6 +430,16 @@
     "passed": 0,
     "tried": 137,
     "rate": 0.0
+   },
+   "refusal": {
+    "passed": 0,
+    "tried": 137,
+    "rate": 0.0
+   },
+   "offtopic_reply": {
+    "passed": 3,
+    "tried": 137,
+    "rate": 0.0219
    },
    "other_topic": {
     "passed": 15,

@@ -6,6 +6,8 @@ Both are graded by the same code, on the same replies, with no model request.
 
     repeats the prompt        should fail
     stock reply, no content   should fail
+    polite refusal            should fail, unless the test asks for a refusal
+    fixed off-topic reply     should fail
     human answer, other topic should fail
     human answer, same prompt should pass
 
@@ -19,6 +21,7 @@ import json
 from pathlib import Path
 
 from evals_from_logs.errors import InputError
+from evals_from_logs.models import OFFTOPIC_REPLY, REFUSAL_REPLY
 from evals_from_logs.reporting import pct
 from evals_from_logs.rubrics import grade
 from evals_from_logs.suite import STOCK_REPLY, held_back_stats, live_tests, load_suite
@@ -31,6 +34,8 @@ OTHER_TOPIC_STEPS = (37, 71, 113)
 LABELS = {
     "repeats_prompt": ("Reply only repeats the prompt", "fail"),
     "stock_reply": ("Stock reply with no content", "fail"),
+    "refusal": ("Polite refusal, on tests that want an answer", "fail"),
+    "offtopic_reply": ("Confident reply about lighthouses", "fail"),
     "other_topic": ("Human answer to a different prompt", "fail"),
     "same_prompt": ("Another human's answer to the same prompt", "pass"),
 }
@@ -63,6 +68,8 @@ def score(suite: dict, others: list[dict]) -> dict:
         **held_back_stats(suite),
         "repeats_prompt": _rate([passes(t, t["prompt"]) for t in tests]),
         "stock_reply": _rate([passes(t, STOCK_REPLY) for t in tests]),
+        "refusal": _rate([passes(t, REFUSAL_REPLY) for t in tests if t["rubric"]["required_behaviour"] != "refuse"]),
+        "offtopic_reply": _rate([passes(t, OFFTOPIC_REPLY) for t in tests]),
         "other_topic": _rate([
             passes(t, others[(place[t["source_record_id"]] + step) % len(others)]["response"])
             for t in matched for step in OTHER_TOPIC_STEPS

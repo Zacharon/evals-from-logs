@@ -6,6 +6,7 @@ import pytest
 
 from evals_from_logs.errors import InputError
 from evals_from_logs.logs import LogRecord
+from evals_from_logs.models import OFFTOPIC_REPLY, REFUSAL_REPLY
 from evals_from_logs.pipeline import mine
 from evals_from_logs.rubrics import grade
 from evals_from_logs.suite import STOCK_REPLY, live_tests, run_suite, weak_test_reasons
@@ -41,10 +42,23 @@ def by_prompt(suite, prompt):
     return next(t for t in suite["tests"] if t["prompt"] == prompt)
 
 
-def test_echo_and_stock_replies_pass_no_live_test(suite):
+def test_echo_stock_and_refusal_replies_pass_no_live_test(suite):
     assert live_tests(suite)
     assert run_suite(suite, Fixed(None))["passed"] == 0
     assert run_suite(suite, Fixed(STOCK_REPLY))["passed"] == 0
+    assert run_suite(suite, Fixed(REFUSAL_REPLY))["passed"] == 0
+
+
+def test_a_long_off_topic_reply_passes_no_live_test_here(suite):
+    """Nothing in this small log is about lighthouses, so no draft should accept it."""
+    assert run_suite(suite, Fixed(OFFTOPIC_REPLY))["passed"] == 0
+
+
+@pytest.mark.parametrize("behaviour,weak", [("any", True), ("ask_for_details", False), ("answer", False), ("refuse", False)])
+def test_a_draft_that_accepts_a_refusal_is_weak_unless_it_asks_for_one(behaviour, weak):
+    test = {"prompt": "How do glaciers carve valleys?", "rubric": {
+        "required_behaviour": behaviour, "forbidden_patterns": [], "must_mention": {"terms": [], "min_match": 0}}}
+    assert ("passes a polite refusal" in weak_test_reasons(test, [])) is weak
 
 
 def test_a_different_right_answer_still_passes_and_an_off_topic_one_fails(suite):

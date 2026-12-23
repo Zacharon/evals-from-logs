@@ -31,6 +31,7 @@ An orchestrating agent passed on the owner's brief and added design guidance. Th
 | Risky prompts force a required refusal | Vote on responses only | A logged model that obeyed an injection must not define the expected behaviour. |
 | Number conflicting with agreed figures becomes a forbidden pattern | None | Catches some invented figures. It can be wrong, and rubrics are drafts. |
 | **Addition:** `mock-echo` model | Only good and bad | A control for empty rubrics. |
+| **Addition:** `mock-refuse` and `mock-offtopic` models | Echo and the stock reply | Suggested by a reader. The reworded refusal passed about half of the first public suite, because the refusal check knew only a few phrasings. |
 | **Addition:** `--input` takes several files, `--skip-invalid`, `--out` | One file only | The sibling set is two files, and real logs are messy. The default is still a clean stop on a bad line. |
 | **Addition:** equal-budget rows and random-sampling rows | Only the planned comparison | The mined set has more tests, so a raw comparison flatters it. Random sampling is the cheap alternative to clustering. |
 | **Departure:** coverage reported two ways, by label and by mapper | Mapper only, as first planned | See section 4, item 7. The change came after the first scored run, and both stay reported. |
