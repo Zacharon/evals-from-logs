@@ -20,12 +20,14 @@ _LABEL = (
 )
 _QUOTE = r"""(?:\\{0,3}["'`]|\*{1,2})?"""
 _BOLD = r"(?:\*{1,2}(?=\s))?"
+_HEADER = rf"\s*[:=]{_BOLD}\s*{_QUOTE}"
+_SCHEME = r"(?:bearer|basic|token|digest|negotiate|api-?key|key)"
 _REAL_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|\*{1,2}(?:\s|\Z)|(?:true|false|null|none|undefined)\b))"""
-# A quoted value runs to its closing quote. Without quotes it runs to a space, or to a separator that
-# ends it: one before a closing bracket, another separator or the next name, as in token=abc&page=2.
+# A quoted value runs to its closing quote. Without quotes it runs to a space, to ; or &, which end it in a command
+# and in an address, or to a comma or quote that ends it: one before a closing bracket, another of them or the next name.
 _LABELLED_VALUE = (
     _REAL_VALUE + r"""(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+"""
-    r"""|(?:[^\s"',;&]|(?<=[^\s"',;&])["',;&](?![\s"',;&)\]}]|[\w.-]{1,40}["']?[=:]|\Z))+)"""
+    r"""|(?:[^\s"',;&]|(?<=[^\s"',;&])["',](?![\s"',;&)\]}]|[\w.-]{1,40}["']?[=:]|\Z))+)"""
 )
 # A value on the line below its label, when that line is one unbroken word. What it could be instead: another
 # variable, such as DB_HOST=localhost, or a name with an indented block below it. In doubt it is taken for the secret.
@@ -40,8 +42,8 @@ SECRETS: list[re.Pattern[str]] = [
         r"|hf_\w{20,}|xox[abeprs]-[\w-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,})"
     ),
     # A cookie header can hold several: a=1; b=2.
-    re.compile(rf"(\b(?:set-)?cookie{_QUOTE}\s*[:=]\s*{_QUOTE})(?![$<\[{{(])[^\s\"',;=]+=[^\s\"',;]+(?:;[ \t]*[^\s\"',;=]+=[^\s\"',;]+)*", re.I),
-    re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}\s*[:=]\s*{_QUOTE}(?:(?:bearer|basic|token)\s+)?)(?![$<\[{{(]|(?:bearer|basic|token)\s)[^\s\"',;]+", re.I),
+    re.compile(rf"(\b(?:set-)?cookie{_QUOTE}{_HEADER})(?![$<\[{{(])[^\s\"',;=]+=[^\s\"',;]+(?:;[ \t]*[^\s\"',;=]+=[^\s\"',;]+)*", re.I),
+    re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}{_HEADER}(?:{_SCHEME}\s+)?)(?![$<\[{{(]|\*{{1,2}}\s|{_SCHEME}\s)[^\s\"',;]+", re.I),
     re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=]){_BOLD}[ \t]*){_LABELLED_VALUE}", re.I),
     re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*[:=]{_BOLD}{_BELOW}){_REAL_VALUE}\S+{_ALONE}", re.I),
     re.compile(rf"(\s--?{_LABEL}\s+)(?!-){_LABELLED_VALUE}", re.I),

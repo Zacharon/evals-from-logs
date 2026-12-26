@@ -257,6 +257,36 @@ def test_an_edit_with_a_word_the_grader_can_never_find_is_refused(tmp_path, caps
     assert path.read_bytes() == before
 
 
+def test_two_edits_do_not_wash_out_what_was_found_before(tmp_path, capsys):
+    """The first edit fails for another reason. The second brings back the rubric that passed replies to other prompts."""
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    path.write_text(json.dumps(as_suite(held_for_other_prompts("granite"))), encoding="utf-8")
+
+    def edit(terms, needed):
+        rubric.write_text(json.dumps({"required_behaviour": "answer", "must_mention": {"terms": terms, "min_match": needed}}), encoding="utf-8")
+        return decide(path, "t", "edit", "--rubric", str(rubric)), capsys.readouterr().out
+
+    test, said = edit(["narrow", "every", "light"], 2)
+    assert test["held_back"] == ["passes a fixed off-topic reply"]
+    assert "still held back" in said and "not tried on the logged replies to other prompts" in said
+    test, said = edit(["granite"], 1)
+    assert test["held_back"] == ["passes 50% of logged replies to other prompts"] and not is_live(test)
+    assert test["known_bad"]["other_prompts"] == {"tried": 2, "accepted": 1}
+    test, said = edit(["granite", "ice"], 2)
+    assert is_live(test) and "not tried on the logged replies" in said
+    decide(path, "t", "accept")
+    assert run_suite(json.loads(path.read_text(encoding="utf-8")), Fixed("x"))["weak_tests_counted"] == 0
+
+
+def test_a_damaged_review_history_is_an_error_not_a_pass(tmp_path, capsys):
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    rubric.write_text(json.dumps({"required_behaviour": "answer", "must_mention": {"terms": ["ice"], "min_match": 1}}), encoding="utf-8")
+    path.write_text(json.dumps({**as_suite(held_for_other_prompts("granite")), "review_history": [{"test_id": "t", "before": {"id": "t"}}]}), encoding="utf-8")
+    assert main(["review", "--suite", str(path), "--id", "t", "--decision", "edit", "--expected", hashlib.sha256(path.read_bytes()).hexdigest(),
+                 "--reviewer", "automated test fixture", "--note", "not human grading", "--rubric", str(rubric)]) == 1
+    assert "review_history of t cannot be read" in capsys.readouterr().err
+
+
 def test_raising_the_number_of_words_is_a_real_change(tmp_path):
     assert is_live(edited_to(tmp_path, held_for_other_prompts("granite", "ice"), "answer", ["granite", "ice"], 2))
     many = [f"word{chr(97 + n)}" for n in range(24)]

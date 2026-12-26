@@ -109,7 +109,7 @@ def render_review(result: dict) -> str:
         f"Recorded {result['decision']} for test {result['id']}",
         *([f"Saved, but still held back and not counted: the new rubric {'; '.join(result['held_back'])}. "
            "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
-        *(["It counts from now on. It was held back because of logged replies to other prompts. The suite does not hold those, "
+        *(["An earlier rubric of this test passed too many logged replies to other prompts. The suite does not hold those, "
            "so the new rubric was not tried on the logged replies to other prompts."] if result.get("not_tried_on_other_prompts") else []),
         *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run will say so."] if result.get("accepted_although") else []),
         f"Suite SHA256: {result['revision']}",

@@ -1,6 +1,7 @@
 """Agent session files become a log for `mine` and a list of failures to check. All sessions here are made up."""
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -381,7 +382,15 @@ def test_the_line_after_an_empty_label_is_kept_when_it_is_something_else(tmp_pat
 
 
 @pytest.mark.parametrize("text,scrubbed", [
-    ("DB_PASSWORD=to,orchard;pw and more", "DB_PASSWORD=[SECRET] and more"),
+    ("DB_PASSWORD=to,orchard and more", "DB_PASSWORD=[SECRET] and more"),
+    ("DB_PASSWORD=orchard;pytest -q", "DB_PASSWORD=[SECRET];pytest -q"),
+    ("DB_PASSWORD=orchard&&pytest -q", "DB_PASSWORD=[SECRET]&&pytest -q"),
+    ("**Authorization:** Bearer orchard:pw", "**Authorization:** Bearer [SECRET]"),
+    ("**Authorization**: Basic orchard:pw", "**Authorization**: Basic [SECRET]"),
+    ("Authorization: ApiKey orchard", "Authorization: ApiKey [SECRET]"),
+    ("**Cookie:** sid=orchard:pw; cart=oak:red", "**Cookie:** [SECRET]"),
+    ("`Cookie`: sid=orchard; cart=oak", "`Cookie`: [SECRET]"),
+    ("curl -H 'Cookie: sid=orchard; cart=oak' host", "curl -H 'Cookie: [SECRET]' host"),
     ("**Password:** orchard", "**Password:** [SECRET]"),
     ("**Password**: orchard", "**Password**: [SECRET]"),
     ("`DB_PASSWORD`: orchard", "`DB_PASSWORD`: [SECRET]"),
@@ -555,10 +564,12 @@ def test_the_same_words_asked_twice_are_two_requests_whichever_has_a_copy(tmp_pa
         [codex_plain("Status?"), codex_reply("One."), codex_plain("Status?"), codex_event("Status?"), codex_reply("Two.")],
         [codex_plain("Status?"), codex_event("Status?"), codex_reply("One."), codex_plain("Status?"), codex_reply("Two.")],
         [codex_plain("Status?"), codex_item("Status?"), codex_reply("One."), codex_event("Status?"), codex_reply("Two.")],
+        [codex_event("Status?"), codex_plain("Status?"), codex_line("event_msg", type="turn_aborted", reason="interrupted"), codex_plain("Status?"), codex_reply("Two.")],
     ]):
         out = tmp_path / str(number)
         result = sessions(capsys, out, write_session(tmp_path / f"{number}.jsonl", rows))
-        assert [(r["prompt"], r["response"]) for r in outputs(out)[0]] == [("Status?", "One."), ("Status?", "Two.")]
+        first = "" if number == 3 else "One."  # stopped before it was answered
+        assert [(r["prompt"], r["response"]) for r in outputs(out)[0]] == [("Status?", first), ("Status?", "Two.")]
         assert result["stats"]["lines_left_out"] == {"copy of another line": 1}
 
 
@@ -571,16 +582,34 @@ def test_three_copies_of_one_request_are_one_request(tmp_path, capsys):
 
 @pytest.mark.parametrize("rows,copies", [
     ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_end("new", 0), codex_output("new", 0)], 1),
-    ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_done(0), codex_output("new", 0)], 1),
-    ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_output("new", 0), codex_done(0)], 1),
-    ([codex_call("old"), codex_call("new"), codex_output("old", 1), codex_done(0), codex_output("new", 0)], 1),
+    ([codex_call("old"), codex_call("new"), codex_end("new", 0), codex_output("new", 0), codex_output("old", 1), codex_done(0)], 1),
     ([codex_call("old"), codex_output("old", 1), codex_done(0)], 0),
 ])
 def test_a_failure_is_not_taken_for_a_copy_of_a_later_pass(tmp_path, capsys, rows, copies):
     result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run them"), *rows]))
     assert pick(outputs(tmp_path / "out")[1], "kind", "command", "exit_code", "passed_later") == [("command_failed", "pytest", 1, True)]
-    assert result["stats"]["commands"] == {"passed": 1, "failed": 1, "no_exit_code": 0}
+    assert result["stats"]["commands"]["failed"] == 1
     assert result["stats"]["lines_left_out"].get("copy of another line", 0) == copies
+
+
+@pytest.mark.parametrize("rows", [
+    [codex_call("a"), codex_output("a", 1), codex_plain("Now the lexer"), codex_done(None)],
+    [codex_call("a"), codex_done(1), codex_output("a", 1)],
+])
+def test_a_command_with_another_id_never_replaces_a_failure(tmp_path, capsys, rows):
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run them"), *rows]))
+    lines = [number for number, row in enumerate(rows, 2) if row == codex_output("a", 1)]
+    assert [set(lines) <= set(c["lines"]) for c in outputs(tmp_path / "out")[1]["candidates"]] == [True]
+    assert "copy of another line" not in result["stats"]["lines_left_out"]
+
+
+def test_many_commands_are_read_in_linear_time(tmp_path, capsys):
+    rows = [codex_plain("Run them")]
+    for n in range(6000):
+        rows += [codex_call(f"c{n}", f"run {n}"), codex_end(f"c{n}", 1, f"run {n}"), codex_output(f"c{n}", 1)]
+    began = time.perf_counter()
+    assert sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))["stats"]["commands"]["failed"] == 6000
+    assert time.perf_counter() - began < 20
 
 
 def test_a_command_that_failed_again_later_is_a_repeat_not_a_copy(tmp_path, capsys):

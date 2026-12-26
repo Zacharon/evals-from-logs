@@ -307,4 +307,6 @@ An AI agent (Claude) did this from a brief written by an orchestrating agent. No
 
 **What a second review found.** The same reviewer tried the fixes. A password with a colon in it still got through on the line below its label. A file name that began with an id could still carry an email address. A test held back for passing replies to other prompts counted without a word once it was accepted, or once its only search word was listed twice. And the rule for copies in Codex files could drop the first of two equal requests, or a failed command when the same command passed later. All of these are fixed and have tests. On 56 real session files with 169 requests, the old and the new reader give the same result, so these cases are rare.
 
+**What a third review found.** Labels in bold, such as `**Authorization:**`, kept the secret after them. Two edits in a row could bring a weak rubric back without its reason. An interrupted request took the answer of the next one with the same words. And the rule for commands without a shared id was a guess about files nobody here has seen. It could lose a failure, so it is gone.
+
 **What the fix turned up.** On 70 real session files, 40 of the 77 messages the first version had written as requests came from a program, mostly another agent passing on a task. They say so in their first line, and are now left out.

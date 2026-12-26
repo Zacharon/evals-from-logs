@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import os
 import re
-from bisect import bisect
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -362,36 +361,28 @@ class _Reader:
             self.session.left_out[COPY] += copies
         self.session.events = sorted(self.session.events + kept, key=lambda event: event.line)
 
-    def _acted_between(self, line: int, other: int) -> bool:
-        return bisect(self.acts, line) != bisect(self.acts, other)
-
     def _requests_once(self) -> list[Event]:
-        """Copies of a request have the same words, with no reply or tool call between them. Asked twice there,
-        it is in one form twice, so the form that holds it most often is the one to keep."""
-        self.acts = sorted(event.line for event in self.session.events if event.kind in ("reply", "call"))
-        found: dict[tuple[int, str], dict[str, list[Event]]] = {}
-        for form, events in self.requests.items():
-            for event in events:
-                found.setdefault((bisect(self.acts, event.line), _flat(event.text)), {}).setdefault(form, []).append(event)
-        return [event for forms in found.values() for event in max(forms.values(), key=len)]
+        """Copies of a request have the same words and nothing between them. Asked twice in a row, it is there
+        twice in the same form, so the form that holds it most often is the one to keep."""
+        kept: list[Event] = []
+        copies: dict[str, list[Event]] = {}
+        words = None
+        steps = [(event, "") for event in self.session.events] + [(event, form) for form in self.requests for event in self.requests[form]]
+        for event, form in sorted(steps, key=lambda step: step[0].line):
+            if not form or _flat(event.text) != words:
+                kept += max(copies.values(), key=len, default=[])
+                copies = {name: [] for name in self.requests}
+                words = _flat(event.text) if form else None
+            if form:
+                copies[form].append(event)
+        return kept + max(copies.values(), key=len, default=[])
 
     def _commands_once(self) -> list[Event]:
-        """A plain copy names the same call as the structured one. Newer files give the structured one another id,
-        so there it is the nearest that ran the same command with the same result at the same time."""
-        structured, plain = self.commands["structured"], self.commands["plain"]
+        """A command and its copy name the same call. With another id it counts as another command: a second run
+        can look just like the first, and a failure must not be lost."""
+        structured = self.commands["structured"]
         calls = {event.call for event in structured if event.call}
-        left = [event for event in plain if event.call not in calls]
-        for event in structured:
-            if event.call in self.called_at:  # its call is known, so another call is not its copy
-                continue
-            twins = [
-                other for other in left
-                if _flat(other.text) == _flat(event.text) and (other.exit_code == event.exit_code or None in (other.exit_code, event.exit_code))
-                and other.called_at <= event.line and (event.line <= other.line or not self._acted_between(other.line, event.line))
-            ]
-            if twins:
-                left.remove(min(twins, key=lambda other: abs(other.line - event.line)))
-        return structured + left
+        return structured + [event for event in self.commands["plain"] if event.call not in calls]
 
 
 def _flat(text: str) -> str:

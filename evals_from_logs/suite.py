@@ -100,26 +100,34 @@ def _same_words_do(new: dict, old: dict) -> bool:
     return any(grade(words_only, " ".join([*way, *STOPWORDS]))["passed"] for way in ways)
 
 
-def recheck_edited(test: dict, before: dict) -> bool:
+def recheck_edited(test: dict, earlier: list[dict]) -> bool:
     """Try an edited test again, so its new rubric has to earn its place like a draft does.
 
-    The suite does not hold the logged replies, so a reason that came from them cannot be tried again.
-    It stays while words that were enough before are still enough. Returns whether the edit removed such a reason."""
-    old, new = before["rubric"], test["rubric"]
+    The suite does not hold the logged replies, so a reason that came from them cannot be tried again. Any of the
+    `earlier` versions of the test can hold one. It counts while words that were enough for that version are still
+    enough. Returns whether there was such a reason and no version's words are enough any more."""
+    new = test["rubric"]
     test["known_bad"] = try_known_bad(test)
     test.pop("held_back", None)
     reasons = weak_test_reasons(test["known_bad"])
-    not_retried = [reason for reason in before.get("held_back", []) if reason not in FIXED_REASONS]
-    from_replies = [reason for reason in not_retried if reason != DECLINED]
-    if _same_words_do(new, old):
-        if others := before.get("known_bad", {}).get("other_prompts"):
-            test["known_bad"]["other_prompts"] = others
+    from_replies = still_true = False
+    for version in earlier:
+        old = version["rubric"]
+        others = version.get("known_bad", {}).get("other_prompts")
+        found = [reason for reason in version.get("held_back", []) if reason not in FIXED_REASONS and reason != DECLINED]
+        same_words = _same_words_do(new, old)
         # Asking for another behaviour is the decision that a declined request was waiting for.
-        reasons += not_retried if new["required_behaviour"] == old["required_behaviour"] else from_replies
-        from_replies = []
+        if DECLINED in version.get("held_back", []) and same_words and new["required_behaviour"] == old["required_behaviour"]:
+            reasons.append(DECLINED)
+        from_replies = from_replies or bool(found)
+        if same_words and (found or "other_prompts" not in test["known_bad"]):
+            still_true = still_true or bool(found)
+            reasons += found
+            if others:
+                test["known_bad"]["other_prompts"] = others
     if reasons:
-        test["held_back"] = reasons
-    return bool(from_replies)
+        test["held_back"] = list(dict.fromkeys(reasons))
+    return from_replies and not still_true
 
 
 def counted_although(test: dict) -> list[str]:

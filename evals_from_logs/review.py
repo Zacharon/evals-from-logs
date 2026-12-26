@@ -47,6 +47,17 @@ def read_rubric(path: Path) -> object:
         raise InputError(f"cannot read rubric {path}: {exc}") from None
 
 
+def earlier_versions(suite: dict, test_id: str) -> list[dict]:
+    """The test as it was before each recorded decision, newest first. An edit can bring an old weakness back."""
+    history = suite.get("review_history")
+    entries = [entry for entry in history if isinstance(entry, dict) and entry.get("test_id") == test_id] if isinstance(history, list) else []
+    versions = [entry.get("before") for entry in reversed(entries)]
+    try:
+        return [validate_suite({"schema_version": 1, "tests": [version]})["tests"][0] for version in versions]
+    except InputError as exc:
+        raise InputError(f"review_history of {test_id} cannot be read: {exc}") from None
+
+
 def review(args: argparse.Namespace) -> dict:
     """Apply one accept/edit/reject decision to the inspected suite revision."""
     path = Path(args.suite)
@@ -72,7 +83,7 @@ def review(args: argparse.Namespace) -> dict:
             validate_suite(suite)
             if lost := words_never_found(test):
                 raise InputError(f"must_mention terms {lost} would never be found: write them as lower-case words without punctuation, such as 'node js'")
-            untried = recheck_edited(test, before)
+            untried = recheck_edited(test, [before, *earlier_versions(suite, args.id)])
         elif args.rubric:
             raise InputError("--rubric requires edit")
         elif args.decision == "accept":
@@ -96,7 +107,7 @@ def review(args: argparse.Namespace) -> dict:
     result = {"id": args.id, "decision": args.decision, "revision": revision}
     if args.decision == "edit" and test.get("held_back"):
         result["held_back"] = test["held_back"]
-    elif args.decision == "edit" and untried:
+    if args.decision == "edit" and untried:
         result["not_tried_on_other_prompts"] = True
     if args.decision == "accept" and (weak := counted_although(test)):
         result["accepted_although"] = weak
