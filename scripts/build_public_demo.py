@@ -235,7 +235,8 @@ def build() -> dict:
     """Mine the sample again, run the control, put the stored model runs through the gate, render."""
     transcript = ["Public evidence rebuild. Public crowdsourced conversations; no human grading.\n"]
     mined = json.loads(invoke_cli([
-        "mine", "--input", "data/public/oasst1.jsonl", "--out", PUBLIC.as_posix(), "--json",
+        # The stored model runs answered tests that this check, added later, would hold back.
+        "mine", "--input", "data/public/oasst1.jsonl", "--out", PUBLIC.as_posix(), "--count-off-topic", "--json",
     ], transcript))
     dump_json(PUBLIC / "mine.json", mined)
     invoke_cli([

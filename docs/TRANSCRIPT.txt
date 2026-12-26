@@ -1,6 +1,6 @@
 Public evidence rebuild. Public crowdsourced conversations; no human grading.
 
-$ python -m evals_from_logs mine --input data/public/oasst1.jsonl --out reports/public --json
+$ python -m evals_from_logs mine --input data/public/oasst1.jsonl --out reports/public --count-off-topic --json
 {
  "inputs": [
   "oasst1.jsonl"

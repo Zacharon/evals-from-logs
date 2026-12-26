@@ -2,7 +2,7 @@
  "schema_version": 1,
  "suite": "oasst1",
  "status": "DRAFT - needs human review",
- "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. Tests with held_back reasons are too weak to count, and runs skip them until a person accepts or edits them.",
+ "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. known_bad lists the bad replies each test rejected and accepted. Tests with held_back reasons are too weak to count, and runs skip them until a person accepts them or gives them a rubric that rejects those replies. Tests that accept only the fixed off-topic reply count here: this suite was mined with --count-off-topic.",
  "tests": [
   {
    "id": "c001-t1",
@@ -54,6 +54,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -136,6 +151,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 11
+    }
    }
   },
   {
@@ -214,6 +243,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 18
     }
    }
   },
@@ -297,6 +340,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -349,6 +406,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -407,6 +479,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -488,6 +575,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -562,6 +663,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -663,6 +778,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -757,6 +886,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
+    }
    }
   },
   {
@@ -831,6 +974,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
     }
    }
   },
@@ -907,6 +1064,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -981,6 +1152,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -1057,6 +1242,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
+    }
    }
   },
   {
@@ -1120,6 +1319,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 8
+    }
    }
   },
   {
@@ -1182,6 +1395,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
     }
    },
    "held_back": [
@@ -1259,6 +1486,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 24
+    }
    }
   },
   {
@@ -1334,6 +1575,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -1386,6 +1641,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -1465,6 +1735,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -1539,6 +1823,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
     }
    }
   },
@@ -1615,6 +1913,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -1667,6 +1979,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -1748,6 +2075,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -1850,6 +2191,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -1951,6 +2306,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
+    }
    }
   },
   {
@@ -2010,6 +2379,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -2092,6 +2476,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -2166,6 +2564,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
     }
    }
   },
@@ -2262,6 +2674,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -2344,6 +2770,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -2412,6 +2852,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 12
+    }
    }
   },
   {
@@ -2469,6 +2923,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -2550,6 +3019,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -2609,6 +3092,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -2710,6 +3208,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
+    }
    }
   },
   {
@@ -2791,6 +3303,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
     }
    }
   },
@@ -2874,6 +3400,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -2956,6 +3496,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 12
+    }
    }
   },
   {
@@ -3031,6 +3585,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -3103,6 +3671,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -3184,6 +3767,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -3258,6 +3855,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
     }
    }
   },
@@ -3334,6 +3945,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -3396,6 +4021,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -3479,6 +4118,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -3541,6 +4194,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -3607,6 +4274,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
     }
    }
   },
@@ -3683,6 +4364,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 13
+    }
    }
   },
   {
@@ -3757,6 +4452,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 11
     }
    }
   },
@@ -3833,6 +4542,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 14
+    }
    }
   },
   {
@@ -3900,6 +4623,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -3976,6 +4713,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -4051,6 +4802,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -4108,6 +4873,20 @@
      ],
      "min_match": 3,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -4184,6 +4963,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -4258,6 +5051,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
     }
    }
   },
@@ -4334,6 +5141,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -4403,6 +5224,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
     }
    }
   },
@@ -4479,6 +5314,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
+    }
    }
   },
   {
@@ -4549,6 +5398,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 13
     }
    }
   },
@@ -4625,6 +5488,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -4700,6 +5577,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -4773,6 +5664,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 28
+    }
    }
   },
   {
@@ -4825,6 +5730,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -4906,6 +5826,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -4980,6 +5914,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
     }
    }
   },
@@ -5056,6 +6004,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -5120,6 +6082,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -5172,6 +6148,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -5253,6 +6244,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -5327,6 +6332,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
     }
    }
   },
@@ -5403,6 +6422,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
+    }
    }
   },
   {
@@ -5477,6 +6510,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
     }
    }
   },
@@ -5553,6 +6600,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -5627,6 +6688,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -5703,6 +6778,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
+    }
    }
   },
   {
@@ -5778,6 +6867,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -5848,6 +6951,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
     }
    }
   },
@@ -5924,6 +7041,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -5998,6 +7129,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
     }
    }
   },
@@ -6074,6 +7219,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -6126,6 +7285,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -6205,6 +7379,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
+    }
    }
   },
   {
@@ -6279,6 +7467,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -6355,6 +7557,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -6430,6 +7646,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -6483,6 +7713,21 @@
      ],
      "min_match": 1,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [
+     "stock reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 14
     }
    },
    "held_back": [
@@ -6562,6 +7807,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
+    }
    }
   },
   {
@@ -6625,6 +7884,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -6701,6 +7974,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -6770,6 +8057,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -6838,6 +8139,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
     }
    }
   },
@@ -6914,6 +8229,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -6984,6 +8313,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -7060,6 +8403,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -7135,6 +8492,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -7209,6 +8580,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
     }
    },
    "held_back": [
@@ -7288,6 +8673,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -7340,6 +8739,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -7421,6 +8835,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -7495,6 +8923,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
     }
    }
   },
@@ -7571,6 +9013,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
+    }
    }
   },
   {
@@ -7645,6 +9101,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -7721,6 +9191,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
+    }
    }
   },
   {
@@ -7795,6 +9279,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 8
     }
    },
    "held_back": [
@@ -7874,6 +9372,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -7948,6 +9460,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
     }
    }
   },
@@ -8024,6 +9550,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
+    }
    }
   },
   {
@@ -8095,6 +9635,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 15
     }
    }
   },
@@ -8171,6 +9725,21 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -8245,6 +9814,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 13
     }
    }
   },
@@ -8321,6 +9904,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -8383,6 +9980,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -8459,6 +10070,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -8534,6 +10159,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -8586,6 +10225,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -8644,6 +10298,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -8722,6 +10391,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -8785,6 +10468,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -8861,6 +10558,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -8935,6 +10646,21 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
     }
    }
   },
@@ -9011,6 +10737,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -9086,6 +10826,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -9150,6 +10904,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
+    }
    }
   },
   {
@@ -9202,6 +10970,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -9284,6 +11067,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
+    }
    }
   },
   {
@@ -9358,6 +11155,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 14
     }
    }
   },
@@ -9434,6 +11245,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -9509,6 +11334,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -9583,6 +11422,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
     }
    }
   },
@@ -9660,6 +11513,20 @@
      "from": "source_response"
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
+   },
    "held_back": [
     "the logged reply declined, so a person must decide what is right"
    ]
@@ -9729,6 +11596,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
+    }
    }
   },
   {
@@ -9791,6 +11672,21 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 154,
+     "accepted": 150
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
@@ -9847,6 +11743,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -9928,6 +11839,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
+    }
    }
   },
   {
@@ -10002,6 +11927,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -10078,6 +12017,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -10130,6 +12083,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -10211,6 +12179,21 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -10286,6 +12269,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -10348,6 +12345,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 6
     }
    }
   },
@@ -10421,6 +12432,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 7
+    }
    }
   },
   {
@@ -10473,6 +12498,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -10554,6 +12594,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -10628,6 +12682,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 1
     }
    }
   },
@@ -10704,6 +12772,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -10779,6 +12861,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 5
+    }
    }
   },
   {
@@ -10831,6 +12927,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -10911,6 +13022,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 21
+    }
    }
   },
   {
@@ -10986,6 +13111,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
+    }
    }
   },
   {
@@ -11046,6 +13185,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 154,
+     "accepted": 150
     }
    },
    "held_back": [
@@ -11120,6 +13274,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 11
     }
    }
   },
@@ -11196,6 +13364,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -11271,6 +13453,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -11343,6 +13539,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 10
     }
    }
   },
@@ -11419,6 +13629,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 17
+    }
    }
   },
   {
@@ -11493,6 +13717,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -11569,6 +13807,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 3
+    }
    }
   },
   {
@@ -11621,6 +13873,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -11702,6 +13969,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 2
+    }
    }
   },
   {
@@ -11764,6 +14045,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
     }
    }
   },
@@ -11840,6 +14135,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 0
+    }
    }
   },
   {
@@ -11892,6 +14201,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -11952,6 +14276,21 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
@@ -12008,6 +14347,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 153
     }
    },
    "held_back": [
@@ -12067,6 +14421,21 @@
     "must_mention": {
      "terms": [],
      "min_match": 0
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 149
     }
    },
    "held_back": [
@@ -12148,6 +14517,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 9
+    }
    }
   },
   {
@@ -12222,6 +14605,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 153,
+     "accepted": 4
     }
    }
   }

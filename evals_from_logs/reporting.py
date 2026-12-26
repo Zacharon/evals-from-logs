@@ -107,9 +107,36 @@ def render_review(result: dict) -> str:
     """Show the saved decision and the revision needed for the next edit."""
     return "\n".join([
         f"Recorded {result['decision']} for test {result['id']}",
+        *([f"Saved, but still held back and not counted: the new rubric {'; '.join(result['held_back'])}. "
+           "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
         f"Suite SHA256: {result['revision']}",
         "Reviewer labels are local and unauthenticated; this does not establish human grading.",
     ])
+
+
+def render_sessions(result: dict, max_unknown: int = 5) -> str:
+    stats = result["stats"]
+    kinds, commands = stats["candidates"], stats["commands"]
+    lines = [
+        f"Read {stats['lines']} lines in {sum(stats['files'].values())} session files ({', '.join(f'{n} {kind}' for kind, n in stats['files'].items())})",
+        f"  requests written:      {stats['requests']} ({stats['requests_without_reply']} with no final reply)",
+        f"  commands:              {commands['passed']} passed, {commands['failed']} failed, {commands['no_exit_code']} with no exit code",
+        f"  failures to check:     {kinds['command_failed']} commands failed once, {kinds['repeated_failure']} failed repeatedly, "
+        f"{kinds['user_correction']} turns were corrected by the user",
+        f"  lines left out:        {', '.join(f'{n} {reason}' for reason, n in stats['lines_left_out'].items()) or 'none'}",
+        f"  subagent files:        {stats['subagent_files_left_out']} left out",
+        f"  lines not understood:  {stats['unknown_lines']}",
+    ]
+    for kind in result["unknown_lines"][:max_unknown]:
+        lines.append(f"    {kind['count']} x {kind['what']}, first at {kind['first']['file']} line {kind['first']['line']}")
+    lines += [
+        f"  scrubbed:              {', '.join(f'{n} {kind}' for kind, n in stats['redactions'].items()) or 'nothing found'}",
+        f"Failures to check: {result['review_path']}",
+        f"Log for mine:      {result['log_path']}",
+        "The scrub works by patterns and misses bare names. Read both files before you share them.",
+        f"Next: evals-from-logs mine --input {result['log_path']}",
+    ]
+    return "\n".join(lines)
 
 
 def render_mine(result: dict) -> str:
@@ -120,7 +147,7 @@ def render_mine(result: dict) -> str:
         f"  duplicate groups:      {stats['groups']} ({stats['exact_duplicates']} exact, {stats['near_duplicates']} near duplicates)",
         f"  clusters:              {stats['clusters']} (k chosen by silhouette, {stats['singletons']} with one record)",
         f"  tests written:         {stats['tests']}",
-        f"  held back as too weak: {stats['tests_held_back']} ({pct(stats['traffic_held_back'])} of traffic); runs skip them until you accept or edit them",
+        f"  held back as too weak: {stats['tests_held_back']} ({pct(stats['traffic_held_back'])} of traffic); runs skip them until you accept or fix them",
         f"  tests with no content terms: {stats['tests_without_content_terms']}",
         f"  responses distrusted:  {stats['responses_excluded']}",
         f"Suite: {result['suite_path']}",

@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from .errors import InputError
-from .suite import validate_suite
+from .suite import recheck_edited, validate_suite
 
 
 def replace_suite(path: Path, suite: dict, expected: str) -> str:
@@ -69,6 +69,8 @@ def review(args: argparse.Namespace) -> dict:
             if not args.rubric:
                 raise InputError("edit requires --rubric JSON file")
             test["rubric"] = read_rubric(Path(args.rubric))
+            validate_suite(suite)
+            recheck_edited(test)
         elif args.rubric:
             raise InputError("--rubric requires edit")
         test["review_status"] = args.decision
@@ -87,4 +89,7 @@ def review(args: argparse.Namespace) -> dict:
         revision = replace_suite(path, suite, digest)
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot review {path}: {exc}") from None
-    return {"id": args.id, "decision": args.decision, "revision": revision}
+    result = {"id": args.id, "decision": args.decision, "revision": revision}
+    if args.decision == "edit" and test.get("held_back"):
+        result["held_back"] = test["held_back"]
+    return result

@@ -1,8 +1,8 @@
-"""Stage 2: scrub PII-shaped strings with regular expressions.
+"""Stage 2: scrub strings shaped like personal data or secrets with regular expressions.
 
 This is a pattern filter, not a privacy guarantee. It misses a name with no
 introducing phrase and anything phrased in a way the patterns did not expect. The
-report measures its recall on planted fake strings.
+report measures its recall on planted fake personal data. Recall on secrets is not measured.
 """
 
 from __future__ import annotations
@@ -10,11 +10,37 @@ from __future__ import annotations
 import re
 
 from .logs import LogRecord
+from .text import STOPWORDS
+
+# Repeats are bounded, here and below, so a very long word cannot stall the scrub.
+# The label beside a secret, such as DB_PASSWORD. NOPASSWD is a sudoers keyword, so it is not one.
+_LABEL = (
+    r"[\w-]{0,40}(?:api[_-]?key|access[_-]?key|private[_-]?key|auth[_-]?key|token|secret|(?<!no)passw(?:or)?d|passphrase|pwd|credentials?)"
+    r"(?:[_-][\w-]{0,40}|\d{1,4}|key|value)?"
+)
+_QUOTE = r"""(?:\\{0,3}["'])?"""
+# A quoted value runs to its closing quote. A variable, or a word such as null, is not the secret itself.
+_LABELLED_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|(?:true|false|null|none|undefined)\b))(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+|[^\s"',;&]+)"""
+# Each keeps its first group, such as the name of the variable, and replaces the rest.
+SECRETS: list[re.Pattern[str]] = [
+    re.compile(r"()-----BEGIN [A-Z ]{0,40}PRIVATE KEY.*?(?:-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S),
+    re.compile(r"""\b([a-z][a-z0-9+.-]{0,20}://)[^\s"'<>/@]{1,300}(?=@)""", re.I),
+    re.compile(
+        r"()\b(?:sk-[\w-]{16,}|[srp]k_(?:live|test)_\w{10,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|npm_\w{30,}"
+        r"|hf_\w{20,}|xox[abeprs]-[\w-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,})"
+    ),
+    re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}\s*[:=]\s*{_QUOTE}(?:(?:bearer|basic|token)\s+)?)(?![$<\[{{(]|(?:bearer|basic|token)\s)[^\s\"',;]+", re.I),
+    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=])[ \t]*){_LABELLED_VALUE}", re.I),
+    re.compile(rf"(\s--?{_LABEL}\s+)(?!-){_LABELLED_VALUE}", re.I),
+    re.compile(r"(\b(?:password|passphrase|passcode|secret|token|api key) (?:is|was) )(?=\S*\d)[^\s\"',;]+", re.I),
+    # Long and mixing upper case, lower case and digits: generated, not typed.
+    re.compile(r"()(?<![\w-])(?=[a-zA-Z_-]*\d)(?=[a-z0-9_-]*[A-Z])(?=[A-Z0-9_-]*[a-z])[\w-]{32,}"),
+]
 
 # Order matters: card before phone, so a card number is not half-eaten as a phone.
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")),
-    ("EMAIL", re.compile(r"\b[a-z0-9_-]+(?:\s+dot\s+[a-z0-9_-]+)*\s+at\s+[a-z0-9_-]+(?:\s+dot\s+[a-z]{2,})+\b", re.I)),
+    ("EMAIL", re.compile(r"\b[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+\b")),
+    ("EMAIL", re.compile(r"\b[a-z0-9_-]{1,64}(?:\s+dot\s+[a-z0-9_-]{1,64}){0,9}\s+at\s+[a-z0-9_-]{1,64}(?:\s+dot\s+[a-z]{2,64})+\b", re.I)),
     ("CARD", re.compile(r"\b(?:\d[ -]?){13,19}\b")),
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
     ("PHONE", re.compile(r"(?:\+?\d{1,2}[ .-]?)?(?:\(\d{3}\)[ .-]?|\b\d{3}[ .-])\d{3}[ .-]\d{4}\b")),
@@ -28,11 +54,41 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 def scrub_text(text: str) -> tuple[str, dict[str, int]]:
     """Return (scrubbed text, redaction count per kind)."""
     counts: dict[str, int] = {}
+    for secret in SECRETS:  # first, so no other pattern can break one into pieces
+        text, n = secret.subn(r"\1[SECRET]", text)
+        if n:
+            counts["SECRET"] = counts.get("SECRET", 0) + n
     for kind, pattern in PATTERNS:
         text, n = pattern.subn(f"[{kind}]", text)
         if n:
             counts[kind] = counts.get(kind, 0) + n
     return text, counts
+
+
+# A home folder in any style, also inside escaped JSON, and the folder names made from one.
+# Without a drive the first letter must be a capital: /users/42 is a web address, not a home folder.
+_HOME = r"(?:\b[A-Za-z]:[\\/]{1,4}(?i:users)|(?<![\w.~])(?:(?:/mnt)?/[a-z]/(?i:users)|[\\/]{1,4}(?:U[s]ers|home)))[\\/]{1,4}"
+_HOME_SLUG = r"(?<![\w-])(?:[A-Za-z]-)?-(?:U[s]ers|home)-"
+_SHARED_ACCOUNTS = STOPWORDS | {"admin", "administrator", "app", "default", "dev", "node", "public", "root", "runner", "shared", "ubuntu", "user", "users"}
+
+
+def home_names(folder: object) -> set[str]:
+    """The account name in a home folder path. It is usually a person's name."""
+    found = re.match(rf"{_HOME}([^\\/]{{1,64}})", folder) if isinstance(folder, str) else None
+    return {found[1]} if found else set()
+
+
+def hide_home(text: str, names: set[str]) -> tuple[str, dict[str, int]]:
+    """Shorten home folders to ~, and replace the given account names wherever else they appear."""
+    known = "|".join(re.escape(name) for name in sorted(names)) or "(?!)"  # (?!) matches nothing
+    text, homes = re.subn(rf"{_HOME}(?:(?i:{known})(?![\w-])|[^\\/\s:*?\"'<>|,;&)\]}}]{{1,64}})", "~", text)
+    text, slugs = re.subn(rf"{_HOME_SLUG}(?:(?i:{known})(?![A-Za-z0-9])|[A-Za-z0-9]{{1,64}})", "~", text)
+    counts = {"HOME": homes + slugs}
+    for name in sorted(names):
+        if len(name) >= 3 and name.lower() not in _SHARED_ACCOUNTS:
+            text, n = re.subn(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", "[NAME]", text, flags=re.I)
+            counts["NAME"] = counts.get("NAME", 0) + n
+    return text, {kind: n for kind, n in counts.items() if n}
 
 
 def find_pii(text: str) -> dict[str, int]:

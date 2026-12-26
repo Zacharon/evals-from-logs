@@ -18,12 +18,15 @@ It takes a JSONL file of prompt and response logs and writes a draft eval suite:
 
 Every rubric is a **DRAFT that needs human review**. A rubric holds a required behaviour (answer, refuse, ask for details, escalate), terms a correct answer should mention, and forbidden patterns.
 
-Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. When the replies in a cluster resemble each other, a term needs agreement across at least two distinct clean ones. When they do not, each test uses distinctive words from its own logged reply, and only to check that an answer is on topic. Terms that appear in the test's own prompt are dropped, so repeating the question does not supply them. A draft that still cannot tell an answer from a non-answer is marked `held_back`, and `run` skips it until a person accepts or edits it.
+Logged responses are evidence, not truth. A response that looks broken is excluded, with the reason recorded. When the replies in a cluster resemble each other, a term needs agreement across at least two distinct clean ones. When they do not, each test uses distinctive words from its own logged reply, and only to check that an answer is on topic. Terms that appear in the test's own prompt are dropped, so repeating the question does not supply them. Every draft is then tried on replies known to be bad, and `known_bad` in the suite says which it rejected. A draft that accepts one is marked `held_back`, and `run` skips it until a person accepts it or gives it a rubric that works.
 
 ## Commands
 
+After `pip install .`, `evals-from-logs` is the same program as `python -m evals_from_logs`.
+
 ```
-python -m evals_from_logs mine --input FILE... [--out DIR] [--drafter deterministic|llm] [--skip-invalid]
+python -m evals_from_logs sessions --input PATH... [--out DIR]
+python -m evals_from_logs mine --input FILE... [--out DIR] [--drafter deterministic|llm] [--skip-invalid] [--count-off-topic]
 python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE]
 python -m evals_from_logs run --suite FILE --model MODEL [--out FILE] [--resume] [--system TEXT | --system-file FILE]
                               [--max-tokens N] [--temperature T] [--seed N] [--sample N] [--sample-seed N]
@@ -64,6 +67,31 @@ Output goes to `runs/<name>/`. Both `runs/` and `data/private/` are git-ignored.
 - Expect no coverage or clustering scores. Those need ground truth, which real logs do not have. To get a before and after on real logs, a person has to label the intents.
 - Check the scrub yourself before sharing any artifact. The patterns miss things (see below).
 
+### Agent sessions
+
+`sessions` reads Claude Code session files (`~/.claude/projects`) and Codex rollout files (`~/.codex/sessions`). Give it files or folders. It writes to `runs/sessions/` unless you pass `--out`, and it replaces its two files there.
+
+`agent_log.jsonl` follows the schema above. One line is one request a person typed, with the last reply before the next request. The `id` is the session file and line, such as `abc.jsonl:14`, and `mine` keeps it in the suite as `source_record_id`. Text the agent wrote before a later tool call is a progress note and is not used. A turn that ended without a final reply has an empty `response`.
+
+`failure_candidates.json` holds:
+
+| Kind | What it means |
+|---|---|
+| `command_failed` | A shell command ended with an exit code other than 0 |
+| `repeated_failure` | The same command failed again with no pass in between. `lines` lists every failure |
+| `user_correction` | The user stopped the agent, refused a tool call, or wrote a message that opens like a correction |
+
+Each has the `file`, the `line` and the `record` it belongs to. A command also has its `exit_code`, the last line of its output, and `passed_later`, which is true if the same command passed later in that session.
+
+Every line is used, left out for a stated reason, or counted as unknown, and the three add up to the number of lines read. Left out: hidden reasoning, bookkeeping, text the harness added, messages from other programs, and work done by subagents. Unknown lines are listed under `unknown_lines` with the first place each kind appears.
+
+- **Neither format is documented by its maker.** The current ones were worked out from real files. Exit codes in older Codex files, which only have them in the tool output, were tested on made-up lines alone.
+- **A command with no exit code is neither a pass nor a failure.** Background commands are the usual case. The count is reported.
+- **Corrections are found by wording, in English.** Some will be missed and some will be wrong.
+- **A follow-up such as "now do the same for the other file" makes a poor test**, because a model that is asked it alone has no context. Reject those in review.
+- **File names are written as they are**, apart from the account name.
+- **Forked sessions repeat the turns they were forked from.**
+
 ## Running a model
 
 There is one interface, `Model.complete(prompt) -> str`, in `evals_from_logs/models.py`.
@@ -103,10 +131,11 @@ Time covers the attempt that worked. Failed attempts are counted, not timed. The
 
 ## Reviewing drafts
 
-Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run, and so are held-back tests until someone accepts or edits them. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
+Review locally with `python -m evals_from_logs review --suite FILE --id ID --decision accept|edit|reject --expected SHA256 --reviewer NAME --note TEXT [--rubric FILE] [--json]`. Inspect the suite first; edit supplies a full replacement rubric. Rejected tests are skipped by run, and so are held-back tests until someone accepts them or gives them a rubric that works. Decisions and before/after snapshots persist atomically in the suite. Reviewer names are unauthenticated local labels; agents must not impersonate a human reviewer. Back up suites before editing; simultaneous writers are not locked.
 
 - `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
 - A blank `--reviewer` or `--note` is refused.
+- An edited test is tried on the [known-bad replies](WEAK_TESTS.md#the-rule-now) again. If its new rubric accepts one, the edit is saved, the test stays held back, and the command says why. To count such a test as it is, accept it.
 - A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
 - `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
 - `run` reports how many rejected and held-back tests it left out, as `skipped_rejected` and `skipped_held_back` in JSON and a line each in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
@@ -118,6 +147,8 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 - **One wrong reply can set the check.** When a cluster has too few or too different replies to vote, each test takes its words from its own logged reply. If that reply is long, on topic and wrong, the draft asks for the wrong content. Review is what catches it.
 - **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
+- **Secrets are scrubbed by patterns too:** common key formats, logins in addresses, and values next to words like `password` or `token`. How many real secrets it misses has not been measured.
+- **Only the exact account name is removed from agent sessions.** An online handle or a full name that differs from it stays. Both turned up in a trial on real files.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
 - **Replies from `run` are not scrubbed.** A model that repeats personal data has it stored in the run file. Read the file before you commit it.
 - **Rare intents can be missed.** A rare prompt can merge into a nearby cluster and lose its own test.
@@ -146,8 +177,9 @@ A review on 2026-11-20 ran the documented commands as written and found failure 
 baseline/           product description and hand-written suite (first commit)
 data/               synthetic logs, sibling logs, ground truth (scoring only), public/ sample with provenance
 docs/               this page, the gate, the model comparison, weak tests, the hosted page
-evals_from_logs/    pipeline, model adapters, runs, review, gate, CLI. scoring.py and evaluation.py use truth
+evals_from_logs/    session reader, pipeline, model adapters, runs, review, gate, CLI. scoring.py and evaluation.py use truth
 scripts/            deterministic generator, optional live LLM check, public sample fetch and rebuild, model comparison
 reports/            committed output of demo.py, and of scripts.build_public_demo under public/. Model runs are in public/models/
-tests/              stages, negative controls, CLI, review, gate, public sample, repository hygiene
+tests/              stages, negative controls, sessions, CLI, review, gate, public sample, repository hygiene. Made-up sessions in fixtures/
+pyproject.toml      what `pip install .` installs: the evals_from_logs package and the evals-from-logs command
 ```

@@ -15,11 +15,23 @@ from .gate import gate
 from .llm_drafter import make_llm_drafter
 from .logs import load_logs
 from .models import MOCKS, LLMModel, get_model
-from .pipeline import mine, refuse_reviewed_suite, write_artifacts
-from .reporting import render_gate, render_mine, render_report, render_review, render_run
+from .pipeline import dump_json, mine, refuse_reviewed_suite, write_artifacts
+from .reporting import render_gate, render_mine, render_report, render_review, render_run, render_sessions
 from .review import review
-from .runs import dump_run, refuse_input_as_output
+from .runs import dump_run, refuse_input_as_output, write_whole
+from .sessions import LOG_FILE, REVIEW_FILE, collect_sessions, session_files
 from .suite import held_back_stats, load_suite, run_suite
+
+
+def cmd_sessions(args: argparse.Namespace) -> dict:
+    files, subagent_files = session_files(args.input)
+    log, review_list = Path(args.out) / LOG_FILE, Path(args.out) / REVIEW_FILE
+    for path in (log, review_list):
+        refuse_input_as_output("--out", str(path), [str(source) for source in files.values()])
+    records, found = collect_sessions(files, subagent_files)
+    write_whole(log, "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records))
+    dump_json(review_list, found)
+    return {"log_path": log.as_posix(), "review_path": review_list.as_posix(), "stats": found["stats"], "unknown_lines": found["unknown_lines"]}
 
 
 def cmd_mine(args: argparse.Namespace) -> dict:
@@ -28,7 +40,7 @@ def cmd_mine(args: argparse.Namespace) -> dict:
     out_dir = Path(args.out) if args.out else Path("runs") / name
     refuse_reviewed_suite(out_dir)  # before the slow stages; write_artifacts checks again
     drafter = make_llm_drafter(LLMModel()) if args.drafter == "llm" else None
-    artifacts = mine(records, name=name, drafter=drafter)
+    artifacts = mine(records, name=name, drafter=drafter, count_off_topic=args.count_off_topic)
     paths = write_artifacts(artifacts, out_dir)
     tests = artifacts["suite"]["tests"]
     thin = sum(1 for t in tests if not t["rubric"]["must_mention"]["terms"] and t["rubric"]["required_behaviour"] != "refuse")
@@ -92,10 +104,15 @@ def cmd_report(args: argparse.Namespace) -> dict:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="evals_from_logs",
-        description="Mine a draft eval suite from prompt/response logs, and run it on a model.",
+        prog="evals-from-logs",
+        description="Turn chat logs or coding-agent sessions into a draft eval suite, run it on a model, and compare two runs.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+
+    p_sessions = commands.add_parser("sessions", help="read Claude Code or Codex session files; write a log for mine and a list of failures to check")
+    p_sessions.add_argument("--input", required=True, nargs="+", metavar="PATH", help="session .jsonl files, or folders to search for them")
+    p_sessions.add_argument("--out", default="runs/sessions", help="output folder (default: runs/sessions)")
+    p_sessions.add_argument("--json", action="store_true", help="print JSON")
 
     p_mine = commands.add_parser("mine", help="dedupe, scrub, cluster, sample, draft rubrics, write a suite")
     p_mine.add_argument("--input", required=True, nargs="+", metavar="FILE", help="one or more JSONL log files")
@@ -104,6 +121,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_mine.add_argument("--drafter", choices=["deterministic", "llm"], default="deterministic",
                         help="rubric drafter (llm needs LLM_BASE_URL and LLM_MODEL)")
     p_mine.add_argument("--skip-invalid", action="store_true", help="skip bad lines instead of stopping")
+    p_mine.add_argument("--count-off-topic", action="store_true",
+                        help="count drafts that accept a fixed off-topic reply; only for rebuilding the published suite, which is older than that check")
     p_mine.add_argument("--json", action="store_true", help="print JSON")
 
     p_run = commands.add_parser("run", help="run a suite on a model and grade it")
@@ -149,6 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
 COMMANDS = {
     "gate": (gate, render_gate),
     "review": (review, render_review),
+    "sessions": (cmd_sessions, render_sessions),
     "mine": (cmd_mine, render_mine),
     "run": (cmd_run, render_run),
     "report": (cmd_report, render_report),
