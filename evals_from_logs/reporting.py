@@ -111,7 +111,7 @@ def render_review(result: dict) -> str:
            "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
         *(["The suite does not hold the logged replies that an earlier rubric of this test was tried on, "
            "so the new rubric was not tried on the logged replies to other prompts. It may pass some of them."] if result.get("not_tried_on_other_prompts") else []),
-        *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run will say so."] if result.get("accepted_although") else []),
+        *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run that includes it will say so."] if result.get("accepted_although") else []),
         f"Suite SHA256: {result['revision']}",
         "Reviewer labels are local and unauthenticated; this does not establish human grading.",
     ])

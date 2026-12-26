@@ -25,9 +25,9 @@ _SCHEME = r"(?:bearer|basic|token|digest|negotiate|api-?key|key)"
 _REAL_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|\*{1,2}(?:\s|\Z)|(?:true|false|null|none|undefined)\b))"""
 # A quoted value runs to its closing quote, past any that are escaped inside it. Without quotes it runs to a space, to
 # ; or &, which end it in a command and in an address, or to a comma or quote that ends it: one before a closing
-# bracket, another of them or the next name.
+# bracket, another of them or the next name. In a shell a backslash before a closing single quote is part of the value.
 _LABELLED_VALUE = (
-    _REAL_VALUE + r"""(?:"(?:[^"\\\n]|\\[^\n])+|'(?:[^'\\\n]|\\[^\n])+"""
+    _REAL_VALUE + r"""(?:"(?:[^"\\\n]|\\[^\n])+|'(?:[^'\\\n]|\\(?!'(?:[\s;&|)]|\Z))[^\n])+"""
     r"""|(?P<deep>\\{1,3})"(?:[^"\\\n]|(?!(?P=deep)")\\+"?)+|(?P<deeper>\\{1,3})'(?:[^'\\\n]|(?!(?P=deeper)')\\+'?)+"""
     r"""|(?:[^\s"',;&]|(?<=[^\s"',;&])["',](?![\s"',;&)\]}]|[\w.-]{1,40}["']?[=:]|\Z))+)"""
 )
@@ -36,7 +36,10 @@ _LABELLED_VALUE = (
 _BELOW = r"(?:[ \t]*\r?\n){1,2}[ \t]*(?!(?-i:[A-Z][A-Z0-9]*_[A-Z0-9_]*)=|[\w.-]{1,60}:[ \t]*\r?\n[ \t]+\S)"
 _ALONE = r"(?=[ \t]*(?:\r?\n|\Z))"
 # One value in a header that holds several, such as sid=abc or realm="staff only".
-_PART = r"""(?:\\{0,3}"(?=[^\s",;}\])])[^"\n]*"|[^\s"',%s]*)"""
+_PART = (
+    r"""(?:\\{0,3}"\\{0,3}"(?=[\s;,]|\Z)|"(?=[^\s",;}\])])(?:[^"\\\n]|\\[^\n])*"|\\{1,3}"(?=[^\s",;}\])])[^"\n]*\""""
+    r"""|[^\s"',%s]*)"""
+)
 _COOKIE = r"""[^\s"',;=]+=""" + _PART % ";"
 _PARAMETER = r"[\w-]{1,40}=(?![=\s]|\Z)" + _PART % ""
 # Each keeps its first group, such as the name of the variable, and replaces the rest.

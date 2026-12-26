@@ -412,6 +412,10 @@ def test_the_line_after_an_empty_label_is_kept_when_it_is_something_else(tmp_pat
     ('Set-Cookie: sid="orchard:pw"; Path=/', "Set-Cookie: [SECRET]"),
     ('"Set-Cookie: sid=\\"orchard:pw\\"; Path=/"', '"Set-Cookie: [SECRET]"'),
     ("Cookie: first=; sid=orchard:pw", "Cookie: [SECRET]"),
+    ('Cookie: first=""; sid="orchard:pw"; theme=blue', "Cookie: [SECRET]"),
+    ('Authorization: Digest username="sam", realm="the \\"old\\" orchard", nonce="", response="orchard"', "Authorization: Digest [SECRET]"),
+    ("$env:DB_PASSWORD='orchard\\'; Write-Host 'ready'", "$env:DB_PASSWORD=[SECRET]\\'; Write-Host 'ready'"),
+    ("DB_PASSWORD='orchard\\' pytest -k 'ready'", "DB_PASSWORD=[SECRET]\\' pytest -k 'ready'"),
     ('{"cookie": "sid=orchard; last=", "user": "sam"}', '{"cookie": "[SECRET]", "user": "sam"}'),
     ('Authorization: Digest username="sam", realm="the orchard", response="orchard"', "Authorization: Digest [SECRET]"),
     ('"Authorization": "Digest username=\\"sam\\", response=\\"orchard\\"", "x": 1', '"Authorization": "Digest [SECRET]", "x": 1'),
@@ -648,6 +652,36 @@ def test_a_pass_with_other_spaces_in_an_argument_is_another_command(tmp_path, ca
     rows = [codex_plain("Run them"), codex_call("a", "printf 'a  b'"), codex_output("a", 1), codex_call("b", "printf 'a b'"), codex_output("b", 0)]
     sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
     assert pick(outputs(tmp_path / "out")[1], "kind", "passed_later") == [("command_failed", False)]
+
+
+def test_arguments_are_kept_apart_and_shown_as_they_were(tmp_path, capsys):
+    rows = [codex_plain("Run them"),
+            codex_line("event_msg", type="exec_command_end", call_id="a", command=["cat", "two words.txt"], exit_code=1),
+            codex_line("event_msg", type="exec_command_end", call_id="b", command=["cat", "two", "words.txt"], exit_code=0),
+            codex_end("c", 1, "printf 'a  b'\n  | wc")]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert pick(outputs(tmp_path / "out")[1], "command", "passed_later") == [("cat 'two words.txt'", False), ("printf 'a  b' | wc", False)]
+
+
+def test_the_start_time_can_come_from_the_other_copy(tmp_path, capsys):
+    item = {"type": "CommandExecution", "id": "a", "command": "build", "exit_code": 1, "aggregated_output": "bad"}
+    rows = [{**codex_plain("First"), "timestamp": "2026-12-01T00:00:01Z"}, {**codex_plain("Second"), "timestamp": "2026-12-01T00:00:03Z"},
+            codex_end("a", 1, "build"), codex_line("event_msg", type="item_completed", started_at_ms=MIDNIGHT + 2000, item=item)]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert pick(outputs(tmp_path / "out")[1], "kind", "record") == [("command_failed", "a.jsonl:1")]
+
+
+def test_an_output_that_comes_in_two_parts_keeps_its_exit_code(tmp_path, capsys):
+    started = codex_line("response_item", type="function_call_output", call_id="a", output="Process running with session ID 4\nOutput:\n")
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run it"), codex_call("a"), started, codex_output("a", 1)]))
+    assert result["stats"]["commands"] == {"passed": 0, "failed": 1, "no_exit_code": 0}
+
+
+def test_commands_without_an_id_are_not_copies_of_each_other(tmp_path, capsys):
+    rows = [codex_plain("Run them")]
+    for code in (1, 2):
+        rows += [codex_call(None, f"run {code}"), codex_output(None, code)]
+    assert sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))["stats"]["commands"]["failed"] == 2
 
 
 def test_many_commands_are_read_in_linear_time(tmp_path, capsys):

@@ -100,6 +100,10 @@ def _same_words_do(new: dict, old: dict) -> bool:
     return any(grade(words_only, " ".join([*way, *STOPWORDS]))["passed"] for way in ways)
 
 
+# For a reason that was measured with an earlier rubric. The new one was not tried, so it gets no number of its own.
+NO_STRICTER = "asks for no more words than an earlier rubric that {}, and was not tried on them"
+
+
 def _what_it_asks(rubric: dict) -> list:
     """The parts of a rubric that decide a grade."""
     must = rubric.get("must_mention") or {}
@@ -123,10 +127,11 @@ def recheck_edited(test: dict, earlier: list[dict]) -> bool:
         found = [reason for reason in held if reason not in FIXED_REASONS and reason != DECLINED]
         others = known.get("other_prompts")
         tried = tried or bool(found or others and others["tried"])
-        if others and _what_it_asks(new) == _what_it_asks(old):
+        unchanged = _what_it_asks(new) == _what_it_asks(old)
+        if others and unchanged:
             test["known_bad"].setdefault("other_prompts", others)
         if _same_words_do(new, old):
-            from_replies += found
+            from_replies += [reason if unchanged else NO_STRICTER.format(reason) for reason in found if not reason.startswith(NO_STRICTER[:20])]
             # Asking for another behaviour is the decision that a declined request was waiting for.
             declined = declined or DECLINED in held and new["required_behaviour"] == old["required_behaviour"]
     reasons = weak_test_reasons(test["known_bad"]) + [DECLINED] * declined + from_replies

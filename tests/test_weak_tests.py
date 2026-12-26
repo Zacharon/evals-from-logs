@@ -12,7 +12,7 @@ from evals_from_logs.logs import LogRecord
 from evals_from_logs.models import OFFTOPIC_REPLY, REFUSAL_REPLY
 from evals_from_logs.pipeline import mine
 from evals_from_logs.rubrics import grade
-from evals_from_logs.suite import KNOWN_BAD, STOCK_REPLY, is_live, live_tests, run_suite, try_known_bad, weak_test_reasons
+from evals_from_logs.suite import KNOWN_BAD, NO_STRICTER, STOCK_REPLY, is_live, live_tests, run_suite, try_known_bad, weak_test_reasons
 
 ROOT = Path(__file__).resolve().parent.parent
 # Unrelated questions, as in an open chat log. No two replies can agree on anything.
@@ -203,7 +203,8 @@ def test_an_edit_that_asks_for_the_same_thing_keeps_the_reason_it_cannot_try_aga
         rubric.write_text(json.dumps(new), encoding="utf-8")
         edited = decide(path, "t", "edit", "--rubric", str(rubric))
         assert is_live(edited) is live
-        assert edited.get("held_back", []) == ([] if live else ["passes 50% of logged replies to other prompts"])
+        said = "passes 50% of logged replies to other prompts"
+        assert edited.get("held_back", []) == ([] if live else [said if new is test["rubric"] else NO_STRICTER.format(said)])
 
 
 def held_for_other_prompts(*terms, needed=1, behaviour="answer"):
@@ -235,8 +236,11 @@ def edited_to(tmp_path, test, behaviour, terms, needed):
 ])
 def test_an_edit_that_the_same_words_still_satisfy_stays_held_back(tmp_path, capsys, behaviour, terms, needed):
     edited = edited_to(tmp_path, held_for_other_prompts("granite"), behaviour, terms, needed)
-    assert "passes 50% of logged replies to other prompts" in edited["held_back"] and not is_live(edited)
-    assert "still held back" in capsys.readouterr().out
+    assert not is_live(edited)
+    # The number belongs to the earlier rubric. Three of these ask for the same as it did, in other words.
+    assert edited["held_back"][0] == NO_STRICTER.format("passes 50% of logged replies to other prompts")
+    said = capsys.readouterr().out
+    assert "still held back" in said and "was not tried on them" in said
 
 
 @pytest.mark.parametrize("behaviour,terms,needed", [("answer", ["granite", "ice"], 2), ("answer", ["bedrock"], 1), ("escalate", ["granite"], 1)])
@@ -288,6 +292,14 @@ def test_a_count_is_only_kept_for_the_rubric_it_was_measured_with(tmp_path, caps
     edited = edited_to(tmp_path, test, "answer", ["granite", "cedar"], 2)
     assert edited["known_bad"]["other_prompts"] == {"tried": 4, "accepted": 0}
     assert "not tried" not in capsys.readouterr().out
+
+
+def test_a_second_loose_edit_names_the_first_measurement_once(tmp_path):
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    path.write_text(json.dumps(as_suite(held_for_other_prompts("granite"))), encoding="utf-8")
+    for terms in (["granite", "basalt"], ["granite", "basalt", "marble"]):
+        rubric.write_text(json.dumps({"required_behaviour": "answer", "must_mention": {"terms": terms, "min_match": 1}}), encoding="utf-8")
+        assert decide(path, "t", "edit", "--rubric", str(rubric))["held_back"] == [NO_STRICTER.format("passes 50% of logged replies to other prompts")]
 
 
 def test_a_damaged_review_history_is_an_error_not_a_pass(tmp_path, capsys):

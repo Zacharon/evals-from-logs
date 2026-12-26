@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
@@ -298,13 +299,13 @@ class _Reader:
             return BOOKKEEPING
         if key in ("response_item/function_call", "response_item/custom_tool_call", "response_item/local_shell_call", "response_item/web_search_call"):
             self.add(line, "call")
-            self.called_at[str(payload.get("call_id"))] = line
+            self.called_at[str(payload.get("call_id") or "")] = line
             if payload.get("name") in CODEX_SHELL_TOOLS:
-                self.calls[str(payload.get("call_id"))] = _codex_arguments(payload.get("arguments"))
+                self.calls[str(payload.get("call_id") or "")] = _codex_arguments(payload.get("arguments"))
             return None
         if key in ("response_item/function_call_output", "response_item/custom_tool_call_output"):
-            call = str(payload.get("call_id"))
-            command = self.calls.pop(call, None)
+            call = str(payload.get("call_id") or "")
+            command = self.calls.get(call)
             if command:
                 code, output = _codex_header(payload.get("output"))
                 self.commands["plain"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
@@ -381,15 +382,16 @@ class _Reader:
         """A command and its copies name the same call. One of them counts, and rather one that has an exit code.
         With another id it counts as another command: a second run can look just like the first, and a failure
         must not be lost."""
-        kept: dict[object, Event] = {}
+        copies: dict[object, list[Event]] = {}
         for event in self.commands["structured"] + self.commands["plain"]:
-            name = event.call or event.line
-            other = kept.get(name)
-            if other is None:
-                kept[name] = event
-            elif other.exit_code is None and event.exit_code is not None:
-                kept[name] = replace(event, called_at=event.called_at or other.called_at, began=event.began or other.began)
-        return list(kept.values())
+            copies.setdefault(event.call or event.line, []).append(event)
+        return [
+            # Any copy can be the one that says when the command was started.
+            replace(next((event for event in same if event.exit_code is not None), same[0]),
+                    called_at=next((event.called_at for event in same if event.called_at), 0),
+                    began=next((event.began for event in same if event.began is not None), None))
+            for same in copies.values()
+        ]
 
 
 def _flat(text: str) -> str:
@@ -400,7 +402,7 @@ def _command_line(command: object) -> str:
     """The command a person would recognise: ["bash", "-lc", "pytest"] is "pytest"."""
     if isinstance(command, list) and all(isinstance(word, str) for word in command):
         wrapped = len(command) > 2 and command[-2].lower() in {"-c", "-lc", "-command", "/c"}
-        return command[-1] if wrapped else " ".join(command)
+        return command[-1] if wrapped else shlex.join(command)  # with quotes, so two words are not taken for one
     return command if isinstance(command, str) else ""
 
 
@@ -477,7 +479,14 @@ class _Scrubber:
 
     def short(self, text: str) -> str:
         """Scrub first, then cut at a word break."""
-        flat = " ".join(self(text).split())
+        return self._cut(" ".join(self(text).split()))
+
+    def command(self, text: str) -> str:
+        """Like `short`, with the spaces as they were typed. Inside an argument they can make it another command."""
+        return self._cut(" ".join(line.strip() for line in self(text).splitlines()).strip())
+
+    @staticmethod
+    def _cut(flat: str) -> str:
         return flat if len(flat) <= MAX_EXCERPT else flat[:MAX_EXCERPT + 1].rpartition(" ")[0] + " ..."
 
     def last_line(self, output: str) -> str:
@@ -585,7 +594,7 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
                 else:
                     failing[key] = {
                         "kind": "command_failed", "file": session.file, "line": event.line, "record": attempt["record"],
-                        "command": scrub.short(event.text), "passed_later": False, "attempts": [attempt],
+                        "command": scrub.command(event.text), "passed_later": False, "attempts": [attempt],
                     }
                     candidates.append(failing[key])
     for record in records:
