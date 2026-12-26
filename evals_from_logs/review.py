@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from .errors import InputError
-from .suite import recheck_edited, try_known_bad, validate_suite, weak_test_reasons
+from .suite import counted_although, recheck_edited, try_known_bad, validate_suite, words_never_found
 
 
 def replace_suite(path: Path, suite: dict, expected: str) -> str:
@@ -70,7 +70,9 @@ def review(args: argparse.Namespace) -> dict:
                 raise InputError("edit requires --rubric JSON file")
             test["rubric"] = read_rubric(Path(args.rubric))
             validate_suite(suite)
-            recheck_edited(test, before)
+            if lost := words_never_found(test):
+                raise InputError(f"must_mention terms {lost} would never be found: write them as lower-case words without punctuation, such as 'node js'")
+            untried = recheck_edited(test, before)
         elif args.rubric:
             raise InputError("--rubric requires edit")
         elif args.decision == "accept":
@@ -94,6 +96,8 @@ def review(args: argparse.Namespace) -> dict:
     result = {"id": args.id, "decision": args.decision, "revision": revision}
     if args.decision == "edit" and test.get("held_back"):
         result["held_back"] = test["held_back"]
-    if args.decision == "accept" and (weak := test.get("held_back") or weak_test_reasons(test["known_bad"])):
+    elif args.decision == "edit" and untried:
+        result["not_tried_on_other_prompts"] = True
+    if args.decision == "accept" and (weak := counted_although(test)):
         result["accepted_although"] = weak
     return result

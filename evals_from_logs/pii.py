@@ -18,12 +18,19 @@ _LABEL = (
     r"[\w-]{0,40}(?:api[_-]?key|access[_-]?key|private[_-]?key|auth[_-]?key|token|secret|(?<!no)passw(?:or)?d|passphrase|pwd|credentials?)"
     r"(?:[_-][\w-]{0,40}|\d{1,4}|key|value)?"
 )
-_QUOTE = r"""(?:\\{0,3}["'])?"""
-# A quoted value runs to its closing quote. A variable, or a word such as null, is not the secret itself.
-_LABELLED_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|(?:true|false|null|none|undefined)\b))(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+|[^\s"',;&]+)"""
-# A value on the line below its label. That line must hold nothing else, and must not be a label with a value of its own.
-_BELOW = r"(?:[ \t]*\r?\n){1,2}[ \t]*(?![\w.-]{1,60}(?::(?=\s|$)|[:=](?![=\s]|$)))"
-_ALONE = r"""(?=["'\\]{0,4}[ \t]*(?:\r?\n|\Z))"""
+_QUOTE = r"""(?:\\{0,3}["'`]|\*{1,2})?"""
+_BOLD = r"(?:\*{1,2}(?=\s))?"
+_REAL_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|\*{1,2}(?:\s|\Z)|(?:true|false|null|none|undefined)\b))"""
+# A quoted value runs to its closing quote. Without quotes it runs to a space, or to a separator that
+# ends it: one before a closing bracket, another separator or the next name, as in token=abc&page=2.
+_LABELLED_VALUE = (
+    _REAL_VALUE + r"""(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+"""
+    r"""|(?:[^\s"',;&]|(?<=[^\s"',;&])["',;&](?![\s"',;&)\]}]|[\w.-]{1,40}["']?[=:]|\Z))+)"""
+)
+# A value on the line below its label, when that line is one unbroken word. What it could be instead: another
+# variable, such as DB_HOST=localhost, or a name with an indented block below it. In doubt it is taken for the secret.
+_BELOW = r"(?:[ \t]*\r?\n){1,2}[ \t]*(?!(?-i:[A-Z][A-Z0-9]*_[A-Z0-9_]*)=|[\w.-]{1,60}:[ \t]*\r?\n[ \t]+\S)"
+_ALONE = r"(?=[ \t]*(?:\r?\n|\Z))"
 # Each keeps its first group, such as the name of the variable, and replaces the rest.
 SECRETS: list[re.Pattern[str]] = [
     re.compile(r"()-----BEGIN [A-Z ]{0,40}PRIVATE KEY.*?(?:-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S),
@@ -32,9 +39,11 @@ SECRETS: list[re.Pattern[str]] = [
         r"()\b(?:sk-[\w-]{16,}|[srp]k_(?:live|test)_\w{10,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|npm_\w{30,}"
         r"|hf_\w{20,}|xox[abeprs]-[\w-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,})"
     ),
+    # A cookie header can hold several: a=1; b=2.
+    re.compile(rf"(\b(?:set-)?cookie{_QUOTE}\s*[:=]\s*{_QUOTE})(?![$<\[{{(])[^\s\"',;=]+=[^\s\"',;]+(?:;[ \t]*[^\s\"',;=]+=[^\s\"',;]+)*", re.I),
     re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}\s*[:=]\s*{_QUOTE}(?:(?:bearer|basic|token)\s+)?)(?![$<\[{{(]|(?:bearer|basic|token)\s)[^\s\"',;]+", re.I),
-    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=])[ \t]*){_LABELLED_VALUE}", re.I),
-    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*[:=]{_BELOW}){_LABELLED_VALUE}{_ALONE}", re.I),
+    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=]){_BOLD}[ \t]*){_LABELLED_VALUE}", re.I),
+    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*[:=]{_BOLD}{_BELOW}){_REAL_VALUE}\S+{_ALONE}", re.I),
     re.compile(rf"(\s--?{_LABEL}\s+)(?!-){_LABELLED_VALUE}", re.I),
     re.compile(r"(\b(?:password|passphrase|passcode|secret|token|api key) (?:is|was) )(?=\S*\d)[^\s\"',;]+", re.I),
     # Long and mixing upper case, lower case and digits: generated, not typed.
@@ -43,7 +52,7 @@ SECRETS: list[re.Pattern[str]] = [
 
 # Order matters: card before phone, so a card number is not half-eaten as a phone.
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("EMAIL", re.compile(r"\b[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+\b")),
+    ("EMAIL", re.compile(r"(?:\b[\w.+-]{1,64}|\[SECRET\])@[\w-]+(?:\.[\w-]+)+\b")),
     ("EMAIL", re.compile(r"\b[a-z0-9_-]{1,64}(?:\s+dot\s+[a-z0-9_-]{1,64}){0,9}\s+at\s+[a-z0-9_-]{1,64}(?:\s+dot\s+[a-z]{2,64})+\b", re.I)),
     ("CARD", re.compile(r"\b(?:\d[ -]?){13,19}\b")),
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),

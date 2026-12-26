@@ -109,6 +109,8 @@ def render_review(result: dict) -> str:
         f"Recorded {result['decision']} for test {result['id']}",
         *([f"Saved, but still held back and not counted: the new rubric {'; '.join(result['held_back'])}. "
            "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
+        *(["It counts from now on. It was held back because of logged replies to other prompts. The suite does not hold those, "
+           "so the new rubric was not tried on the logged replies to other prompts."] if result.get("not_tried_on_other_prompts") else []),
         *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run will say so."] if result.get("accepted_although") else []),
         f"Suite SHA256: {result['revision']}",
         "Reviewer labels are local and unauthenticated; this does not establish human grading.",
@@ -178,7 +180,7 @@ def render_run(result: dict, max_failures: int = 10) -> str:
     if result.get("skipped_held_back"):
         lines.insert(2, f"  skipped {result['skipped_held_back']} held back as too weak; they are not in the totals above")
     if n := result.get("weak_tests_counted"):
-        lines.insert(2, f"  {n} of these tests also {'passes' if n == 1 else 'pass'} a reply known to be bad; known_bad in the suite says which")
+        lines.insert(2, f"  {n} of these tests {'is weak and counts' if n == 1 else 'are weak and count'} all the same: known_bad in the suite says what {'it accepts' if n == 1 else 'they accept'}")
     if result.get("skipped_rejected"):
         lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
     errors = [r for r in result["results"] if "error" in r]

@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from bisect import bisect
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -71,7 +72,9 @@ HARNESS_BLOCK = re.compile(
 )
 HARNESS_WHOLE = re.compile(r"\s*(?:# AGENTS\.md instructions\b.*|<([a-z]+(?:[_-][a-z]+)+)\b[^>]*>.*</\1>\s*)", re.S)
 # How a program says that it wrote this turn, such as "[T3 Code: the agent in T3 thread ... sent this message, not the user.]"
-NOT_THE_USER = re.compile(r"\s*\[[^\n]{0,400}?\bnot (?:from )?(?:the |a )?user\b[^\]\n]{0,100}\]", re.I)
+NOT_THE_USER = re.compile(
+    r"\s*\[(?:SYSTEM NOTIFICATION - NOT USER INPUT|[\w .-]{1,40}: [^\n]{0,400}?, not (?:from )?the user\b[^\]\n]{0,100})\]"
+)
 # How T3 Code opens the parts of an earlier conversation that it hands to a new one.
 EARLIER_TALK = re.compile(r"\s*(?:\[Historical (?:user|assistant|tool)\b|Context handoff \(\w{1,40}\):)")
 STOPPED = "[Request interrupted by user"
@@ -164,9 +167,9 @@ class _Reader:
         self.session = session
         self.calls: dict[str, str] = {}  # call id to command line
         self.called_at: dict[str, int] = {}  # call id to the line of the call
-        # Newer Codex files record requests and commands twice. The structured copy is preferred.
-        self.structured: dict[str, list[Event]] = {"request": [], "command": []}
-        self.plain: dict[str, list[Event]] = {"request": [], "command": []}
+        # Codex files can record a request up to three times and a command twice. The plain copy is the last choice.
+        self.requests: dict[str, list[Event]] = {"event": [], "item": [], "plain": []}
+        self.commands: dict[str, list[Event]] = {"structured": [], "plain": []}
         self.saw_meta = False
 
     def add(self, line: int, kind: str, **fields) -> None:
@@ -284,7 +287,7 @@ class _Reader:
         if key == "response_item/message":
             return self._codex_message(line, payload, ts)
         if key == "event_msg/user_message":
-            return self._codex_request(line, payload.get("message"), ts, self.structured)
+            return self._codex_request(line, payload.get("message"), ts, "event")
         if key == "event_msg/item_completed":
             return self._codex_item(line, payload.get("item"), ts, payload.get("started_at_ms"))
         if key == "event_msg/exec_command_end":
@@ -305,15 +308,15 @@ class _Reader:
             command = self.calls.pop(call, None)
             if command:
                 code, output = _codex_header(payload.get("output"))
-                self.plain["command"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
-                                                   call=call, called_at=self.called_at.get(call, 0)))
+                self.commands["plain"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
+                                                    call=call, called_at=self.called_at.get(call, 0)))
             return None
         raise ValueError(f"line type {key!r}")
 
     def _codex_message(self, line: int, payload: dict, ts: str) -> str | None:
         role = payload.get("role")
         if role == "user":
-            return self._codex_request(line, payload.get("content"), ts, self.plain)
+            return self._codex_request(line, payload.get("content"), ts, "plain")
         if role == "assistant":
             if payload.get("phase") == "commentary":
                 return BOOKKEEPING
@@ -323,20 +326,20 @@ class _Reader:
             return HARNESS
         raise ValueError(f"message role {role!r}")
 
-    def _codex_request(self, line: int, content: object, ts: str, kept: dict[str, list[Event]]) -> str | None:
+    def _codex_request(self, line: int, content: object, ts: str, form: str) -> str | None:
         text = _text(_without_earlier_talk(content))
         if NOT_THE_USER.match(text):
             return self._not_the_user(line, text, ts)
         own = _own_words(text)
         if not own:
             return HARNESS
-        kept["request"].append(Event(line, "request", own, ts))
+        self.requests[form].append(Event(line, "request", own, ts))
         return None
 
     def _codex_item(self, line: int, item: object, ts: str, started_ms: object) -> str | None:
         kind = item.get("type") if isinstance(item, dict) else None
         if kind == "UserMessage":
-            return self._codex_request(line, item.get("content"), ts, self.structured)
+            return self._codex_request(line, item.get("content"), ts, "item")
         if kind == "CommandExecution":
             return self._codex_command(line, item, ts, started_ms / 1000 if type(started_ms) in (int, float) else None)
         if kind in CODEX_COPIES:
@@ -347,24 +350,52 @@ class _Reader:
         code = item.get("exit_code")
         code = code if type(code) is int and item.get("status") != "declined" else None
         output, call = item.get("aggregated_output"), str(item.get("call_id") or item.get("id") or "")
-        self.structured["command"].append(Event(
+        self.commands["structured"].append(Event(
             line, "command", _command_line(item.get("command")), ts, exit_code=code,
             output=_output_end(output) if code and isinstance(output, str) else "", call=call, called_at=self.called_at.get(call, 0), began=began,
         ))
 
     def finish(self) -> None:
-        for kind, structured in self.structured.items():
-            calls = {event.call for event in structured if event.call}
-            twins = Counter(" ".join(event.text.split()) for event in structured)
-            for event in self.plain[kind]:
-                text = " ".join(event.text.split())
-                if twins[text] > 0 or event.call in calls:
-                    twins[text] -= 1
-                    self.session.left_out[COPY] += 1
-                else:  # a file can start in the older format and go on in the newer one
-                    self.session.events.append(event)
-            self.session.events += structured
-        self.session.events.sort(key=lambda event: event.line)
+        """Keep one copy of each request and command. A file can start in the older format and go on in the newer one."""
+        kept = self._requests_once() + self._commands_once()
+        if copies := sum(map(len, [*self.requests.values(), *self.commands.values()])) - len(kept):
+            self.session.left_out[COPY] += copies
+        self.session.events = sorted(self.session.events + kept, key=lambda event: event.line)
+
+    def _acted_between(self, line: int, other: int) -> bool:
+        return bisect(self.acts, line) != bisect(self.acts, other)
+
+    def _requests_once(self) -> list[Event]:
+        """Copies of a request have the same words, with no reply or tool call between them. Asked twice there,
+        it is in one form twice, so the form that holds it most often is the one to keep."""
+        self.acts = sorted(event.line for event in self.session.events if event.kind in ("reply", "call"))
+        found: dict[tuple[int, str], dict[str, list[Event]]] = {}
+        for form, events in self.requests.items():
+            for event in events:
+                found.setdefault((bisect(self.acts, event.line), _flat(event.text)), {}).setdefault(form, []).append(event)
+        return [event for forms in found.values() for event in max(forms.values(), key=len)]
+
+    def _commands_once(self) -> list[Event]:
+        """A plain copy names the same call as the structured one. Newer files give the structured one another id,
+        so there it is the nearest that ran the same command with the same result at the same time."""
+        structured, plain = self.commands["structured"], self.commands["plain"]
+        calls = {event.call for event in structured if event.call}
+        left = [event for event in plain if event.call not in calls]
+        for event in structured:
+            if event.call in self.called_at:  # its call is known, so another call is not its copy
+                continue
+            twins = [
+                other for other in left
+                if _flat(other.text) == _flat(event.text) and (other.exit_code == event.exit_code or None in (other.exit_code, event.exit_code))
+                and other.called_at <= event.line and (event.line <= other.line or not self._acted_between(other.line, event.line))
+            ]
+            if twins:
+                left.remove(min(twins, key=lambda other: abs(other.line - event.line)))
+        return structured + left
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
 
 
 def _command_line(command: object) -> str:
@@ -456,13 +487,14 @@ class _Scrubber:
         return self.short(lines[-1]) if lines else ""
 
 
-# The parts of a session's file name that say when and which. Long ids would otherwise be taken for keys.
-_FILE_ID = re.compile(r"(\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})", re.I)
+# The names both programs give their files. The id in one would otherwise be taken for a key or a phone number.
+_USUAL_NAME = re.compile(r"(?:rollout-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-)?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.jsonl", re.I)
 
 
 def _file_label(name: str, scrub: _Scrubber, taken: set[str]) -> str:
     """The name both files use for a session file. Two names that are equal once scrubbed get a number."""
-    label = scrubbed = "".join(part if i % 2 else scrub(part) for i, part in enumerate(_FILE_ID.split(name)))
+    folder, slash, file = name.rpartition("/")
+    label = scrubbed = scrub(folder + slash) + file if _USUAL_NAME.fullmatch(file) else scrub(name)
     number = 1
     while label in taken:
         number += 1

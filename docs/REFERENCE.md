@@ -83,11 +83,12 @@ Output goes to `runs/<name>/`. Both `runs/` and `data/private/` are git-ignored.
 
 Each has the `file`, the `line` and the `record` it belongs to. A command also has its `exit_code`, the last line of its output, and `passed_later`, which is true if the same command passed later in that session.
 
-Every line is used, left out for a stated reason, or counted as unknown, and the three add up to the number of lines read. Left out: blank lines, hidden reasoning, bookkeeping, text the harness added, messages from other programs, and work done by subagents. Newer Codex files hold a request or a command twice, and a line counts as a copy only when its twin is there. Unknown lines are listed under `unknown_lines` with the first place each kind appears.
+Every line is used, left out for a stated reason, or counted as unknown, and the three add up to the number of lines read. Left out: blank lines, hidden reasoning, bookkeeping, text the harness added, messages from other programs, and work done by subagents. Unknown lines are listed under `unknown_lines` with the first place each kind appears.
 
 - **Neither format is documented by its maker.** The current ones were worked out from real files. Exit codes in older Codex files, which only have them in the tool output, were tested on made-up lines alone.
+- **Codex files can hold a request up to three times and a command twice.** Requests with the same words are copies when the agent did nothing between them. If one form of the line holds the words twice there, you asked twice. A command and its copy share the id of the call. Newer files give the copy another id, and then it has to be the same command with the same result at the same time.
 - **A failure belongs to the request that started the command**, also when you wrote again before it ended. Newer Codex files do not link the two, so there the start time of the command decides.
-- **A message counts as written by a program only when it says so**, in the way Claude Code, Codex and T3 Code are known to. A message from another tool that says nothing will look like yours.
+- **A message counts as written by a program only when it says so**, in the way Claude Code, Codex and T3 Code are known to, such as an opening `[T3 Code: ... sent this message, not the user.]`. A message from another tool that says nothing will look like yours.
 - **A command with no exit code is neither a pass nor a failure.** Background commands are the usual case. The count is reported.
 - **Corrections are found by wording, in English.** Some will be missed and some will be wrong.
 - **A follow-up such as "now do the same for the other file" makes a poor test**, because a model that is asked it alone has no context. Reject those in review.
@@ -137,11 +138,12 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 
 - `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
 - A blank `--reviewer` or `--note` is refused.
-- An edited test is tried on the [known-bad replies](WEAK_TESTS.md#the-rule-now) again. If its new rubric accepts one, the edit is saved, the test stays held back, and the command says why. The logged replies are not in the suite, so a test held back because of them stays held back until an edit asks for other words or another behaviour. To count such a test as it is, accept it.
+- An edited test is tried on the [known-bad replies](WEAK_TESTS.md#the-rule-now) again. If its new rubric accepts one, the edit is saved, the test stays held back, and the command says why. The logged replies are not in the suite, so a test held back because of them cannot be tried on them again. It stays held back while the words that were enough for the old rubric are still enough for the new one. If an edit asks for more than that it counts, and the command says that it was not tried on those replies. To count a test as it is, accept it.
+- An edit is refused if a `must_mention` term could never be found. The grader compares lower-case words, so `Node.js` has to be `node js`.
 - A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
 - `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
 - `run` reports how many rejected and held-back tests it left out, as `skipped_rejected` and `skipped_held_back` in JSON and a line each in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
-- `run` also reports `weak_tests_counted`: tests that count although they pass a known-bad reply. That happens when a person accepted one as it is, wrote one by hand, or mined with `--count-off-topic`.
+- `run` also reports `weak_tests_counted`: tests that count although they pass a known-bad reply, or passed more than a quarter of the logged replies to other prompts. That happens when a person accepted one as it is, wrote one by hand, or mined with `--count-off-topic`.
 
 ## Known limits
 
@@ -150,7 +152,11 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 - **One wrong reply can set the check.** When a cluster has too few or too different replies to vote, each test takes its words from its own logged reply. If that reply is long, on topic and wrong, the draft asks for the wrong content. Review is what catches it.
 - **Held-back tests are gaps.** They cover real traffic that nothing tests until a person writes the check. The tables report how many and how much traffic.
 - **Bad-response detection is partial.** Invented facts that read normally are mostly not flagged. The consensus rule, not the flag, is what keeps them out.
-- **Secrets are scrubbed by patterns too:** common key formats, logins in addresses, and values next to words like `password` or `token`. How many real secrets it misses has not been measured.
+- **Secrets are scrubbed by patterns too:** common key formats, logins in addresses, and values next to words like `password` or `token`, or alone on the line below. How many real secrets it misses has not been measured. Known misses:
+  - one with no label and no known format
+  - the rest of one that has spaces and no quotes: only its first word goes, and on the line below its label none of it does
+  - one that looks like a variable or a placeholder, because it starts with `$`, `<`, `{`, `[` or `(`
+- **The scrub also removes some text that is not secret.** A single word below a line such as `token =` is taken for the token, also in code.
 - **Only the exact account name is removed from agent sessions.** An online handle or a full name that differs from it stays. Both turned up in a trial on real files.
 - **The scrub misses bare names** such as "this is for" followed by a name, and it leaves order numbers in place.
 - **Replies from `run` are not scrubbed.** A model that repeats personal data has it stored in the run file. Read the file before you commit it.

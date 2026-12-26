@@ -155,7 +155,8 @@ def test_an_edited_test_counts_only_if_its_new_rubric_rejects_the_known_bad_repl
     assert ("held_back" in edited) is not counted
     assert ("still held back" in printed) is not counted
     assert (edited["known_bad"]["accepted"] == []) is counted
-    assert "other_prompts" not in edited["known_bad"]  # the suite file does not hold those replies
+    # The suite file does not hold those replies. The old count stays only while the old reply would still do.
+    assert ("other_prompts" in edited["known_bad"]) is not counted
     assert is_live(decide("accept"))  # a person can still count it as it is
 
 
@@ -185,7 +186,7 @@ def test_accepting_a_weak_test_is_said_at_the_decision_and_in_every_run(tmp_path
     assert "off-topic reply" in accepted["known_bad"]["accepted"]
     assert "passes a fixed off-topic reply" in capsys.readouterr().out
     assert main(["run", "--suite", str(path), "--model", "mock-offtopic"]) == 0
-    assert "1 of these tests also passes a reply known to be bad" in capsys.readouterr().out
+    assert "1 of these tests is weak and counts all the same" in capsys.readouterr().out
     result = run_suite(json.loads(path.read_text(encoding="utf-8")), Fixed(OFFTOPIC_REPLY))
     assert (result["passed"], result["weak_tests_counted"]) == (1, 1)
 
@@ -203,6 +204,64 @@ def test_an_edit_that_asks_for_the_same_thing_keeps_the_reason_it_cannot_try_aga
         edited = decide(path, "t", "edit", "--rubric", str(rubric))
         assert is_live(edited) is live
         assert edited.get("held_back", []) == ([] if live else ["passes 50% of logged replies to other prompts"])
+
+
+def held_for_other_prompts(*terms, needed=1, behaviour="answer"):
+    """Held back only because of logged replies to other prompts, which the suite does not hold."""
+    test = drafted(behaviour, terms, needed)
+    test["known_bad"] = {"rejected": list(KNOWN_BAD), "accepted": [], "other_prompts": {"tried": 2, "accepted": 1}}
+    return {**test, "held_back": ["passes 50% of logged replies to other prompts"]}
+
+
+def test_accepting_a_test_that_passes_other_topics_is_said_in_every_run(tmp_path, capsys):
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps(as_suite(held_for_other_prompts("granite"))), encoding="utf-8")
+    decide(path, "t", "accept")
+    assert "passes 50% of logged replies to other prompts" in capsys.readouterr().out
+    result = run_suite(json.loads(path.read_text(encoding="utf-8")), Fixed("Granite belongs in the garden."))
+    assert (result["passed"], result["weak_tests_counted"]) == (1, 1)
+
+
+def edited_to(tmp_path, test, behaviour, terms, needed):
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    path.write_text(json.dumps(as_suite(test)), encoding="utf-8")
+    rubric.write_text(json.dumps({"required_behaviour": behaviour, "must_mention": {"terms": terms, "min_match": needed}}), encoding="utf-8")
+    return decide(path, "t", "edit", "--rubric", str(rubric))
+
+
+@pytest.mark.parametrize("behaviour,terms,needed", [
+    ("answer", ["granite", "granite"], 1), ("answer", ["granite", "granite"], 2), ("answer", ["granites"], 1),
+    ("answer", ["granite", "basalt"], 1), ("answer", ["granite", "the"], 2), ("any", ["granite"], 1),
+])
+def test_an_edit_that_the_same_words_still_satisfy_stays_held_back(tmp_path, capsys, behaviour, terms, needed):
+    edited = edited_to(tmp_path, held_for_other_prompts("granite"), behaviour, terms, needed)
+    assert "passes 50% of logged replies to other prompts" in edited["held_back"] and not is_live(edited)
+    assert "still held back" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("behaviour,terms,needed", [("answer", ["granite", "ice"], 2), ("answer", ["bedrock"], 1), ("escalate", ["granite"], 1)])
+def test_an_edit_that_asks_for_more_counts_and_says_what_was_not_tried(tmp_path, capsys, behaviour, terms, needed):
+    edited = edited_to(tmp_path, held_for_other_prompts("granite"), behaviour, terms, needed)
+    assert is_live(edited) and "held_back" not in edited
+    assert "not tried on the logged replies to other prompts" in capsys.readouterr().out
+
+
+def test_an_edit_with_a_word_the_grader_can_never_find_is_refused(tmp_path, capsys):
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    path.write_text(json.dumps(as_suite(held_for_other_prompts("granite"))), encoding="utf-8")
+    rubric.write_text(json.dumps({"required_behaviour": "answer", "must_mention": {"terms": ["Granite", "node.js", "ice sheet"], "min_match": 1}}), encoding="utf-8")
+    before = path.read_bytes()
+    assert main(["review", "--suite", str(path), "--id", "t", "--decision", "edit", "--expected", hashlib.sha256(before).hexdigest(),
+                 "--reviewer", "automated test fixture", "--note", "not human grading", "--rubric", str(rubric)]) == 1
+    assert "['Granite', 'node.js'] would never be found" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
+def test_raising_the_number_of_words_is_a_real_change(tmp_path):
+    assert is_live(edited_to(tmp_path, held_for_other_prompts("granite", "ice"), "answer", ["granite", "ice"], 2))
+    many = [f"word{chr(97 + n)}" for n in range(24)]
+    assert not is_live(edited_to(tmp_path, held_for_other_prompts(*many, needed=12), "answer", many, 12))
+    assert is_live(edited_to(tmp_path, held_for_other_prompts(*many, needed=12), "answer", ["bedrock"], 1))
 
 
 def test_the_published_suite_keeps_the_tests_its_stored_model_runs_used():

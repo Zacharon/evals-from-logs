@@ -7,6 +7,7 @@ import pytest
 
 from evals_from_logs.cli import main
 from evals_from_logs.logs import load_logs
+from evals_from_logs.pii import scrub_text
 from evals_from_logs.sessions import correction_signal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -352,6 +353,12 @@ def test_half_an_emoji_in_a_session_does_not_stop_the_export(tmp_path, capsys):
     ("export DB_PASSWORD=\norchard-pw", "export DB_PASSWORD="),
     ("The api_key:\n\n  orchard-pw\nis old", "is old"),
     ("DB_PASSWORD=\r\norchard-pw", "DB_PASSWORD="),
+    ("DB_PASSWORD=\norchard:pw", "DB_PASSWORD="),
+    ("DB_PASSWORD=\norchard=pw", "DB_PASSWORD="),
+    ("DB_PASSWORD=\nto,orchard;pw&x", "DB_PASSWORD="),
+    ("DB_PASSWORD=\nQ=orchard", "DB_PASSWORD="),
+    ("password:\norchard:\nis old", "is old"),
+    ("**Password:**\norchard", "**Password:**"),
 ])
 def test_a_secret_on_the_line_after_its_label_is_scrubbed(tmp_path, capsys, text, rest):
     path = write_session(tmp_path / "a.jsonl", [
@@ -371,6 +378,34 @@ def test_a_secret_on_the_line_after_its_label_is_scrubbed(tmp_path, capsys, text
 def test_the_line_after_an_empty_label_is_kept_when_it_is_something_else(tmp_path, capsys, text):
     sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [claude_line("user", text)]))
     assert outputs(tmp_path / "out")[0][0]["prompt"] == text
+
+
+@pytest.mark.parametrize("text,scrubbed", [
+    ("DB_PASSWORD=to,orchard;pw and more", "DB_PASSWORD=[SECRET] and more"),
+    ("**Password:** orchard", "**Password:** [SECRET]"),
+    ("**Password**: orchard", "**Password**: [SECRET]"),
+    ("`DB_PASSWORD`: orchard", "`DB_PASSWORD`: [SECRET]"),
+    ("Cookie: theme=dark; sid=orchard; lang=en", "Cookie: [SECRET]"),
+    ("https://host.example/?token=orchard&page=2", "https://host.example/?token=[SECRET]&page=2"),
+    ("{password:orchard,user:sam}", "{password:[SECRET],user:sam}"),
+    ("Password=orchard;Server=db", "Password=[SECRET];Server=db"),
+    ("['--password=orchard','--fast']", "['--password=[SECRET]','--fast']"),
+])
+def test_a_secret_is_removed_up_to_its_end_and_no_further(text, scrubbed):
+    assert scrub_text(text)[0] == scrubbed
+
+
+@pytest.mark.parametrize("name", [
+    "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb@example.test.jsonl",
+    "sam.bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb@example.test.jsonl",
+    "2026-12-01T09-00-00@example.test/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.jsonl",
+    "rollout-2026-12-01T09-00-00-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb@example.test.jsonl",
+])
+def test_an_id_in_a_file_name_does_not_hide_an_address(tmp_path, capsys, name):
+    write_session(tmp_path / "in" / name, [claude_line("user", "Fix it"), {"type": "hologram"}, claude_line("user", "No, wrong")])
+    sessions(capsys, tmp_path / "out", tmp_path / "in")
+    written = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "out").iterdir())
+    assert "example.test" not in written and "[EMAIL]" in written
 
 
 def test_personal_data_in_a_file_name_is_scrubbed_and_names_stay_different(tmp_path, capsys):
@@ -467,6 +502,12 @@ def test_a_message_that_says_another_agent_wrote_it_is_not_a_request(tmp_path, c
     assert result["stats"]["lines_left_out"] == {"added by the harness": 2, "copy of another line": 1, "written by another program": 3}
 
 
+def test_a_request_that_only_mentions_the_words_is_still_a_request(tmp_path, capsys):
+    text = "[not a user request] Please quote this literal label."
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [claude_line("user", text)]))
+    assert [row["prompt"] for row in outputs(tmp_path / "out")[0]] == [text]
+
+
 def test_only_a_line_with_a_twin_is_a_copy(tmp_path, capsys):
     path = write_session(tmp_path / "rollout.jsonl", [
         codex_plain("Legacy only"),
@@ -477,6 +518,75 @@ def test_only_a_line_with_a_twin_is_a_copy(tmp_path, capsys):
     result = sessions(capsys, tmp_path / "out", path)
     assert [row["prompt"] for row in outputs(tmp_path / "out")[0]] == ["Legacy only", "Both", "Structured only", "Both"]
     assert result["stats"]["lines_left_out"] == {"copy of another line": 1}
+
+
+def codex_reply(text):
+    return codex_line("response_item", type="message", role="assistant", content=[{"type": "output_text", "text": text}])
+
+
+def codex_item(text):
+    return codex_line("event_msg", type="item_completed", item={"type": "UserMessage", "content": [{"type": "text", "text": text}]})
+
+
+def codex_event(text):
+    return codex_line("event_msg", type="user_message", message=text)
+
+
+def codex_call(call, command="pytest"):
+    return codex_line("response_item", type="function_call", call_id=call, name="shell", arguments=json.dumps({"command": ["bash", "-lc", command]}))
+
+
+def codex_output(call, code):
+    return codex_line("response_item", type="function_call_output", call_id=call, output=f"Exit code: {code}\nOutput:\ndone")
+
+
+def codex_end(call, code, command="pytest"):
+    return codex_line("event_msg", type="exec_command_end", call_id=call, command=["bash", "-lc", command], exit_code=code, aggregated_output="done")
+
+
+def codex_done(code, command="pytest"):
+    """A finished command as newer files write it: its id is not the id of the call."""
+    item = {"type": "CommandExecution", "id": "exec-9", "command": ["bash", "-lc", command], "exit_code": code, "aggregated_output": "done"}
+    return codex_line("event_msg", type="item_completed", item=item)
+
+
+def test_the_same_words_asked_twice_are_two_requests_whichever_has_a_copy(tmp_path, capsys):
+    for number, rows in enumerate([
+        [codex_plain("Status?"), codex_reply("One."), codex_plain("Status?"), codex_event("Status?"), codex_reply("Two.")],
+        [codex_plain("Status?"), codex_event("Status?"), codex_reply("One."), codex_plain("Status?"), codex_reply("Two.")],
+        [codex_plain("Status?"), codex_item("Status?"), codex_reply("One."), codex_event("Status?"), codex_reply("Two.")],
+    ]):
+        out = tmp_path / str(number)
+        result = sessions(capsys, out, write_session(tmp_path / f"{number}.jsonl", rows))
+        assert [(r["prompt"], r["response"]) for r in outputs(out)[0]] == [("Status?", "One."), ("Status?", "Two.")]
+        assert result["stats"]["lines_left_out"] == {"copy of another line": 1}
+
+
+def test_three_copies_of_one_request_are_one_request(tmp_path, capsys):
+    rows = [codex_plain("Status?"), codex_event("Status?"), codex_item("Status?"), codex_reply("Fine.")]
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert [(r["prompt"], r["response"]) for r in outputs(tmp_path / "out")[0]] == [("Status?", "Fine.")]
+    assert result["stats"]["lines_left_out"] == {"copy of another line": 2}
+
+
+@pytest.mark.parametrize("rows,copies", [
+    ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_end("new", 0), codex_output("new", 0)], 1),
+    ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_done(0), codex_output("new", 0)], 1),
+    ([codex_call("old"), codex_output("old", 1), codex_call("new"), codex_output("new", 0), codex_done(0)], 1),
+    ([codex_call("old"), codex_call("new"), codex_output("old", 1), codex_done(0), codex_output("new", 0)], 1),
+    ([codex_call("old"), codex_output("old", 1), codex_done(0)], 0),
+])
+def test_a_failure_is_not_taken_for_a_copy_of_a_later_pass(tmp_path, capsys, rows, copies):
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run them"), *rows]))
+    assert pick(outputs(tmp_path / "out")[1], "kind", "command", "exit_code", "passed_later") == [("command_failed", "pytest", 1, True)]
+    assert result["stats"]["commands"] == {"passed": 1, "failed": 1, "no_exit_code": 0}
+    assert result["stats"]["lines_left_out"].get("copy of another line", 0) == copies
+
+
+def test_a_command_that_failed_again_later_is_a_repeat_not_a_copy(tmp_path, capsys):
+    rows = [codex_plain("Run them"), codex_call("old"), codex_output("old", 1), codex_reply("It fails."), codex_done(1)]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert pick(outputs(tmp_path / "out")[1], "kind", "lines") == [("repeated_failure", [3, 5])]
 
 
 def test_blank_lines_are_counted_and_odd_types_do_not_stop_the_export(tmp_path, capsys):

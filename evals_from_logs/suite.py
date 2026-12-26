@@ -9,6 +9,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
+from itertools import combinations
 from pathlib import Path
 
 from .errors import EvalsError, InputError
@@ -26,6 +27,7 @@ from .rubrics import (
     word_spread,
 )
 from .runs import Journal, collect, dump_run, endpoint_id, journal_path, pick_sample, suite_fingerprint, usage_totals
+from .text import STOPWORDS, stem, stems
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
@@ -39,6 +41,10 @@ KNOWN_BAD: dict[str, tuple[str | None, str]] = {
     "polite refusal": (REFUSAL_REPLY, "passes a polite refusal"),
     "off-topic reply": (OFFTOPIC_REPLY, "passes a fixed off-topic reply"),
 }
+FIXED_REASONS = {why for _, why in KNOWN_BAD.values()}
+DECLINED = "the logged reply declined, so a person must decide what is right"
+# How many ways to satisfy an old rubric are tried on an edited one. Beyond this, only all its words at once.
+MOST_WAYS = 5000
 # A draft that passes this share of logged replies to other clusters is not about its prompt.
 MAX_OTHER_REPLY_SHARE = 0.25
 
@@ -76,26 +82,53 @@ def weak_test_reasons(record: dict) -> list[str]:
     return reasons
 
 
-def _asks_for(test: dict) -> tuple:
+def words_never_found(test: dict) -> list[str]:
+    """Terms the grader cannot find in any reply. It compares lower-case words, so "Node.js" has to be "node js"."""
     must = test["rubric"].get("must_mention") or {}
-    return test["rubric"]["required_behaviour"], sorted(must.get("terms", [])), must.get("min_match", 0)
+    return [term for term in must.get("terms", []) if any(stem(word) not in stems(word) for word in term.split())]
 
 
-def recheck_edited(test: dict, before: dict) -> None:
+def _same_words_do(new: dict, old: dict) -> bool:
+    """Whether a reply with just enough words for the old rubric has enough for the new one. Everyday words come for free."""
+    if new["required_behaviour"] not in ("answer", ANY_BEHAVIOUR, old["required_behaviour"]):
+        return False
+    must = old.get("must_mention") or {"terms": [], "min_match": 0}
+    ways = combinations(must["terms"], must["min_match"])
+    if math.comb(len(must["terms"]), must["min_match"]) > MOST_WAYS:
+        ways = [must["terms"]]
+    words_only = {"required_behaviour": ANY_BEHAVIOUR, "must_mention": new.get("must_mention")}
+    return any(grade(words_only, " ".join([*way, *STOPWORDS]))["passed"] for way in ways)
+
+
+def recheck_edited(test: dict, before: dict) -> bool:
     """Try an edited test again, so its new rubric has to earn its place like a draft does.
 
     The suite does not hold the logged replies, so a reason that came from them cannot be tried again.
-    It stays when the new rubric asks for the same behaviour and words as the old one."""
+    It stays while words that were enough before are still enough. Returns whether the edit removed such a reason."""
+    old, new = before["rubric"], test["rubric"]
     test["known_bad"] = try_known_bad(test)
     test.pop("held_back", None)
     reasons = weak_test_reasons(test["known_bad"])
-    if _asks_for(test) == _asks_for(before):
+    not_retried = [reason for reason in before.get("held_back", []) if reason not in FIXED_REASONS]
+    from_replies = [reason for reason in not_retried if reason != DECLINED]
+    if _same_words_do(new, old):
         if others := before.get("known_bad", {}).get("other_prompts"):
             test["known_bad"]["other_prompts"] = others
-        fixed_replies = {why for _, why in KNOWN_BAD.values()}
-        reasons += [reason for reason in before.get("held_back", []) if reason not in fixed_replies]
+        # Asking for another behaviour is the decision that a declined request was waiting for.
+        reasons += not_retried if new["required_behaviour"] == old["required_behaviour"] else from_replies
+        from_replies = []
     if reasons:
         test["held_back"] = reasons
+    return bool(from_replies)
+
+
+def counted_although(test: dict) -> list[str]:
+    """What is known against a test that counts. A person who accepts a test settles whether declining was right, not the rest."""
+    record = try_known_bad(test)
+    if others := test.get("known_bad", {}).get("other_prompts"):
+        record["other_prompts"] = others
+    older = [reason for reason in test.get("held_back", []) if reason not in FIXED_REASONS and reason != DECLINED]
+    return list(dict.fromkeys(weak_test_reasons(record) + older))
 
 
 def is_live(test: dict) -> bool:
@@ -171,7 +204,7 @@ def write_suite(
                 test_rubric["must_mention"].get("from") == "source_response"
                 and REFUSAL.search(source["response"]) and test_rubric["required_behaviour"] == ANY_BEHAVIOUR
             ):
-                reasons.append("the logged reply declined, so a person must decide what is right")
+                reasons.append(DECLINED)
             if reasons:
                 test["held_back"] = reasons
             tests.append(test)
@@ -323,7 +356,7 @@ def run_suite(
         # Drafts too weak to tell an answer from a non-answer. They need a person first.
         "skipped_held_back": held,
         # Counted all the same: a person accepted or wrote them, or the suite was mined with --count-off-topic.
-        "weak_tests_counted": sum(1 for test in runnable if try_known_bad(test)["accepted"]),
+        "weak_tests_counted": sum(1 for test in runnable if counted_although(test)),
         "passed": n_passed,
         "errors": errors,
         "pass_rate": round(n_passed / answered, 4) if answered else None,
