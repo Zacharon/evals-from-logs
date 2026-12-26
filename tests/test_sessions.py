@@ -663,11 +663,18 @@ def test_arguments_are_kept_apart_and_shown_as_they_were(tmp_path, capsys):
     assert pick(outputs(tmp_path / "out")[1], "command", "passed_later") == [("cat 'two words.txt'", False), ("printf 'a  b' | wc", False)]
 
 
-def test_a_windows_path_reads_the_same_in_a_list_and_as_typed(tmp_path, capsys):
-    rows = [codex_plain("Run it"), codex_line("event_msg", type="exec_command_end", call_id="a", command=["python", "tools\\check.py"], exit_code=1),
-            codex_call("b", "python tools\\check.py"), codex_output("b", 0)]
+@pytest.mark.parametrize("words, typed, same", [
+    (["python", "tools\\check.py"], "python tools\\check.py", True),
+    (["python", "tools\\check.py"], "python 'tools\\check.py'", True),
+    (["python", "tools\\check.py"], 'python "tools\\check.py"', True),
+    (["cat", "two words.txt", ""], 'cat "two words.txt" ""', True),
+    (["cat", "two words.txt"], "cat two words.txt", False),
+    (["cat", "two  words.txt"], 'cat "two words.txt"', False),
+])
+def test_a_command_in_a_list_is_the_one_that_was_typed(tmp_path, capsys, words, typed, same):
+    rows = [codex_plain("Run it"), codex_line("event_msg", type="exec_command_end", call_id="a", command=words, exit_code=1), codex_call("b", typed), codex_output("b", 0)]
     sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
-    assert pick(outputs(tmp_path / "out")[1], "command", "passed_later") == [("python tools\\check.py", True)]
+    assert pick(outputs(tmp_path / "out")[1], "kind", "passed_later") == [("command_failed", same)]
 
 
 def test_the_start_time_can_come_from_the_other_copy(tmp_path, capsys):

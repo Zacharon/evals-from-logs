@@ -312,7 +312,7 @@ class _Reader:
                 code, output = _codex_header(payload.get("output"))
                 self.commands["plain"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
                                                     call=call or f"line {self.called_at.get(call, 0)}", called_at=self.called_at.get(call, 0)))
-                if not call and code is not None:  # without an id, only the next output can be its own
+                if not call and code is not None:  # the next output without an id is another call's
                     del self.calls[call]
             return None
         raise ValueError(f"line type {key!r}")
@@ -402,15 +402,20 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-WINDOWS_PATH = re.compile(r"[\w@%+=:,./\\-]+", re.ASCII)
+_QUOTED = re.compile(r"""(?<!\S)(['"])([\w@%+=:,./\\ -]*)\1(?!\S)""", re.ASCII)
+
+
+def _same_command(text: str) -> str:
+    """What two runs of one command have in common. Quotes around a whole argument can be left out or be of the other
+    kind, but the spaces inside an argument can make it another command."""
+    return _QUOTED.sub(lambda found: f"'{found[2]}'" if " " in found[2] or not found[2] else found[2], text.strip())
 
 
 def _command_line(command: object) -> str:
     """The command a person would recognise: ["bash", "-lc", "pytest"] is "pytest"."""
     if isinstance(command, list) and all(isinstance(word, str) for word in command):
         wrapped = len(command) > 2 and command[-2].lower() in {"-c", "-lc", "-command", "/c"}
-        # With quotes, so two words are not taken for one. A Windows path is typed without them.
-        return command[-1] if wrapped else " ".join(word if WINDOWS_PATH.fullmatch(word) else shlex.quote(word) for word in command)
+        return command[-1] if wrapped else shlex.join(command)  # with quotes, so two words are not taken for one
     return command if isinstance(command, str) else ""
 
 
@@ -582,7 +587,7 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
             turn["response"] = f"{turn['response']}\n\n{event.text}" if joined else event.text
             group = event.group
         elif event.kind == "command":
-            key = event.text.strip()  # as it was typed: spaces inside an argument can make it another command
+            key = _same_command(event.text)
             if event.exit_code is None:
                 commands["no_exit_code"] += 1
             elif event.exit_code == 0:
