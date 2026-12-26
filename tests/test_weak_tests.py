@@ -155,8 +155,8 @@ def test_an_edited_test_counts_only_if_its_new_rubric_rejects_the_known_bad_repl
     assert ("held_back" in edited) is not counted
     assert ("still held back" in printed) is not counted
     assert (edited["known_bad"]["accepted"] == []) is counted
-    # The suite file does not hold those replies. The old count stays only while the old reply would still do.
-    assert ("other_prompts" in edited["known_bad"]) is not counted
+    # The suite file does not hold those replies, so nothing is claimed about a rubric that was not tried on them.
+    assert "other_prompts" not in edited["known_bad"]
     assert is_live(decide("accept"))  # a person can still count it as it is
 
 
@@ -276,6 +276,18 @@ def test_two_edits_do_not_wash_out_what_was_found_before(tmp_path, capsys):
     assert is_live(test) and "not tried on the logged replies" in said
     decide(path, "t", "accept")
     assert run_suite(json.loads(path.read_text(encoding="utf-8")), Fixed("x"))["weak_tests_counted"] == 0
+
+
+def test_a_count_is_only_kept_for_the_rubric_it_was_measured_with(tmp_path, capsys):
+    """A rubric that passed none of the replies says nothing about a looser one."""
+    test = drafted("answer", ["granite", "cedar"], 2)
+    test["known_bad"] = {"rejected": list(KNOWN_BAD), "accepted": [], "other_prompts": {"tried": 4, "accepted": 0}}
+    edited = edited_to(tmp_path, test, "answer", ["granite"], 1)
+    assert is_live(edited) and "other_prompts" not in edited["known_bad"]
+    assert "not tried on the logged replies to other prompts" in capsys.readouterr().out
+    edited = edited_to(tmp_path, test, "answer", ["granite", "cedar"], 2)
+    assert edited["known_bad"]["other_prompts"] == {"tried": 4, "accepted": 0}
+    assert "not tried" not in capsys.readouterr().out
 
 
 def test_a_damaged_review_history_is_an_error_not_a_pass(tmp_path, capsys):

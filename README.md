@@ -68,7 +68,7 @@ Expect to do some reviewing. In a trial on eight real requests, from private ses
 
 ## How it works
 
-1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A test counts only after it has rejected five replies known to be bad: an empty one, the prompt repeated, a stock phrase, a refusal (unless a refusal is what it asks for) and an off-topic answer. The suite file shows the result for every test. A draft that accepts one is held back until a person fixes or accepts it. Three tests in the published suite are older than the off-topic check and still count; every run says so.
+1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates, scrubs the prompts and replies for strings that look like personal data, groups similar requests and drafts a test for each group. A test counts only after it has rejected five replies known to be bad: an empty one, the prompt repeated, a stock phrase, a refusal (unless a refusal is what it asks for) and an off-topic answer. The suite file shows the result for every test. A draft that accepts one is held back until a person fixes or accepts it. Three tests in the published suite are older than the off-topic check and still count; every run says so.
 2. **`run`** asks a model every test and stores each reply with its time, tokens and settings, and for Ollama the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
 3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses runs made with different tests or a different grader, and files that contradict themselves.
 
@@ -102,7 +102,7 @@ So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the
 - **Small models, small sample.** 60 of the 137 tests, on one desktop, with most replies cut off at 256 tokens. A true drop of 10 points would be missed about half the time or more. No hosted model was tested.
 - **No production traffic.** The data is 300 crowdsourced conversations ([source and license](data/public/provenance.json)). Coverage is scored only on [SYNTHETIC logs](docs/SYNTHETIC_RESULTS.md).
 - **Agent sessions are read on a best-effort basis.** Neither format is published, and only English corrections are recognised. [Details](docs/REFERENCE.md#agent-sessions).
-- **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them.
+- **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them. `mine` copies the `id` and `source` of your log as they are, so don't put an email address or a customer's name in them.
 - **Hundreds of records, English only.**
 
 ## More

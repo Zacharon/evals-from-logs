@@ -80,7 +80,13 @@ def test_a_turn_that_ends_in_a_tool_call_has_no_final_reply(tmp_path, capsys):
 
 
 def pick(review, *fields):
-    return [tuple(c.get(f) for f in fields) for c in review["candidates"]]
+    """`lines` are those of every attempt. An exit code and a last line are those of the last one."""
+    found = []
+    for c in review["candidates"]:
+        tries = c.get("attempts", [])
+        c = {**c, **(tries[-1] if tries else {}), "lines": [a["line"] for a in tries], "line": c["line"], "record": c["record"]}
+        found.append(tuple(c.get(f) for f in fields))
+    return found
 
 
 def test_candidates_point_to_their_source_lines(both):
@@ -100,8 +106,8 @@ def test_candidates_point_to_their_source_lines(both):
 
 def test_a_repeated_failure_lists_every_line_and_whether_the_command_passed_later(both):
     repeated = both[2]["candidates"][0]
-    assert repeated["lines"] == [6, 8] and repeated["exit_code"] == 1 and repeated["passed_later"] is True
-    assert repeated["last_line"] == "1 failed, 4 passed in 0.29s"
+    assert [(a["line"], a["exit_code"]) for a in repeated["attempts"]] == [(6, 1), (8, 1)] and repeated["passed_later"] is True
+    assert repeated["attempts"][1]["last_line"] == "1 failed, 4 passed in 0.29s"
     assert pick(both[2], "command", "exit_code", "passed_later")[2:5] == [
         ("npm run typecheck", 2, False), ("cargo test importer", 101, True),
         ("sqlite3 trails.db 'select city from routes'", 1, False),
@@ -399,6 +405,18 @@ def test_the_line_after_an_empty_label_is_kept_when_it_is_something_else(tmp_pat
     ("{password:orchard,user:sam}", "{password:[SECRET],user:sam}"),
     ("Password=orchard;Server=db", "Password=[SECRET];Server=db"),
     ("['--password=orchard','--fast']", "['--password=[SECRET]','--fast']"),
+    # Quotes inside a quoted value, also one level down, and headers with several parts.
+    ('{"password": "or\\"chard", "user": "sam"}', '{"password": [SECRET]", "user": "sam"}'),
+    ("{'password': 'or\\'chard', 'user': 'sam'}", "{'password': [SECRET]', 'user': 'sam'}"),
+    ('"{\\"password\\": \\"or\\\\\\"chard\\", \\"user\\": \\"sam\\"}"', '"{\\"password\\": [SECRET]\\", \\"user\\": \\"sam\\"}"'),
+    ('Set-Cookie: sid="orchard:pw"; Path=/', "Set-Cookie: [SECRET]"),
+    ('"Set-Cookie: sid=\\"orchard:pw\\"; Path=/"', '"Set-Cookie: [SECRET]"'),
+    ("Cookie: first=; sid=orchard:pw", "Cookie: [SECRET]"),
+    ('{"cookie": "sid=orchard; last=", "user": "sam"}', '{"cookie": "[SECRET]", "user": "sam"}'),
+    ('Authorization: Digest username="sam", realm="the orchard", response="orchard"', "Authorization: Digest [SECRET]"),
+    ('"Authorization": "Digest username=\\"sam\\", response=\\"orchard\\"", "x": 1', '"Authorization": "Digest [SECRET]", "x": 1'),
+    ("Authorization: AWS4-HMAC-SHA256 Credential=orchard/eu, SignedHeaders=host;x-date, Signature=orchard", "Authorization: AWS4-HMAC-SHA256 [SECRET]"),
+    ("Authorization: Basic orchard==", "Authorization: Basic [SECRET]"),
 ])
 def test_a_secret_is_removed_up_to_its_end_and_no_further(text, scrubbed):
     assert scrub_text(text)[0] == scrubbed
@@ -476,7 +494,7 @@ def test_a_newer_codex_command_is_matched_to_its_request_by_start_time(tmp_path,
         return {**row, "timestamp": f"2026-12-01T00:00:{second:02}Z"}
 
     def ended(command, started):
-        item = {"type": "CommandExecution", "id": "exec-1", "command": ["bash", "-lc", command], "exit_code": 1, "status": "failed", "aggregated_output": "bad"}
+        item = {"type": "CommandExecution", "id": f"exec-{command}", "command": ["bash", "-lc", command], "exit_code": 1, "status": "failed", "aggregated_output": "bad"}
         return codex_line("event_msg", type="item_completed", started_at_ms=MIDNIGHT + started * 1000, item=item)
     path = write_session(tmp_path / "rollout.jsonl", [
         at(1, codex_line("event_msg", type="user_message", message="First")),
@@ -553,9 +571,9 @@ def codex_end(call, code, command="pytest"):
     return codex_line("event_msg", type="exec_command_end", call_id=call, command=["bash", "-lc", command], exit_code=code, aggregated_output="done")
 
 
-def codex_done(code, command="pytest"):
+def codex_done(code, command="pytest", call="exec-9"):
     """A finished command as newer files write it: its id is not the id of the call."""
-    item = {"type": "CommandExecution", "id": "exec-9", "command": ["bash", "-lc", command], "exit_code": code, "aggregated_output": "done"}
+    item = {"type": "CommandExecution", "id": call, "command": ["bash", "-lc", command], "exit_code": code, "aggregated_output": "done"}
     return codex_line("event_msg", type="item_completed", item=item)
 
 
@@ -599,8 +617,37 @@ def test_a_failure_is_not_taken_for_a_copy_of_a_later_pass(tmp_path, capsys, row
 def test_a_command_with_another_id_never_replaces_a_failure(tmp_path, capsys, rows):
     result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run them"), *rows]))
     lines = [number for number, row in enumerate(rows, 2) if row == codex_output("a", 1)]
-    assert [set(lines) <= set(c["lines"]) for c in outputs(tmp_path / "out")[1]["candidates"]] == [True]
+    assert [set(lines) <= set(found) for found, in pick(outputs(tmp_path / "out")[1], "lines")] == [True]
     assert "copy of another line" not in result["stats"]["lines_left_out"]
+
+
+@pytest.mark.parametrize("rows,line", [
+    ([codex_call("a"), codex_output("a", 1), codex_end("a", None)], 3),
+    ([codex_call("a"), codex_end("a", None), codex_output("a", 1)], 4),
+    ([codex_call("a"), codex_end("a", 1), codex_output("a", 1)], 3),
+    ([codex_call("a"), codex_output("a", 1), codex_end("a", 1), codex_done(1, call="a")], 4),
+    ([codex_call("a"), codex_end("a", None), codex_done(1, call="a")], 4),
+])
+def test_one_call_is_one_command_with_the_exit_code_that_any_copy_has(tmp_path, capsys, rows, line):
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run them"), *rows]))
+    assert result["stats"]["commands"] == {"passed": 0, "failed": 1, "no_exit_code": 0}
+    assert pick(outputs(tmp_path / "out")[1], "kind", "lines", "exit_code") == [("command_failed", [line], 1)]
+    assert result["stats"]["lines_left_out"]["copy of another line"] == len(rows) - 2
+
+
+def test_each_failure_keeps_its_own_request_and_result(tmp_path, capsys):
+    rows = [codex_plain("Run it"), codex_call("a"), codex_output("a", 1), codex_reply("Fails."), codex_plain("Run it again"), codex_call("b"), codex_output("b", 2)]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    [found] = outputs(tmp_path / "out")[1]["candidates"]
+    assert (found["kind"], found["line"], found["record"]) == ("repeated_failure", 3, "a.jsonl:1")
+    assert found["attempts"] == [{"line": 3, "record": "a.jsonl:1", "exit_code": 1, "last_line": "done"},
+                                 {"line": 7, "record": "a.jsonl:5", "exit_code": 2, "last_line": "done"}]
+
+
+def test_a_pass_with_other_spaces_in_an_argument_is_another_command(tmp_path, capsys):
+    rows = [codex_plain("Run them"), codex_call("a", "printf 'a  b'"), codex_output("a", 1), codex_call("b", "printf 'a b'"), codex_output("b", 0)]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert pick(outputs(tmp_path / "out")[1], "kind", "passed_later") == [("command_failed", False)]
 
 
 def test_many_commands_are_read_in_linear_time(tmp_path, capsys):

@@ -16,7 +16,7 @@ import os
 import re
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -378,11 +378,18 @@ class _Reader:
         return kept + max(copies.values(), key=len, default=[])
 
     def _commands_once(self) -> list[Event]:
-        """A command and its copy name the same call. With another id it counts as another command: a second run
-        can look just like the first, and a failure must not be lost."""
-        structured = self.commands["structured"]
-        calls = {event.call for event in structured if event.call}
-        return structured + [event for event in self.commands["plain"] if event.call not in calls]
+        """A command and its copies name the same call. One of them counts, and rather one that has an exit code.
+        With another id it counts as another command: a second run can look just like the first, and a failure
+        must not be lost."""
+        kept: dict[object, Event] = {}
+        for event in self.commands["structured"] + self.commands["plain"]:
+            name = event.call or event.line
+            other = kept.get(name)
+            if other is None:
+                kept[name] = event
+            elif other.exit_code is None and event.exit_code is not None:
+                kept[name] = replace(event, called_at=event.called_at or other.called_at, began=event.began or other.began)
+        return list(kept.values())
 
 
 def _flat(text: str) -> str:
@@ -558,7 +565,7 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
             turn["response"] = f"{turn['response']}\n\n{event.text}" if joined else event.text
             group = event.group
         elif event.kind == "command":
-            key = " ".join(event.text.split())
+            key = event.text.strip()  # as it was typed: spaces inside an argument can make it another command
             if event.exit_code is None:
                 commands["no_exit_code"] += 1
             elif event.exit_code == 0:
@@ -567,17 +574,20 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
                     failing.pop(key)["passed_later"] = True
             else:
                 commands["failed"] += 1
+                source = owner(event)
+                attempt = {
+                    "line": event.line, "record": source["id"] if source else None,
+                    "exit_code": event.exit_code, "last_line": scrub.last_line(event.output),
+                }
                 if key in failing:
                     failing[key]["kind"] = "repeated_failure"
-                    failing[key]["lines"].append(event.line)
+                    failing[key]["attempts"].append(attempt)
                 else:
-                    source = owner(event)
                     failing[key] = {
-                        "kind": "command_failed", "file": session.file, "line": event.line, "lines": [event.line],
-                        "record": source["id"] if source else None, "command": scrub.short(event.text), "passed_later": False,
+                        "kind": "command_failed", "file": session.file, "line": event.line, "record": attempt["record"],
+                        "command": scrub.short(event.text), "passed_later": False, "attempts": [attempt],
                     }
                     candidates.append(failing[key])
-                failing[key].update(exit_code=event.exit_code, last_line=scrub.last_line(event.output))
     for record in records:
         record["response"] = scrub(record["response"])
     return records, sorted(candidates, key=lambda candidate: candidate["line"]), commands

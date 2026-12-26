@@ -23,16 +23,22 @@ _BOLD = r"(?:\*{1,2}(?=\s))?"
 _HEADER = rf"\s*[:=]{_BOLD}\s*{_QUOTE}"
 _SCHEME = r"(?:bearer|basic|token|digest|negotiate|api-?key|key)"
 _REAL_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|\*{1,2}(?:\s|\Z)|(?:true|false|null|none|undefined)\b))"""
-# A quoted value runs to its closing quote. Without quotes it runs to a space, to ; or &, which end it in a command
-# and in an address, or to a comma or quote that ends it: one before a closing bracket, another of them or the next name.
+# A quoted value runs to its closing quote, past any that are escaped inside it. Without quotes it runs to a space, to
+# ; or &, which end it in a command and in an address, or to a comma or quote that ends it: one before a closing
+# bracket, another of them or the next name.
 _LABELLED_VALUE = (
-    _REAL_VALUE + r"""(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+"""
+    _REAL_VALUE + r"""(?:"(?:[^"\\\n]|\\[^\n])+|'(?:[^'\\\n]|\\[^\n])+"""
+    r"""|(?P<deep>\\{1,3})"(?:[^"\\\n]|(?!(?P=deep)")\\+"?)+|(?P<deeper>\\{1,3})'(?:[^'\\\n]|(?!(?P=deeper)')\\+'?)+"""
     r"""|(?:[^\s"',;&]|(?<=[^\s"',;&])["',](?![\s"',;&)\]}]|[\w.-]{1,40}["']?[=:]|\Z))+)"""
 )
 # A value on the line below its label, when that line is one unbroken word. What it could be instead: another
 # variable, such as DB_HOST=localhost, or a name with an indented block below it. In doubt it is taken for the secret.
 _BELOW = r"(?:[ \t]*\r?\n){1,2}[ \t]*(?!(?-i:[A-Z][A-Z0-9]*_[A-Z0-9_]*)=|[\w.-]{1,60}:[ \t]*\r?\n[ \t]+\S)"
 _ALONE = r"(?=[ \t]*(?:\r?\n|\Z))"
+# One value in a header that holds several, such as sid=abc or realm="staff only".
+_PART = r"""(?:\\{0,3}"(?=[^\s",;}\])])[^"\n]*"|[^\s"',%s]*)"""
+_COOKIE = r"""[^\s"',;=]+=""" + _PART % ";"
+_PARAMETER = r"[\w-]{1,40}=(?![=\s]|\Z)" + _PART % ""
 # Each keeps its first group, such as the name of the variable, and replaces the rest.
 SECRETS: list[re.Pattern[str]] = [
     re.compile(r"()-----BEGIN [A-Z ]{0,40}PRIVATE KEY.*?(?:-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S),
@@ -42,8 +48,10 @@ SECRETS: list[re.Pattern[str]] = [
         r"|hf_\w{20,}|xox[abeprs]-[\w-]{10,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,})"
     ),
     # A cookie header can hold several: a=1; b=2.
-    re.compile(rf"(\b(?:set-)?cookie{_QUOTE}{_HEADER})(?![$<\[{{(])[^\s\"',;=]+=[^\s\"',;]+(?:;[ \t]*[^\s\"',;=]+=[^\s\"',;]+)*", re.I),
-    re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}{_HEADER}(?:{_SCHEME}\s+)?)(?![$<\[{{(]|\*{{1,2}}\s|{_SCHEME}\s)[^\s\"',;]+", re.I),
+    re.compile(rf"(\b(?:set-)?cookie{_QUOTE}{_HEADER})(?![$<\[{{(]){_COOKIE}(?:;[ \t]*{_COOKIE})*", re.I),
+    # Digest and signed requests list their parts: Digest username="sam", response="abc".
+    re.compile(rf"(\bauthorization{_QUOTE}{_HEADER}(?:[\w-]{{1,40}}[ \t]+)?){_PARAMETER}(?:[ \t]*,[ \t]*{_PARAMETER})*", re.I),
+    re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}{_HEADER}(?:{_SCHEME}\s+)?)(?![$<\[{{(]|\*{{1,2}}\s|{_SCHEME}\s|[\w-]{{1,40}}[ \t]+\[SECRET\])[^\s\"',;]+", re.I),
     re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=]){_BOLD}[ \t]*){_LABELLED_VALUE}", re.I),
     re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*[:=]{_BOLD}{_BELOW}){_REAL_VALUE}\S+{_ALONE}", re.I),
     re.compile(rf"(\s--?{_LABEL}\s+)(?!-){_LABELLED_VALUE}", re.I),
