@@ -64,11 +64,11 @@ A line it does not recognise is counted and located, never guessed at. Emails, p
 
 The tests that `mine` drafts look at the reply, not at the work. They cannot tell whether the agent's code runs.
 
-Expect to do some reviewing. In a trial on eight real requests, `mine` drafted five tests and held four back as too weak. Three of the eight replies were empty, quoted an error or held personal data, and `mine` does not draft from those.
+Expect to do some reviewing. In a trial on eight real requests, from private sessions that are not in this repository, `mine` drafted five tests and held four back as too weak. Three of the eight replies were empty, quoted an error or held personal data, and `mine` does not draft from those.
 
 ## How it works
 
-1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A test counts only after it has rejected five replies known to be bad: an empty one, the prompt repeated, a stock phrase, a refusal and an off-topic answer. The suite file shows the result for every test. A draft that accepts one is held back until a person fixes or accepts it.
+1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A test counts only after it has rejected five replies known to be bad: an empty one, the prompt repeated, a stock phrase, a refusal and an off-topic answer. The suite file shows the result for every test. A draft that accepts one is held back until a person fixes or accepts it. Three tests in the published suite are older than the off-topic check and still count; every run says so.
 2. **`run`** asks a model every test and stores each reply with its time, tokens and settings, and for Ollama the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
 3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses runs made with different tests or a different grader, and files that contradict themselves.
 

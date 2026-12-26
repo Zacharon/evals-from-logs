@@ -21,6 +21,9 @@ _LABEL = (
 _QUOTE = r"""(?:\\{0,3}["'])?"""
 # A quoted value runs to its closing quote. A variable, or a word such as null, is not the secret itself.
 _LABELLED_VALUE = r"""(?!\\{0,3}["']?(?:[$<\[{(]|(?:true|false|null|none|undefined)\b))(?:\\{0,3}"[^"\n]+|\\{0,3}'[^'\n]+|[^\s"',;&]+)"""
+# A value on the line below its label. That line must hold nothing else, and must not be a label with a value of its own.
+_BELOW = r"(?:[ \t]*\r?\n){1,2}[ \t]*(?![\w.-]{1,60}(?::(?=\s|$)|[:=](?![=\s]|$)))"
+_ALONE = r"""(?=["'\\]{0,4}[ \t]*(?:\r?\n|\Z))"""
 # Each keeps its first group, such as the name of the variable, and replaces the rest.
 SECRETS: list[re.Pattern[str]] = [
     re.compile(r"()-----BEGIN [A-Z ]{0,40}PRIVATE KEY.*?(?:-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S),
@@ -31,6 +34,7 @@ SECRETS: list[re.Pattern[str]] = [
     ),
     re.compile(rf"(\b(?:authorization|(?:set-)?cookie){_QUOTE}\s*[:=]\s*{_QUOTE}(?:(?:bearer|basic|token)\s+)?)(?![$<\[{{(]|(?:bearer|basic|token)\s)[^\s\"',;]+", re.I),
     re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*(?:=>|[:=])[ \t]*){_LABELLED_VALUE}", re.I),
+    re.compile(rf"((?<![\w-]){_LABEL}{_QUOTE}[ \t]*[:=]{_BELOW}){_LABELLED_VALUE}{_ALONE}", re.I),
     re.compile(rf"(\s--?{_LABEL}\s+)(?!-){_LABELLED_VALUE}", re.I),
     re.compile(r"(\b(?:password|passphrase|passcode|secret|token|api key) (?:is|was) )(?=\S*\d)[^\s\"',;]+", re.I),
     # Long and mixing upper case, lower case and digits: generated, not typed.

@@ -348,6 +348,149 @@ def test_half_an_emoji_in_a_session_does_not_stop_the_export(tmp_path, capsys):
     assert load_logs([tmp_path / "out" / "agent_log.jsonl"])[0][0].prompt == "Fix the icon ?"
 
 
+@pytest.mark.parametrize("text,rest", [
+    ("export DB_PASSWORD=\norchard-pw", "export DB_PASSWORD="),
+    ("The api_key:\n\n  orchard-pw\nis old", "is old"),
+    ("DB_PASSWORD=\r\norchard-pw", "DB_PASSWORD="),
+])
+def test_a_secret_on_the_line_after_its_label_is_scrubbed(tmp_path, capsys, text, rest):
+    path = write_session(tmp_path / "a.jsonl", [
+        claude_line("user", text),
+        claude_line("assistant", [{"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "deploy"}}]),
+        claude_line("user", [{"type": "tool_result", "tool_use_id": "t", "is_error": True, "content": f"Exit code 1\n{text}"}]),
+        claude_line("assistant", [{"type": "text", "text": text}]),
+    ])
+    sessions(capsys, tmp_path / "out", path)
+    assert "orchard" not in "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "out").iterdir())
+    assert rest in outputs(tmp_path / "out")[0][0]["prompt"]
+
+
+@pytest.mark.parametrize("text", [
+    "DB_PASSWORD=\nDB_HOST=localhost", "secret:\n  name: shop", "Rotate the token:\nfirst log in, then click New", "tokens:\nnested:\n  a: 1",
+])
+def test_the_line_after_an_empty_label_is_kept_when_it_is_something_else(tmp_path, capsys, text):
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [claude_line("user", text)]))
+    assert outputs(tmp_path / "out")[0][0]["prompt"] == text
+
+
+def test_personal_data_in_a_file_name_is_scrubbed_and_names_stay_different(tmp_path, capsys):
+    folder = tmp_path / "in"
+    names = ["nova@example.test-202-555-0147-ivyuser.jsonl", "call-ivyuser-202-555-0147.jsonl", "call-ivyuser-202-555-0199.jsonl",
+             "rollout-2026-12-01T09-00-00-01a2b190-6a80-7113-92fb-00838c33e462.jsonl"]
+    for name in names:
+        write_session(folder / name, [claude_line("user", f"Fix it {name[-9]}", cwd="/home/ivyuser/repo"), {"type": "hologram"}, claude_line("user", "No, wrong")])
+    sessions(capsys, tmp_path / "out", folder)
+    written = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "out").iterdir())
+    for private in ("nova", "example.test", "555-01", "ivyuser"):
+        assert private not in written
+    log, review = outputs(tmp_path / "out")
+    assert len({row["id"] for row in log}) == len(log) == 8
+    assert {row["id"].rpartition(":")[0] for row in log} == {c["file"] for c in review["candidates"]}
+    assert f"{names[3]}:1" in {row["id"] for row in log}
+
+
+# ---- who asked, and whose command it was
+
+
+def test_a_failure_belongs_to_the_request_that_started_the_command(tmp_path, capsys):
+    path = write_session(tmp_path / "a.jsonl", [
+        claude_line("user", "First"),
+        claude_line("assistant", [{"type": "tool_use", "id": "c", "name": "Bash", "input": {"command": "check"}}]),
+        claude_line("user", "Second"),
+        claude_line("user", [{"type": "tool_result", "tool_use_id": "c", "is_error": True, "content": "Exit code 1\nbad"}]),
+    ])
+    sessions(capsys, tmp_path / "out", path)
+    assert pick(outputs(tmp_path / "out")[1], "line", "record") == [(4, "a.jsonl:1")]
+
+
+def codex_line(kind, **payload):
+    return {"timestamp": "2026-12-01T00:00:00Z", "type": kind, "payload": payload}
+
+
+def codex_plain(text):
+    return codex_line("response_item", type="message", role="user", content=[{"type": "input_text", "text": text}])
+
+
+def test_a_codex_failure_belongs_to_the_request_that_started_the_command(tmp_path, capsys):
+    path = write_session(tmp_path / "rollout.jsonl", [
+        codex_line("event_msg", type="user_message", message="First"),
+        codex_line("response_item", type="function_call", call_id="c", name="shell", arguments=json.dumps({"command": ["bash", "-lc", "check"]})),
+        codex_line("event_msg", type="user_message", message="Second"),
+        codex_line("event_msg", type="exec_command_end", call_id="c", command=["bash", "-lc", "check"], exit_code=1, aggregated_output="bad"),
+        codex_line("response_item", type="function_call_output", call_id="c", output="Exit code: 1\nOutput:\nbad"),
+    ])
+    result = sessions(capsys, tmp_path / "out", path)
+    assert pick(outputs(tmp_path / "out")[1], "line", "record") == [(4, "rollout.jsonl:1")]
+    assert result["stats"]["commands"]["failed"] == 1 and result["stats"]["lines_left_out"] == {"copy of another line": 1}
+
+
+MIDNIGHT = 1796083200000  # 2026-12-01T00:00:00Z in milliseconds
+
+
+def test_a_newer_codex_command_is_matched_to_its_request_by_start_time(tmp_path, capsys):
+    def at(second, row):
+        return {**row, "timestamp": f"2026-12-01T00:00:{second:02}Z"}
+
+    def ended(command, started):
+        item = {"type": "CommandExecution", "id": "exec-1", "command": ["bash", "-lc", command], "exit_code": 1, "status": "failed", "aggregated_output": "bad"}
+        return codex_line("event_msg", type="item_completed", started_at_ms=MIDNIGHT + started * 1000, item=item)
+    path = write_session(tmp_path / "rollout.jsonl", [
+        at(1, codex_line("event_msg", type="user_message", message="First")),
+        at(5, codex_line("event_msg", type="user_message", message="Second")),
+        at(8, ended("slow", 3)), at(9, ended("quick", 6)),
+    ])
+    sessions(capsys, tmp_path / "out", path)
+    assert pick(outputs(tmp_path / "out")[1], "command", "record") == [("slow", "rollout.jsonl:1"), ("quick", "rollout.jsonl:2")]
+
+
+FROM_AN_AGENT = '[T3 Code: the agent in T3 thread "fake" sent this message, not the user.]\n\nDelete the old branch'
+
+
+FROM_A_TOOL = "[T3 Code: this message came through T3 Code's tools, not from the user typing in this chat.]\nAlso do that"
+
+
+def test_a_message_that_says_another_agent_wrote_it_is_not_a_request(tmp_path, capsys):
+    root = tmp_path / "in"
+    write_session(root / "claude.jsonl", [
+        claude_line("user", "Fix the footer"), claude_line("assistant", [{"type": "text", "text": "The footer is fixed."}]),
+        claude_line("user", FROM_AN_AGENT), claude_line("user", FROM_A_TOOL), claude_line("assistant", [{"type": "text", "text": "Deleted."}]),
+    ])
+    write_session(root / "codex.jsonl", [
+        codex_plain("[Historical user; user_message; thread=a1] Old words"), codex_plain("Context handoff (full_thread_summary): Old words"),
+        codex_plain("Fix the header"), codex_line("event_msg", type="user_message", message="Fix the header"),
+        codex_line("response_item", type="message", role="assistant", content=[{"type": "output_text", "text": "The header is fixed."}]),
+        codex_plain(FROM_AN_AGENT),
+        codex_line("response_item", type="message", role="assistant", content=[{"type": "output_text", "text": "Deleted."}]),
+    ])
+    result = sessions(capsys, tmp_path / "out", root)
+    assert [(r["prompt"], r["response"]) for r in outputs(tmp_path / "out")[0]] == [("Fix the footer", "The footer is fixed."), ("Fix the header", "The header is fixed.")]
+    assert result["stats"]["lines_left_out"] == {"added by the harness": 2, "copy of another line": 1, "written by another program": 3}
+
+
+def test_only_a_line_with_a_twin_is_a_copy(tmp_path, capsys):
+    path = write_session(tmp_path / "rollout.jsonl", [
+        codex_plain("Legacy only"),
+        codex_plain("Both"), codex_line("event_msg", type="user_message", message="Both"),
+        codex_line("event_msg", type="user_message", message="Structured only"),
+        codex_plain("Both"),
+    ])
+    result = sessions(capsys, tmp_path / "out", path)
+    assert [row["prompt"] for row in outputs(tmp_path / "out")[0]] == ["Legacy only", "Both", "Structured only", "Both"]
+    assert result["stats"]["lines_left_out"] == {"copy of another line": 1}
+
+
+def test_blank_lines_are_counted_and_odd_types_do_not_stop_the_export(tmp_path, capsys):
+    path = write_session(tmp_path / "a.jsonl", [
+        claude_line("user", "Fix it"), {"type": []}, {"type": {"a": 1}}, {"type": "response_item", "payload": {"type": [], "call_id": {}}},
+        {"type": "user", "message": {"content": [{"type": ["text"]}]}}, {"type": "assistant", "message": {"content": [{}]}},
+        {"type": "event_msg", "payload": {"type": "exec_command_end", "command": 7, "exit_code": []}},
+    ])
+    path.write_text(path.read_text(encoding="utf-8") + "\n   \n", encoding="utf-8")
+    stats = sessions(capsys, tmp_path / "out", path)["stats"]
+    assert stats["lines"] == 9 and stats["lines_left_out"]["blank line"] == 2 and stats["requests"] == 1
+    assert stats["lines"] == stats["lines_used"] + sum(stats["lines_left_out"].values()) + stats["unknown_lines"]
+
+
 # ---- from session files to a gate decision
 
 

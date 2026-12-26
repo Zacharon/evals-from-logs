@@ -17,6 +17,7 @@ import re
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 from .errors import InputError
@@ -37,6 +38,7 @@ HARNESS = "added by the harness"
 PROGRAM = "written by another program"
 SUBAGENT = "subagent work"
 COPY = "copy of another line"
+BLANK = "blank line"
 
 CLAUDE_BOOKKEEPING = frozenset(
     """agent-name ai-title api-request api-request-blob api-request-route api-request-shape atis-latch
@@ -68,6 +70,10 @@ HARNESS_BLOCK = re.compile(
     re.S,
 )
 HARNESS_WHOLE = re.compile(r"\s*(?:# AGENTS\.md instructions\b.*|<([a-z]+(?:[_-][a-z]+)+)\b[^>]*>.*</\1>\s*)", re.S)
+# How a program says that it wrote this turn, such as "[T3 Code: the agent in T3 thread ... sent this message, not the user.]"
+NOT_THE_USER = re.compile(r"\s*\[[^\n]{0,400}?\bnot (?:from )?(?:the |a )?user\b[^\]\n]{0,100}\]", re.I)
+# How T3 Code opens the parts of an earlier conversation that it hands to a new one.
+EARLIER_TALK = re.compile(r"\s*(?:\[Historical (?:user|assistant|tool)\b|Context handoff \(\w{1,40}\):)")
 STOPPED = "[Request interrupted by user"
 REFUSED = "The user doesn't want to "
 UNFINISHED = re.compile(r"Command (?:running in|did not complete|was (?:manually )?(?:moved|backgrounded))")
@@ -105,6 +111,9 @@ class Event:
     group: str = ""  # replies with the same group are parts of one message
     exit_code: int | None = None  # None: the file does not say how the command ended
     output: str = ""
+    call: str = ""  # the id of the tool call that ran this command
+    called_at: int = 0  # the line of that call. A new request can arrive before the command ends
+    began: float | None = None  # when the command started, in seconds, for files that do not link it to its call
 
 
 @dataclass
@@ -134,6 +143,10 @@ def _text(content: object) -> str:
     return "\n".join(part["text"] for part in _parts(content) if isinstance(part.get("text"), str))
 
 
+def _without_earlier_talk(content: object) -> list[dict]:
+    return [part for part in _parts(content) if not (isinstance(part.get("text"), str) and EARLIER_TALK.match(part["text"]))]
+
+
 def _own_words(text: str) -> str:
     """The message without what the harness added to it. Empty when nothing else is left."""
     return "" if HARNESS_WHOLE.fullmatch(text) else HARNESS_BLOCK.sub("", text).strip()
@@ -150,6 +163,7 @@ class _Reader:
     def __init__(self, session: Session) -> None:
         self.session = session
         self.calls: dict[str, str] = {}  # call id to command line
+        self.called_at: dict[str, int] = {}  # call id to the line of the call
         # Newer Codex files record requests and commands twice. The structured copy is preferred.
         self.structured: dict[str, list[Event]] = {"request": [], "command": []}
         self.plain: dict[str, list[Event]] = {"request": [], "command": []}
@@ -185,7 +199,7 @@ class _Reader:
         results = [part for part in parts if part["type"] == "tool_result"]
         for part in results:
             self._claude_result(line, row, part, ts)
-        text = "\n".join(part["text"] for part in parts if part["type"] == "text" and isinstance(part.get("text"), str))
+        text = "\n".join(part["text"] for part in _without_earlier_talk(parts) if part["type"] == "text" and isinstance(part.get("text"), str))
         if text.startswith(STOPPED):
             self.add(line, "stopped")
             return None
@@ -197,14 +211,21 @@ class _Reader:
         writer = origin.get("kind") if isinstance(origin, dict) else None
         if writer not in (None, "human"):
             if writer != "task-notification":  # a finished background job belongs to the request that started it
-                self.add(line, "other_request")
+                self.add(line, "other_request", ts=ts)
             return PROGRAM
+        if NOT_THE_USER.match(text):
+            return self._not_the_user(line, text, ts)
         if own := _own_words(text):
             self.add(line, "request", text=own, ts=ts)
             return None
         if "<command-name>" in text:  # a slash command starts new work, but its text is not a request
-            self.add(line, "other_request")
+            self.add(line, "other_request", ts=ts)
         return None if results else HARNESS
+
+    def _not_the_user(self, line: int, text: str, ts: str) -> str:
+        if "<task-notification" not in text:
+            self.add(line, "other_request", ts=ts)  # the replies that follow answer this, not the last request
+        return PROGRAM
 
     def _claude_reply(self, line: int, row: dict, message: dict, parts: list[dict], ts: str) -> str | None:
         if row.get("isApiErrorMessage"):
@@ -221,6 +242,7 @@ class _Reader:
                 command = given.get("command") if isinstance(given, dict) else None
                 if part.get("name") in SHELL_TOOLS and isinstance(command, str):
                     self.calls[str(part.get("id"))] = command
+                    self.called_at[str(part.get("id"))] = line
         return None if used else REASONING
 
     def _claude_result(self, line: int, row: dict, part: dict, ts: str) -> None:
@@ -228,7 +250,8 @@ class _Reader:
         if part.get("is_error") and text.startswith(REFUSED):
             self.add(line, "refused", text=text.partition("the user said:\n")[2])
             return
-        command = self.calls.pop(str(part.get("tool_use_id")), None)
+        call = str(part.get("tool_use_id"))
+        command = self.calls.pop(call, None)
         if command is None:
             return
         details = row.get("toolUseResult")
@@ -238,7 +261,7 @@ class _Reader:
             code = int(header[1]) if header else None
         elif UNFINISHED.match(text) or (isinstance(details, dict) and details.get("backgroundTaskId")):
             code = None
-        self.add(line, "command", text=command, ts=ts, exit_code=code, output=_output_end(text[header.end():]) if code and header else "")
+        self.add(line, "command", text=command, ts=ts, exit_code=code, called_at=self.called_at.get(call, 0), output=_output_end(text[header.end():]) if code and header else "")
 
     def codex(self, line: int, row: dict) -> str | None:
         """Read one line. Returns why it was left out, or None when it was used."""
@@ -263,7 +286,7 @@ class _Reader:
         if key == "event_msg/user_message":
             return self._codex_request(line, payload.get("message"), ts, self.structured)
         if key == "event_msg/item_completed":
-            return self._codex_item(line, payload.get("item"), ts)
+            return self._codex_item(line, payload.get("item"), ts, payload.get("started_at_ms"))
         if key == "event_msg/exec_command_end":
             return self._codex_command(line, payload, ts)
         if key == "event_msg/turn_aborted":
@@ -273,14 +296,17 @@ class _Reader:
             return BOOKKEEPING
         if key in ("response_item/function_call", "response_item/custom_tool_call", "response_item/local_shell_call", "response_item/web_search_call"):
             self.add(line, "call")
+            self.called_at[str(payload.get("call_id"))] = line
             if payload.get("name") in CODEX_SHELL_TOOLS:
                 self.calls[str(payload.get("call_id"))] = _codex_arguments(payload.get("arguments"))
             return None
         if key in ("response_item/function_call_output", "response_item/custom_tool_call_output"):
-            command = self.calls.pop(str(payload.get("call_id")), None)
+            call = str(payload.get("call_id"))
+            command = self.calls.pop(call, None)
             if command:
                 code, output = _codex_header(payload.get("output"))
-                self.plain["command"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else ""))
+                self.plain["command"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
+                                                   call=call, called_at=self.called_at.get(call, 0)))
             return None
         raise ValueError(f"line type {key!r}")
 
@@ -298,37 +324,46 @@ class _Reader:
         raise ValueError(f"message role {role!r}")
 
     def _codex_request(self, line: int, content: object, ts: str, kept: dict[str, list[Event]]) -> str | None:
-        own = _own_words(_text(content))
+        text = _text(_without_earlier_talk(content))
+        if NOT_THE_USER.match(text):
+            return self._not_the_user(line, text, ts)
+        own = _own_words(text)
         if not own:
             return HARNESS
         kept["request"].append(Event(line, "request", own, ts))
         return None
 
-    def _codex_item(self, line: int, item: object, ts: str) -> str | None:
+    def _codex_item(self, line: int, item: object, ts: str, started_ms: object) -> str | None:
         kind = item.get("type") if isinstance(item, dict) else None
         if kind == "UserMessage":
             return self._codex_request(line, item.get("content"), ts, self.structured)
         if kind == "CommandExecution":
-            return self._codex_command(line, item, ts)
+            return self._codex_command(line, item, ts, started_ms / 1000 if type(started_ms) in (int, float) else None)
         if kind in CODEX_COPIES:
             return COPY
         raise ValueError(f"item type {kind!r}")
 
-    def _codex_command(self, line: int, item: dict, ts: str) -> None:
+    def _codex_command(self, line: int, item: dict, ts: str, began: float | None = None) -> None:
         code = item.get("exit_code")
         code = code if type(code) is int and item.get("status") != "declined" else None
-        output = item.get("aggregated_output")
+        output, call = item.get("aggregated_output"), str(item.get("call_id") or item.get("id") or "")
         self.structured["command"].append(Event(
             line, "command", _command_line(item.get("command")), ts, exit_code=code,
-            output=_output_end(output) if code and isinstance(output, str) else "",
+            output=_output_end(output) if code and isinstance(output, str) else "", call=call, called_at=self.called_at.get(call, 0), began=began,
         ))
 
     def finish(self) -> None:
         for kind, structured in self.structured.items():
-            chosen, copies = (structured, self.plain[kind]) if structured else (self.plain[kind], [])
-            self.session.events += chosen
-            if copies:
-                self.session.left_out[COPY] += len(copies)
+            calls = {event.call for event in structured if event.call}
+            twins = Counter(" ".join(event.text.split()) for event in structured)
+            for event in self.plain[kind]:
+                text = " ".join(event.text.split())
+                if twins[text] > 0 or event.call in calls:
+                    twins[text] -= 1
+                    self.session.left_out[COPY] += 1
+                else:  # a file can start in the older format and go on in the newer one
+                    self.session.events.append(event)
+            self.session.events += structured
         self.session.events.sort(key=lambda event: event.line)
 
 
@@ -371,9 +406,11 @@ def read_session(path: Path, label: str) -> Session:
     try:
         with path.open("rb") as file:
             for number, raw in enumerate(file, 1):
-                if not raw.strip():
-                    continue
                 session.lines += 1
+                if not raw.strip():
+                    session.left_out[BLANK] += 1
+                    continue
+                so_far = len(session.events)
                 try:
                     row = json.loads(raw)
                 except (ValueError, RecursionError):
@@ -383,8 +420,9 @@ def read_session(path: Path, label: str) -> Session:
                     if not isinstance(row, dict):
                         raise ValueError("not a JSON object")
                     reason = reader.codex(number, row) if isinstance(row.get("payload"), dict) else reader.claude(number, row)
-                except ValueError as exc:
-                    session.unknown[number] = str(exc)
+                except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                    del session.events[so_far:]  # a line is used whole or not at all
+                    session.unknown[number] = str(exc) if type(exc) is ValueError else "a field of an unexpected type"
                 else:
                     if reason:
                         session.left_out[reason] += 1
@@ -418,6 +456,28 @@ class _Scrubber:
         return self.short(lines[-1]) if lines else ""
 
 
+# The parts of a session's file name that say when and which. Long ids would otherwise be taken for keys.
+_FILE_ID = re.compile(r"(\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})", re.I)
+
+
+def _file_label(name: str, scrub: _Scrubber, taken: set[str]) -> str:
+    """The name both files use for a session file. Two names that are equal once scrubbed get a number."""
+    label = scrubbed = "".join(part if i % 2 else scrub(part) for i, part in enumerate(_FILE_ID.split(name)))
+    number = 1
+    while label in taken:
+        number += 1
+        label = f"{scrubbed} ({number})"
+    taken.add(label)
+    return label
+
+
+def _seconds(ts: str) -> float | None:
+    try:
+        return datetime.fromisoformat(ts).timestamp()
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
 def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], Counter[str]]:
     """The requests with their final replies, the failure candidates, and how commands ended."""
     records: list[dict] = []
@@ -428,6 +488,16 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
     stopped = False
     corrected: dict | None = None  # one candidate per corrected turn
     failing: dict[str, dict] = {}  # command to its candidate, until the command passes
+    asker: dict[int, dict | None] = {}  # line of a tool call to the turn it was made in
+    begun: list[tuple[float, dict | None]] = []  # when each turn started
+
+    def owner(event: Event) -> dict | None:
+        """The turn a command was started in. A new request can arrive before the command ends."""
+        if event.called_at in asker:
+            return asker[event.called_at]
+        if event.began is not None:
+            return next((its for start, its in reversed(begun) if start <= event.began), turn)
+        return turn
 
     def correct(event: Event, why: str) -> None:
         nonlocal corrected
@@ -450,12 +520,16 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
                 ts = event.ts if re.fullmatch(r"[0-9TZ:.+-]{1,40}", event.ts) else ""
                 turn = {"id": f"{session.file}:{event.line}", "ts": ts, "source": session.source, "prompt": scrub(event.text), "response": ""}
                 records.append(turn)
+            if (start := _seconds(event.ts)) is not None:
+                begun.append((start, turn))
         elif event.kind == "stopped":
             stopped = turn is not None
         elif event.kind == "refused":
             correct(event, "the user refused a tool call")
-        elif event.kind == "call" and turn:
-            turn["response"] = ""  # text before a tool call is a progress note, not the final reply
+        elif event.kind == "call":
+            asker[event.line] = turn
+            if turn:
+                turn["response"] = ""  # text before a tool call is a progress note, not the final reply
         elif event.kind == "reply" and turn:
             joined = turn["response"] and event.group == group
             turn["response"] = f"{turn['response']}\n\n{event.text}" if joined else event.text
@@ -474,9 +548,10 @@ def turns(session: Session, scrub: _Scrubber) -> tuple[list[dict], list[dict], C
                     failing[key]["kind"] = "repeated_failure"
                     failing[key]["lines"].append(event.line)
                 else:
+                    source = owner(event)
                     failing[key] = {
                         "kind": "command_failed", "file": session.file, "line": event.line, "lines": [event.line],
-                        "record": turn["id"] if turn else None, "command": scrub.short(event.text), "passed_later": False,
+                        "record": source["id"] if source else None, "command": scrub.short(event.text), "passed_later": False,
                     }
                     candidates.append(failing[key])
                 failing[key].update(exit_code=event.exit_code, last_line=scrub.last_line(event.output))
@@ -520,9 +595,10 @@ def session_files(inputs: list[str]) -> tuple[dict[str, Path], int]:
     return files, subagents
 
 
-def _unknown_kinds(sessions: list[Session], scrub: _Scrubber) -> list[dict]:
+def _unknown_kinds(sessions: list[Session]) -> list[dict]:
     kinds: dict[str, dict] = {}
     for session in sessions:
+        scrub = _Scrubber(session.names, Counter())
         for line, what in session.unknown.items():
             kind = kinds.setdefault(scrub.short(what), {"what": scrub.short(what), "count": 0, "first": {"file": session.file, "line": line}})
             kind["count"] += 1
@@ -542,11 +618,14 @@ def collect_sessions(files: dict[str, Path], subagent_files: int = 0) -> tuple[l
     commands: Counter[str] = Counter()
     left_out: Counter[str] = Counter()
     sessions = []
+    labels: set[str] = set()
     for session in _all(files):
         if session.subagent:
             subagent_files += 1
             continue
-        found, failures, ended = turns(session, _Scrubber(session.names, redactions))
+        scrub = _Scrubber(session.names, redactions)
+        session.file = _file_label(session.file, scrub, labels)
+        found, failures, ended = turns(session, scrub)
         records += found
         candidates += failures
         commands.update(ended)
@@ -580,7 +659,7 @@ def collect_sessions(files: dict[str, Path], subagent_files: int = 0) -> tuple[l
         "note": "Candidates for a person to check, not verdicts. `line` is the line in the session file, and `record` is the id of "
                 "the request in the log and, as source_record_id, in the suite. Scrubbed by patterns, which miss bare names. Read before sharing.",
         "candidates": candidates,
-        "unknown_lines": _unknown_kinds(sessions, _Scrubber(set(), Counter())),
+        "unknown_lines": _unknown_kinds(sessions),
         "stats": stats,
     }
     return records, review

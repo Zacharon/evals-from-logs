@@ -35,6 +35,7 @@ $ python -m evals_from_logs mine --input data/public/oasst1.jsonl --out reports/
 $ python -m evals_from_logs run --suite reports/public/06_suite.json --model mock-echo --out reports/public/echo.json
 Suite oasst1 on model mock-echo
   passed 0 of 137 (0.0%)
+  3 of these tests also pass a reply known to be bad; known_bad in the suite says which
   skipped 32 held back as too weak; they are not in the totals above
   traffic-weighted pass rate: 0.0%
   errors: 0

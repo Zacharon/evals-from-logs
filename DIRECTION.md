@@ -302,3 +302,7 @@ An AI agent (Claude) did this from a brief written by an orchestrating agent. No
 **A choice left open.** Three published tests accept the off-topic reply. They still count, because two of them are in the stored model comparison. `docs/WEAK_TESTS.md` says so.
 
 **What the scrub did not cover.** It had no pattern for keys, passwords or home folders. Those were added. Two of the old email patterns took quadratic time on long text with many dashes, which agent logs can hold, so their repeats are now bounded. All text that `mine` reads in this repository scrubs exactly as before.
+
+**What a review found the same day.** A model from another provider (GPT-6.2 Sol) read the change and ran it. It found that a password on the line below its label was not scrubbed, and that a file name could carry an email address into both output files. A failed command was given to whichever request came last. A Codex request with no structured twin was dropped as a copy. One odd line could stop the whole export. A run did not say that it counted tests known to be weak. All of these are fixed and have tests.
+
+**What the fix turned up.** On 70 real session files, 40 of the 77 messages the first version had written as requests came from a program, mostly another agent passing on a task. They say so in their first line, and are now left out.

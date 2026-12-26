@@ -159,6 +159,52 @@ def test_an_edited_test_counts_only_if_its_new_rubric_rejects_the_known_bad_repl
     assert is_live(decide("accept"))  # a person can still count it as it is
 
 
+def as_suite(*tests):
+    return {"schema_version": 1, "suite": "s", "tests": list(tests)}
+
+
+def test_a_run_says_how_many_of_its_tests_pass_a_bad_reply():
+    """A suite written by hand, or by a version that kept no record, still counts. It must not look stronger than it is."""
+    empty, good = drafted(), {**drafted(terms=["ice", "bedrock"], min_match=1), "id": "good"}
+    result = run_suite(as_suite(empty, good), Fixed(OFFTOPIC_REPLY))
+    assert (result["tests"], result["passed"], result["weak_tests_counted"]) == (2, 1, 1)
+    assert run_suite(as_suite(good), Fixed(OFFTOPIC_REPLY))["weak_tests_counted"] == 0
+
+
+def decide(path, test_id, decision, *options):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert main(["review", "--suite", str(path), "--id", test_id, "--decision", decision, "--expected", digest,
+                 "--reviewer", "automated test fixture", "--note", "not human grading", *options]) == 0
+    return next(t for t in json.loads(path.read_text(encoding="utf-8"))["tests"] if t["id"] == test_id)
+
+
+def test_accepting_a_weak_test_is_said_at_the_decision_and_in_every_run(tmp_path, capsys):
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps(as_suite(drafted())), encoding="utf-8")
+    accepted = decide(path, "t", "accept")
+    assert "off-topic reply" in accepted["known_bad"]["accepted"]
+    assert "passes a fixed off-topic reply" in capsys.readouterr().out
+    assert main(["run", "--suite", str(path), "--model", "mock-offtopic"]) == 0
+    assert "1 of these tests also passes a reply known to be bad" in capsys.readouterr().out
+    result = run_suite(json.loads(path.read_text(encoding="utf-8")), Fixed(OFFTOPIC_REPLY))
+    assert (result["passed"], result["weak_tests_counted"]) == (1, 1)
+
+
+def test_an_edit_that_asks_for_the_same_thing_keeps_the_reason_it_cannot_try_again(tmp_path):
+    path, rubric = tmp_path / "suite.json", tmp_path / "rubric.json"
+    test = drafted(terms=["granite"], min_match=1)
+    test["known_bad"] = try_known_bad(test, ["Granite belongs in the garden.", "No."])
+    test["held_back"] = weak_test_reasons(test["known_bad"])
+    assert test["held_back"] == ["passes 50% of logged replies to other prompts"]
+    path.write_text(json.dumps(as_suite(test)), encoding="utf-8")
+    same = {**test["rubric"], "forbidden_patterns": [{"pattern": "zebra", "why": "not asked for"}], "notes": ["looked at it"]}
+    for new, live in ((test["rubric"], False), (same, False), ({**test["rubric"], "must_mention": {"terms": ["granite", "ice"], "min_match": 2}}, True)):
+        rubric.write_text(json.dumps(new), encoding="utf-8")
+        edited = decide(path, "t", "edit", "--rubric", str(rubric))
+        assert is_live(edited) is live
+        assert edited.get("held_back", []) == ([] if live else ["passes 50% of logged replies to other prompts"])
+
+
 def test_the_published_suite_keeps_the_tests_its_stored_model_runs_used():
     """Three published tests accept the off-topic reply. The suite says so. See docs/WEAK_TESTS.md."""
     published = json.loads((ROOT / "reports" / "public" / "06_suite.json").read_text(encoding="utf-8"))

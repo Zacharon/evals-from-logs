@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from .errors import InputError
-from .suite import recheck_edited, validate_suite
+from .suite import recheck_edited, try_known_bad, validate_suite, weak_test_reasons
 
 
 def replace_suite(path: Path, suite: dict, expected: str) -> str:
@@ -70,9 +70,11 @@ def review(args: argparse.Namespace) -> dict:
                 raise InputError("edit requires --rubric JSON file")
             test["rubric"] = read_rubric(Path(args.rubric))
             validate_suite(suite)
-            recheck_edited(test)
+            recheck_edited(test, before)
         elif args.rubric:
             raise InputError("--rubric requires edit")
+        elif args.decision == "accept":
+            test.setdefault("known_bad", try_known_bad(test))
         test["review_status"] = args.decision
         history = suite.setdefault("review_history", [])
         if not isinstance(history, list):
@@ -92,4 +94,6 @@ def review(args: argparse.Namespace) -> dict:
     result = {"id": args.id, "decision": args.decision, "revision": revision}
     if args.decision == "edit" and test.get("held_back"):
         result["held_back"] = test["held_back"]
+    if args.decision == "accept" and (weak := test.get("held_back") or weak_test_reasons(test["known_bad"])):
+        result["accepted_although"] = weak
     return result

@@ -76,21 +76,38 @@ def weak_test_reasons(record: dict) -> list[str]:
     return reasons
 
 
-def recheck_edited(test: dict) -> None:
-    """Try an edited test again, so its new rubric has to earn its place like a draft does."""
+def _asks_for(test: dict) -> tuple:
+    must = test["rubric"].get("must_mention") or {}
+    return test["rubric"]["required_behaviour"], sorted(must.get("terms", [])), must.get("min_match", 0)
+
+
+def recheck_edited(test: dict, before: dict) -> None:
+    """Try an edited test again, so its new rubric has to earn its place like a draft does.
+
+    The suite does not hold the logged replies, so a reason that came from them cannot be tried again.
+    It stays when the new rubric asks for the same behaviour and words as the old one."""
     test["known_bad"] = try_known_bad(test)
     test.pop("held_back", None)
-    if reasons := weak_test_reasons(test["known_bad"]):
+    reasons = weak_test_reasons(test["known_bad"])
+    if _asks_for(test) == _asks_for(before):
+        if others := before.get("known_bad", {}).get("other_prompts"):
+            test["known_bad"]["other_prompts"] = others
+        fixed_replies = {why for _, why in KNOWN_BAD.values()}
+        reasons += [reason for reason in before.get("held_back", []) if reason not in fixed_replies]
+    if reasons:
         test["held_back"] = reasons
 
 
 def is_live(test: dict) -> bool:
     """Whether a run counts this test: it rejected the known-bad replies, or a person accepted it as it is.
-    An edited test is tried here again, because suites edited before this rule existed hold no result."""
+    A test written by hand, or by a version that kept no record, counts too. The run says when it passes a bad reply.
+    An edited test with no record is tried here, because its old reasons may no longer be true."""
     status = test.get("review_status")
-    if status == "edit":
+    if status in ("accept", "reject"):
+        return status == "accept"
+    if status == "edit" and "known_bad" not in test:
         return not weak_test_reasons(try_known_bad(test))
-    return status == "accept" or (status != "reject" and not test.get("held_back"))
+    return not test.get("held_back")
 
 
 def live_tests(suite: dict) -> list[dict]:
@@ -305,6 +322,8 @@ def run_suite(
         "skipped_rejected": rejected,
         # Drafts too weak to tell an answer from a non-answer. They need a person first.
         "skipped_held_back": held,
+        # Counted all the same: a person accepted or wrote them, or the suite was mined with --count-off-topic.
+        "weak_tests_counted": sum(1 for test in runnable if try_known_bad(test)["accepted"]),
         "passed": n_passed,
         "errors": errors,
         "pass_rate": round(n_passed / answered, 4) if answered else None,

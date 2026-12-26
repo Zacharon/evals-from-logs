@@ -109,6 +109,7 @@ def render_review(result: dict) -> str:
         f"Recorded {result['decision']} for test {result['id']}",
         *([f"Saved, but still held back and not counted: the new rubric {'; '.join(result['held_back'])}. "
            "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
+        *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run will say so."] if result.get("accepted_although") else []),
         f"Suite SHA256: {result['revision']}",
         "Reviewer labels are local and unauthenticated; this does not establish human grading.",
     ])
@@ -176,6 +177,8 @@ def render_run(result: dict, max_failures: int = 10) -> str:
         lines.insert(1, f"  fixed random sample: {result['sample']['tests']} of {result['sample']['of']} tests, seed {result['sample']['seed']}")
     if result.get("skipped_held_back"):
         lines.insert(2, f"  skipped {result['skipped_held_back']} held back as too weak; they are not in the totals above")
+    if n := result.get("weak_tests_counted"):
+        lines.insert(2, f"  {n} of these tests also {'passes' if n == 1 else 'pass'} a reply known to be bad; known_bad in the suite says which")
     if result.get("skipped_rejected"):
         lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
     errors = [r for r in result["results"] if "error" in r]

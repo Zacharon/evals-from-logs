@@ -83,13 +83,15 @@ Output goes to `runs/<name>/`. Both `runs/` and `data/private/` are git-ignored.
 
 Each has the `file`, the `line` and the `record` it belongs to. A command also has its `exit_code`, the last line of its output, and `passed_later`, which is true if the same command passed later in that session.
 
-Every line is used, left out for a stated reason, or counted as unknown, and the three add up to the number of lines read. Left out: hidden reasoning, bookkeeping, text the harness added, messages from other programs, and work done by subagents. Unknown lines are listed under `unknown_lines` with the first place each kind appears.
+Every line is used, left out for a stated reason, or counted as unknown, and the three add up to the number of lines read. Left out: blank lines, hidden reasoning, bookkeeping, text the harness added, messages from other programs, and work done by subagents. Newer Codex files hold a request or a command twice, and a line counts as a copy only when its twin is there. Unknown lines are listed under `unknown_lines` with the first place each kind appears.
 
 - **Neither format is documented by its maker.** The current ones were worked out from real files. Exit codes in older Codex files, which only have them in the tool output, were tested on made-up lines alone.
+- **A failure belongs to the request that started the command**, also when you wrote again before it ended. Newer Codex files do not link the two, so there the start time of the command decides.
+- **A message counts as written by a program only when it says so**, in the way Claude Code, Codex and T3 Code are known to. A message from another tool that says nothing will look like yours.
 - **A command with no exit code is neither a pass nor a failure.** Background commands are the usual case. The count is reported.
 - **Corrections are found by wording, in English.** Some will be missed and some will be wrong.
 - **A follow-up such as "now do the same for the other file" makes a poor test**, because a model that is asked it alone has no context. Reject those in review.
-- **File names are written as they are**, apart from the account name.
+- **File names are scrubbed like other text**, so a name with an email address in it will not match the file on your disk. The usual names, a date and an id, stay as they are.
 - **Forked sessions repeat the turns they were forked from.**
 
 ## Running a model
@@ -135,10 +137,11 @@ Review locally with `python -m evals_from_logs review --suite FILE --id ID --dec
 
 - `--expected` is the SHA256 of the suite file as you inspected it. `sha256sum FILE`, `certutil -hashfile FILE SHA256` or PowerShell's `Get-FileHash FILE` gives it, and either letter case is accepted. Each recorded decision prints the next value.
 - A blank `--reviewer` or `--note` is refused.
-- An edited test is tried on the [known-bad replies](WEAK_TESTS.md#the-rule-now) again. If its new rubric accepts one, the edit is saved, the test stays held back, and the command says why. To count such a test as it is, accept it.
+- An edited test is tried on the [known-bad replies](WEAK_TESTS.md#the-rule-now) again. If its new rubric accepts one, the edit is saved, the test stays held back, and the command says why. The logged replies are not in the suite, so a test held back because of them stays held back until an edit asks for other words or another behaviour. To count such a test as it is, accept it.
 - A decision rewrites the suite in the layout `mine` wrote, so a diff shows the reviewed test and the new history entry, not the whole file.
 - `mine` refuses to write into a folder whose suite holds review decisions, because that would erase them. Choose another `--out`, or move the reviewed suite. The same check stops `demo.py` and `scripts.build_public_demo` if a committed suite under `reports/` has been reviewed, so review a copy of those.
 - `run` reports how many rejected and held-back tests it left out, as `skipped_rejected` and `skipped_held_back` in JSON and a line each in the text view. Rejecting a failing test raises the pass rate, so read the two numbers together.
+- `run` also reports `weak_tests_counted`: tests that count although they pass a known-bad reply. That happens when a person accepted one as it is, wrote one by hand, or mined with `--count-off-topic`.
 
 ## Known limits
 
