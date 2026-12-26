@@ -663,6 +663,13 @@ def test_arguments_are_kept_apart_and_shown_as_they_were(tmp_path, capsys):
     assert pick(outputs(tmp_path / "out")[1], "command", "passed_later") == [("cat 'two words.txt'", False), ("printf 'a  b' | wc", False)]
 
 
+def test_a_windows_path_reads_the_same_in_a_list_and_as_typed(tmp_path, capsys):
+    rows = [codex_plain("Run it"), codex_line("event_msg", type="exec_command_end", call_id="a", command=["python", "tools\\check.py"], exit_code=1),
+            codex_call("b", "python tools\\check.py"), codex_output("b", 0)]
+    sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))
+    assert pick(outputs(tmp_path / "out")[1], "command", "passed_later") == [("python tools\\check.py", True)]
+
+
 def test_the_start_time_can_come_from_the_other_copy(tmp_path, capsys):
     item = {"type": "CommandExecution", "id": "a", "command": "build", "exit_code": 1, "aggregated_output": "bad"}
     rows = [{**codex_plain("First"), "timestamp": "2026-12-01T00:00:01Z"}, {**codex_plain("Second"), "timestamp": "2026-12-01T00:00:03Z"},
@@ -682,6 +689,18 @@ def test_commands_without_an_id_are_not_copies_of_each_other(tmp_path, capsys):
     for code in (1, 2):
         rows += [codex_call(None, f"run {code}"), codex_output(None, code)]
     assert sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", rows))["stats"]["commands"]["failed"] == 2
+
+
+@pytest.mark.parametrize("later, counts", [
+    # The output of another tool is not the command's.
+    ([codex_output(None, 0), codex_line("response_item", type="function_call", call_id=None, name="notes", arguments="{}"), codex_output(None, 9)], (1, 0, 0)),
+    ([codex_output(None, 0), codex_output(None, 9)], (1, 0, 0)),
+    # One output in two parts.
+    ([codex_line("response_item", type="function_call_output", call_id=None, output="Process running with session ID 4\nOutput:\n"), codex_output(None, 1)], (0, 1, 0)),
+])
+def test_an_output_without_an_id_belongs_to_the_last_call_only(tmp_path, capsys, later, counts):
+    result = sessions(capsys, tmp_path / "out", write_session(tmp_path / "a.jsonl", [codex_plain("Run it"), codex_call(None), *later]))
+    assert tuple(result["stats"]["commands"].values()) == counts
 
 
 def test_many_commands_are_read_in_linear_time(tmp_path, capsys):

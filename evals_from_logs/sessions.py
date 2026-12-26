@@ -299,9 +299,11 @@ class _Reader:
             return BOOKKEEPING
         if key in ("response_item/function_call", "response_item/custom_tool_call", "response_item/local_shell_call", "response_item/web_search_call"):
             self.add(line, "call")
-            self.called_at[str(payload.get("call_id") or "")] = line
+            call = str(payload.get("call_id") or "")
+            self.called_at[call] = line
+            self.calls.pop(call, None)
             if payload.get("name") in CODEX_SHELL_TOOLS:
-                self.calls[str(payload.get("call_id") or "")] = _codex_arguments(payload.get("arguments"))
+                self.calls[call] = _codex_arguments(payload.get("arguments"))
             return None
         if key in ("response_item/function_call_output", "response_item/custom_tool_call_output"):
             call = str(payload.get("call_id") or "")
@@ -309,7 +311,9 @@ class _Reader:
             if command:
                 code, output = _codex_header(payload.get("output"))
                 self.commands["plain"].append(Event(line, "command", command, ts, exit_code=code, output=_output_end(output) if code else "",
-                                                    call=call, called_at=self.called_at.get(call, 0)))
+                                                    call=call or f"line {self.called_at.get(call, 0)}", called_at=self.called_at.get(call, 0)))
+                if not call and code is not None:  # without an id, only the next output can be its own
+                    del self.calls[call]
             return None
         raise ValueError(f"line type {key!r}")
 
@@ -398,11 +402,15 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
+WINDOWS_PATH = re.compile(r"[\w@%+=:,./\\-]+", re.ASCII)
+
+
 def _command_line(command: object) -> str:
     """The command a person would recognise: ["bash", "-lc", "pytest"] is "pytest"."""
     if isinstance(command, list) and all(isinstance(word, str) for word in command):
         wrapped = len(command) > 2 and command[-2].lower() in {"-c", "-lc", "-command", "/c"}
-        return command[-1] if wrapped else shlex.join(command)  # with quotes, so two words are not taken for one
+        # With quotes, so two words are not taken for one. A Windows path is typed without them.
+        return command[-1] if wrapped else " ".join(word if WINDOWS_PATH.fullmatch(word) else shlex.quote(word) for word in command)
     return command if isinstance(command, str) else ""
 
 
