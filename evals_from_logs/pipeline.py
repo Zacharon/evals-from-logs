@@ -24,14 +24,14 @@ STAGE_FILES = {
 }
 
 
-def mine(records: list[LogRecord], name: str = "mined", drafter=None) -> dict:
+def mine(records: list[LogRecord], name: str = "mined", drafter=None, count_off_topic: bool = False) -> dict:
     """Return one artifact per stage."""
     dedupe_artifact = dedupe(records)
     scrub_artifact = scrub(records)
     cluster_artifact = cluster(scrub_artifact, dedupe_artifact)
     sample_artifact = sample(scrub_artifact, cluster_artifact)
     rubric_artifact = draft_rubrics(scrub_artifact, cluster_artifact, drafter=drafter)
-    suite = write_suite(scrub_artifact, cluster_artifact, sample_artifact, rubric_artifact, name)
+    suite = write_suite(scrub_artifact, cluster_artifact, sample_artifact, rubric_artifact, name, count_off_topic)
     return {
         "dedupe": dedupe_artifact,
         "scrub": scrub_artifact,

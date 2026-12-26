@@ -107,9 +107,39 @@ def render_review(result: dict) -> str:
     """Show the saved decision and the revision needed for the next edit."""
     return "\n".join([
         f"Recorded {result['decision']} for test {result['id']}",
+        *([f"Saved, but still held back and not counted: the new rubric {'; '.join(result['held_back'])}. "
+           "Edit it again, or accept the test to count it as it is."] if result.get("held_back") else []),
+        *(["The suite does not hold the logged replies that an earlier rubric of this test was tried on, "
+           "so the new rubric was not tried on the logged replies to other prompts. It may pass some of them."] if result.get("not_tried_on_other_prompts") else []),
+        *([f"It counts from now on, although it {'; '.join(result['accepted_although'])}. Every run that includes it will say so."] if result.get("accepted_although") else []),
         f"Suite SHA256: {result['revision']}",
         "Reviewer labels are local and unauthenticated; this does not establish human grading.",
     ])
+
+
+def render_sessions(result: dict, max_unknown: int = 5) -> str:
+    stats = result["stats"]
+    kinds, commands = stats["candidates"], stats["commands"]
+    lines = [
+        f"Read {stats['lines']} lines in {sum(stats['files'].values())} session files ({', '.join(f'{n} {kind}' for kind, n in stats['files'].items())})",
+        f"  requests written:      {stats['requests']} ({stats['requests_without_reply']} with no final reply)",
+        f"  commands:              {commands['passed']} passed, {commands['failed']} failed, {commands['no_exit_code']} with no exit code",
+        f"  failures to check:     {kinds['command_failed']} commands failed once, {kinds['repeated_failure']} failed repeatedly, "
+        f"{kinds['user_correction']} turns were corrected by the user",
+        f"  lines left out:        {', '.join(f'{n} {reason}' for reason, n in stats['lines_left_out'].items()) or 'none'}",
+        f"  subagent files:        {stats['subagent_files_left_out']} left out",
+        f"  lines not understood:  {stats['unknown_lines']}",
+    ]
+    for kind in result["unknown_lines"][:max_unknown]:
+        lines.append(f"    {kind['count']} x {kind['what']}, first at {kind['first']['file']} line {kind['first']['line']}")
+    lines += [
+        f"  scrubbed:              {', '.join(f'{n} {kind}' for kind, n in stats['redactions'].items()) or 'nothing found'}",
+        f"Failures to check: {result['review_path']}",
+        f"Log for mine:      {result['log_path']}",
+        "The scrub works by patterns and misses bare names. Read both files before you share them.",
+        f"Next: evals-from-logs mine --input {result['log_path']}",
+    ]
+    return "\n".join(lines)
 
 
 def render_mine(result: dict) -> str:
@@ -120,7 +150,7 @@ def render_mine(result: dict) -> str:
         f"  duplicate groups:      {stats['groups']} ({stats['exact_duplicates']} exact, {stats['near_duplicates']} near duplicates)",
         f"  clusters:              {stats['clusters']} (k chosen by silhouette, {stats['singletons']} with one record)",
         f"  tests written:         {stats['tests']}",
-        f"  held back as too weak: {stats['tests_held_back']} ({pct(stats['traffic_held_back'])} of traffic); runs skip them until you accept or edit them",
+        f"  held back as too weak: {stats['tests_held_back']} ({pct(stats['traffic_held_back'])} of traffic); runs skip them until you accept or fix them",
         f"  tests with no content terms: {stats['tests_without_content_terms']}",
         f"  responses distrusted:  {stats['responses_excluded']}",
         f"Suite: {result['suite_path']}",
@@ -149,6 +179,8 @@ def render_run(result: dict, max_failures: int = 10) -> str:
         lines.insert(1, f"  fixed random sample: {result['sample']['tests']} of {result['sample']['of']} tests, seed {result['sample']['seed']}")
     if result.get("skipped_held_back"):
         lines.insert(2, f"  skipped {result['skipped_held_back']} held back as too weak; they are not in the totals above")
+    if n := result.get("weak_tests_counted"):
+        lines.insert(2, f"  {n} of these tests {'is weak and counts' if n == 1 else 'are weak and count'} all the same: known_bad in the suite says what {'it accepts' if n == 1 else 'they accept'}")
     if result.get("skipped_rejected"):
         lines.insert(2, f"  skipped {result['skipped_rejected']} rejected in review; they are not in the totals above")
     errors = [r for r in result["results"] if "error" in r]

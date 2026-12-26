@@ -288,3 +288,25 @@ An AI agent (Claude) did this at the owner's request. The owner asked for the co
 **What the real runs showed.** `docs/MODEL_COMPARISON.md` has the numbers, next to predictions committed before the runs. The gate separated two models that are far apart. It also blocked a change to one-sentence answers partly because the tests expect the words of a longer reply. That is a weakness of the tests, and it is still open.
 
 **What went wrong on the way.** The full 137 tests would have taken too long on this machine, so the runs use a fixed sample of 60. The first attempt at those got no replies because the local model server had hung. The first real comparison with a very small p-value printed "p = 0.0". It now says "under 0.0001", with a test.
+
+## Coding-agent sessions and an installable tool, 2026-12-26
+
+An AI agent (Claude) did this from a brief written by an orchestrating agent. Nothing here is a human review.
+
+**What was asked.** One installable tool that turns failed coding-agent sessions into tests, so that someone can run it on their own logs.
+
+**What changed.** `sessions` reads Claude Code and Codex files and writes the log that `mine` already accepted, plus a list of failures to check. `pyproject.toml` adds the `evals-from-logs` command. Every test in a suite now shows which known-bad replies it rejected.
+
+**What was missing from the rule on weak tests.** Drafts were already tried on a repeated prompt, a stock reply, a refusal and replies to other prompts. Three things were not covered. The empty and off-topic replies were never tried. A test that passed the check left no trace of it in the suite. And an edited test counted whatever its new rubric accepted.
+
+**A choice left open.** Three published tests accept the off-topic reply. They still count, because two of them are in the stored model comparison. `docs/WEAK_TESTS.md` says so.
+
+**What the scrub did not cover.** It had no pattern for keys, passwords or home folders. Those were added. Two of the old email patterns took quadratic time on long text with many dashes, which agent logs can hold, so their repeats are now bounded. All text that `mine` reads in this repository scrubs exactly as before.
+
+**What a review found the same day.** A model from another provider (GPT-6.2 Sol) read the change and ran it. It found that a password on the line below its label was not scrubbed, and that a file name could carry an email address into both output files. A failed command was given to whichever request came last. A Codex request with no structured twin was dropped as a copy. One odd line could stop the whole export. A run did not say that it counted tests known to be weak. All of these are fixed and have tests.
+
+**What a second review found.** The same reviewer tried the fixes. A password with a colon in it still got through on the line below its label. A file name that began with an id could still carry an email address. A test held back for passing replies to other prompts counted without a word once it was accepted, or once its only search word was listed twice. And the rule for copies in Codex files could drop the first of two equal requests, or a failed command when the same command passed later. All of these are fixed and have tests. On 56 real session files with 169 requests, the old and the new reader give the same result, so these cases are rare.
+
+**What a third review found.** Labels in bold, such as `**Authorization:**`, kept the secret after them. Two edits in a row could bring a weak rubric back without its reason. An interrupted request took the answer of the next one with the same words. And the rule for commands without a shared id was a guess about files nobody here has seen. It could lose a failure, so it is gone.
+
+**What the fix turned up.** On 70 real session files, 40 of the 77 messages the first version had written as requests came from a program, mostly another agent passing on a task. They say so in their first line, and are now left out.

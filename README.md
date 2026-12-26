@@ -1,6 +1,6 @@
 # evals-from-logs
 
-Turn chat logs into tests for an AI model, then find out whether a change made it do better or worse on them, or just different. Worse fails CI.
+Turn chat logs, or the sessions of a coding agent, into tests for an AI model, then find out whether a change made it do better or worse on them, or just different. Worse fails CI.
 
 **The problem.** You swap a model or edit a prompt and the pass rate moves from 71% to 69%. Did something break, or is that noise?
 
@@ -46,9 +46,29 @@ python -m evals_from_logs run --suite reports/public/06_suite.json --model ollam
 
 If a run is cut off, repeat the command with `--resume`.
 
+## Use it on your coding agent's sessions
+
+`pip install .` in a virtual environment gives you the `evals-from-logs` command. Point it at Claude Code or Codex session files:
+
+```
+evals-from-logs sessions --input ~/.claude/projects/my-project    # or ~/.codex/sessions, or single files
+evals-from-logs mine --input runs/sessions/agent_log.jsonl        # writes runs/agent_log/06_suite.json
+```
+
+To try it without your own data, use the made-up sessions in `tests/fixtures/sessions`. `sessions` writes two files:
+
+- **`agent_log.jsonl`** holds each request with the agent's final reply, ready for `mine`.
+- **`failure_candidates.json`** lists what went wrong: commands that failed, the same command failing again, and turns where you corrected the agent. It goes by exit codes and your own messages, not by what the agent said it did. Each entry names the session file and line, and the request it belongs to. They are candidates to check. A failing test run is often a normal step.
+
+A line it does not recognise is counted and located, never guessed at. Emails, phone numbers, API keys and your account name are scrubbed by patterns before anything is written, so read both files before you share them.
+
+The tests that `mine` drafts look at the reply, not at the work. They cannot tell whether the agent's code runs.
+
+Expect to do some reviewing. In a trial on eight real requests, from private sessions that are not in this repository, `mine` drafted five tests and held four back as too weak. Three of the eight replies were empty, quoted an error or held personal data, and `mine` does not draft from those.
+
 ## How it works
 
-1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates and personal data, groups similar requests and drafts a test for each group. A draft that passes a reply with no answer in it is held back until a person fixes it.
+1. **`mine`** reads a JSONL file of prompts and replies. It removes duplicates, scrubs the prompts and replies for strings that look like personal data, groups similar requests and drafts a test for each group. A test counts only after it has rejected five replies known to be bad: an empty one, the prompt repeated, a stock phrase, a refusal (unless a refusal is what it asks for) and an off-topic answer. The suite file shows the result for every test. A draft that accepts one is held back until a person fixes or accepts it. Three tests in the published suite are older than the off-topic check and still count. A run that includes one of them says so.
 2. **`run`** asks a model every test and stores each reply with its time, tokens and settings, and for Ollama the exact model digest. Timeouts are retried up to 3 times. A test with no reply is an error, never a pass or a fail.
 3. **`gate`** pairs the two runs test by test. It blocks when more tests broke than were fixed and chance does not explain the split (exact McNemar test, p below 0.05). It also blocks when any test on your must-pass list newly fails. It refuses runs made with different tests or a different grader, and files that contradict themselves.
 
@@ -81,7 +101,8 @@ So a pass rate here is not accuracy. [WEAK_TESTS.md](docs/WEAK_TESTS.md) has the
 - **No person has reviewed the tests.** They look for words, not truth.
 - **Small models, small sample.** 60 of the 137 tests, on one desktop, with most replies cut off at 256 tokens. A true drop of 10 points would be missed about half the time or more. No hosted model was tested.
 - **No production traffic.** The data is 300 crowdsourced conversations ([source and license](data/public/provenance.json)). Coverage is scored only on [SYNTHETIC logs](docs/SYNTHETIC_RESULTS.md).
-- **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them.
+- **Agent sessions are read on a best-effort basis.** Neither format is published, and only English corrections are recognised. [Details](docs/REFERENCE.md#agent-sessions).
+- **Pattern scrubbing misses bare names, and `run` stores replies exactly as written.** Read both before you share them. `mine` copies the `id` and `source` of your log as they are, so don't put an email address or a customer's name in them.
 - **Hundreds of records, English only.**
 
 ## More

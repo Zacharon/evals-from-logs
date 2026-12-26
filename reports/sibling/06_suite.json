@@ -2,7 +2,7 @@
  "schema_version": 1,
  "suite": "sibling_logs",
  "status": "DRAFT - needs human review",
- "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. Tests with held_back reasons are too weak to count, and runs skip them until a person accepts or edits them.",
+ "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. known_bad lists the bad replies each test rejected and accepted. Tests with held_back reasons are too weak to count, and runs skip them until a person accepts them or gives them a rubric that rejects those replies.",
  "tests": [
   {
    "id": "c001-t1",
@@ -53,6 +53,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -104,6 +113,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -167,6 +185,20 @@
      ],
      "min_match": 2,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
     }
    }
   },
@@ -232,6 +264,20 @@
      "min_match": 2,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
+    }
    }
   },
   {
@@ -283,6 +329,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -334,6 +389,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -428,6 +492,20 @@
      ],
      "min_match": 1,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 8
     }
    }
   },
@@ -526,6 +604,20 @@
      "min_match": 2,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
+    }
    }
   },
   {
@@ -582,6 +674,20 @@
      "min_match": 2,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 3
+    }
    }
   },
   {
@@ -636,6 +742,20 @@
      ],
      "min_match": 1,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 3
     }
    }
   },
@@ -694,6 +814,20 @@
      ],
      "min_match": 3,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
     }
    }
   },
@@ -759,6 +893,20 @@
      ],
      "min_match": 2,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 4
     }
    }
   },
@@ -838,6 +986,20 @@
      "min_match": 3,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 0
+    }
    }
   },
   {
@@ -889,6 +1051,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -940,6 +1111,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -991,6 +1171,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -1069,6 +1258,20 @@
      "min_match": 3,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 0
+    }
    }
   },
   {
@@ -1133,6 +1336,20 @@
      ],
      "min_match": 2,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 4
     }
    }
   },
@@ -1204,6 +1421,20 @@
      "min_match": 3,
      "from": "cluster"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 1
+    }
    }
   },
   {
@@ -1256,9 +1487,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -1314,6 +1561,20 @@
      ],
      "min_match": 1,
      "from": "cluster"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 10
     }
    },
    "held_back": [
@@ -1381,6 +1642,15 @@
      "terms": [],
      "min_match": 0
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "accepted": []
    }
   },
   {
@@ -1449,6 +1719,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
     }
    }
   },
@@ -1519,6 +1803,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 0
+    }
    }
   },
   {
@@ -1585,6 +1883,20 @@
      ],
      "min_match": 2,
      "from": "source_response"
+    }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 2
     }
    }
   },
@@ -1661,6 +1973,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 3
+    }
    }
   },
   {
@@ -1734,6 +2060,20 @@
      "min_match": 2,
      "from": "source_response"
     }
+   },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 4
+    }
    }
   },
   {
@@ -1788,9 +2128,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -1846,9 +2202,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -1904,9 +2276,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -1962,9 +2350,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2020,9 +2424,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2078,9 +2498,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2136,9 +2572,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2194,10 +2646,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2253,10 +2721,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2312,9 +2796,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2370,9 +2870,25 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "polite refusal"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 24
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
+    "passes a fixed off-topic reply",
     "passes 65% of logged replies to other prompts"
    ]
   },
@@ -2441,6 +2957,20 @@
      "from": "source_response"
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply",
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "accepted": [],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 1
+    }
+   },
    "held_back": [
     "the logged reply declined, so a person must decide what is right"
    ]
@@ -2497,10 +3027,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2556,10 +3102,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2615,10 +3177,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   },
@@ -2674,10 +3252,26 @@
      "min_match": 0
     }
    },
+   "known_bad": {
+    "rejected": [
+     "empty reply"
+    ],
+    "accepted": [
+     "repeated prompt",
+     "stock reply",
+     "polite refusal",
+     "off-topic reply"
+    ],
+    "other_prompts": {
+     "tried": 37,
+     "accepted": 37
+    }
+   },
    "held_back": [
     "passes when the reply only repeats the prompt",
     "passes a stock reply with no content",
     "passes a polite refusal",
+    "passes a fixed off-topic reply",
     "passes 100% of logged replies to other prompts"
    ]
   }

@@ -342,7 +342,7 @@
   ],
   "note": "Only upstream absolute Windows paths are replaced with [PUBLIC_WINDOWS_PATH]; selection happens before redaction. Extra root_id is ignored by the pipeline. No human rubric grading has happened."
  },
- "suite_sha256": "0dbdaceeef22d27c712ad76f24662f1e5e8ae33e6d969a34ae7f29a04e6425d2",
+ "suite_sha256": "4df167001b391e1a24d50ae17a44abf34d3f802f86165e121743faad8f2d47f3",
  "controls": {
   "before": {
    "tests": 169,

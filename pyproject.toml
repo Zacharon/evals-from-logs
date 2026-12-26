@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evals-from-logs"
+description = "Turn chat logs or coding-agent sessions into tests, and block changes that do worse on them."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scikit-learn>=1.9.1,<2",
+    "scipy",
+]
+dynamic = ["version"]
+
+[project.scripts]
+evals-from-logs = "evals_from_logs.cli:main"
+
+[tool.setuptools]
+# Named, because the repository also has folders of data, reports and scripts that are not part of the tool.
+packages = ["evals_from_logs"]
+
+[tool.setuptools.dynamic]
+version = { attr = "evals_from_logs.__version__" }

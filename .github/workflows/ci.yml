@@ -31,6 +31,24 @@ jobs:
       - name: Show whether the demo or the public rebuild changed committed reports
         run: git status --short
 
+  # What a user does: install the tool, then work from a folder that is not this repository.
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - name: From made-up agent sessions to a gate decision
+        working-directory: ${{ runner.temp }}
+        run: |
+          evals-from-logs sessions --input "$GITHUB_WORKSPACE/tests/fixtures/sessions"
+          evals-from-logs mine --input runs/sessions/agent_log.jsonl
+          evals-from-logs run --suite runs/agent_log/06_suite.json --model mock-echo --out runs/before.json
+          evals-from-logs run --suite runs/agent_log/06_suite.json --model mock-refuse --out runs/after.json
+          evals-from-logs gate --baseline runs/before.json --current runs/after.json
+
   # The gate itself, on committed runs of real models. No model is called here.
   gate:
     runs-on: ubuntu-latest

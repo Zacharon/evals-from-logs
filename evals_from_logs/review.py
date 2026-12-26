@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from .errors import InputError
-from .suite import validate_suite
+from .suite import counted_although, recheck_edited, try_known_bad, validate_suite, words_never_found
 
 
 def replace_suite(path: Path, suite: dict, expected: str) -> str:
@@ -47,6 +47,17 @@ def read_rubric(path: Path) -> object:
         raise InputError(f"cannot read rubric {path}: {exc}") from None
 
 
+def earlier_versions(suite: dict, test_id: str) -> list[dict]:
+    """The test as it was before each recorded decision, newest first. An edit can bring an old weakness back."""
+    history = suite.get("review_history")
+    entries = [entry for entry in history if isinstance(entry, dict) and entry.get("test_id") == test_id] if isinstance(history, list) else []
+    versions = [entry.get("before") for entry in reversed(entries)]
+    try:
+        return [validate_suite({"schema_version": 1, "tests": [version]})["tests"][0] for version in versions]
+    except InputError as exc:
+        raise InputError(f"review_history of {test_id} cannot be read: {exc}") from None
+
+
 def review(args: argparse.Namespace) -> dict:
     """Apply one accept/edit/reject decision to the inspected suite revision."""
     path = Path(args.suite)
@@ -69,8 +80,14 @@ def review(args: argparse.Namespace) -> dict:
             if not args.rubric:
                 raise InputError("edit requires --rubric JSON file")
             test["rubric"] = read_rubric(Path(args.rubric))
+            validate_suite(suite)
+            if lost := words_never_found(test):
+                raise InputError(f"must_mention terms {lost} would never be found: write them as lower-case words without punctuation, such as 'node js'")
+            untried = recheck_edited(test, [before, *earlier_versions(suite, args.id)])
         elif args.rubric:
             raise InputError("--rubric requires edit")
+        elif args.decision == "accept":
+            test.setdefault("known_bad", try_known_bad(test))
         test["review_status"] = args.decision
         history = suite.setdefault("review_history", [])
         if not isinstance(history, list):
@@ -87,4 +104,11 @@ def review(args: argparse.Namespace) -> dict:
         revision = replace_suite(path, suite, digest)
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot review {path}: {exc}") from None
-    return {"id": args.id, "decision": args.decision, "revision": revision}
+    result = {"id": args.id, "decision": args.decision, "revision": revision}
+    if args.decision == "edit" and test.get("held_back"):
+        result["held_back"] = test["held_back"]
+    if args.decision == "edit" and untried:
+        result["not_tried_on_other_prompts"] = True
+    if args.decision == "accept" and (weak := counted_although(test)):
+        result["accepted_although"] = weak
+    return result

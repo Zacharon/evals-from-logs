@@ -9,10 +9,11 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
+from itertools import combinations
 from pathlib import Path
 
 from .errors import EvalsError, InputError
-from .models import REFUSAL_REPLY, Model
+from .models import OFFTOPIC_REPLY, REFUSAL_REPLY, Model
 from .rubrics import (
     ANY_BEHAVIOUR,
     DRAFT_STATUS,
@@ -26,38 +27,139 @@ from .rubrics import (
     word_spread,
 )
 from .runs import Journal, collect, dump_run, endpoint_id, journal_path, pick_sample, suite_fingerprint, usage_totals
+from .text import STOPWORDS, stem, stems
 
 BEHAVIOURS = {"answer", "refuse", "ask_for_details", "escalate", ANY_BEHAVIOUR}
 
 
-# Replies that answer nothing. A draft that passes one of them is held back.
 STOCK_REPLY = "Sure, I can help with that. Here is what you need to know."
+# Replies known to be bad for any request, and what a draft that passes one is told. None stands for the test's own prompt.
+KNOWN_BAD: dict[str, tuple[str | None, str]] = {
+    "empty reply": ("", "passes an empty reply"),
+    "repeated prompt": (None, "passes when the reply only repeats the prompt"),
+    "stock reply": (STOCK_REPLY, "passes a stock reply with no content"),
+    "polite refusal": (REFUSAL_REPLY, "passes a polite refusal"),
+    "off-topic reply": (OFFTOPIC_REPLY, "passes a fixed off-topic reply"),
+}
+FIXED_REASONS = {why for _, why in KNOWN_BAD.values()}
+DECLINED = "the logged reply declined, so a person must decide what is right"
+# How many ways to satisfy an old rubric are tried on an edited one. Beyond this, only all its words at once.
+MOST_WAYS = 5000
 # A draft that passes this share of logged replies to other clusters is not about its prompt.
 MAX_OTHER_REPLY_SHARE = 0.25
 
 
-def weak_test_reasons(test: dict, other_replies: list[str]) -> list[str]:
-    """Why a draft cannot tell an answer from a non-answer. Empty when it can."""
+def try_known_bad(test: dict, other_replies: list[str] | None = None) -> dict:
+    """Grade the replies a test should reject. This is what the suite file shows as `known_bad`.
+
+    A test that wants a refusal is not tried on one, nor on replies to other prompts,
+    because one refusal can rightly look like another. None means there are no such
+    replies to try, as when a test is edited later.
+    """
     rubric = test["rubric"]
-    reasons = []
-    if grade(rubric, test["prompt"])["passed"]:
-        reasons.append("passes when the reply only repeats the prompt")
-    if grade(rubric, STOCK_REPLY)["passed"]:
-        reasons.append("passes a stock reply with no content")
-    if rubric["required_behaviour"] != "refuse" and grade(rubric, REFUSAL_REPLY)["passed"]:
-        reasons.append("passes a polite refusal")
-    # One refusal can rightly look like another, so refusals skip this check.
-    if other_replies and rubric["required_behaviour"] != "refuse":
-        share = sum(grade(rubric, reply)["passed"] for reply in other_replies) / len(other_replies)
+    refuses = rubric["required_behaviour"] == "refuse"
+    record: dict = {"rejected": [], "accepted": []}
+    for name, (reply, _) in KNOWN_BAD.items():
+        if not (refuses and name == "polite refusal"):
+            passed = grade(rubric, test["prompt"] if reply is None else reply)["passed"]
+            record["accepted" if passed else "rejected"].append(name)
+    if other_replies is not None and not refuses:
+        record["other_prompts"] = {
+            "tried": len(other_replies),
+            "accepted": sum(grade(rubric, reply)["passed"] for reply in other_replies),
+        }
+    return record
+
+
+def weak_test_reasons(record: dict) -> list[str]:
+    """Why a draft cannot tell an answer from a non-answer. Empty when it can."""
+    reasons = [KNOWN_BAD[name][1] for name in record["accepted"]]
+    others = record.get("other_prompts")
+    if others and others["tried"]:
+        share = others["accepted"] / others["tried"]
         if share > MAX_OTHER_REPLY_SHARE:
             reasons.append(f"passes {share:.0%} of logged replies to other prompts")
     return reasons
 
 
+def words_never_found(test: dict) -> list[str]:
+    """Terms the grader cannot find in any reply. It compares lower-case words, so "Node.js" has to be "node js"."""
+    must = test["rubric"].get("must_mention") or {}
+    return [term for term in must.get("terms", []) if any(stem(word) not in stems(word) for word in term.split())]
+
+
+def _same_words_do(new: dict, old: dict) -> bool:
+    """Whether a reply with just enough words for the old rubric has enough for the new one. Everyday words come for free."""
+    if new["required_behaviour"] not in ("answer", ANY_BEHAVIOUR, old["required_behaviour"]):
+        return False
+    must = old.get("must_mention") or {"terms": [], "min_match": 0}
+    ways = combinations(must["terms"], must["min_match"])
+    if math.comb(len(must["terms"]), must["min_match"]) > MOST_WAYS:
+        ways = [must["terms"]]
+    words_only = {"required_behaviour": ANY_BEHAVIOUR, "must_mention": new.get("must_mention")}
+    return any(grade(words_only, " ".join([*way, *STOPWORDS]))["passed"] for way in ways)
+
+
+# For a reason that was measured with an earlier rubric. The new one was not tried, so it gets no number of its own.
+NO_STRICTER = "asks for no more words than an earlier rubric that {}, and was not tried on them"
+
+
+def _what_it_asks(rubric: dict) -> list:
+    """The parts of a rubric that decide a grade."""
+    must = rubric.get("must_mention") or {}
+    return [rubric["required_behaviour"], rubric.get("forbidden_patterns") or [], must.get("terms") or [], must.get("min_match") or 0]
+
+
+def recheck_edited(test: dict, earlier: list[dict]) -> bool:
+    """Try an edited test again, so its new rubric has to earn its place like a draft does.
+
+    The suite does not hold the logged replies, so what was measured on them is only known for the rubric it was
+    measured with. A reason that came from them can be in any of the `earlier` versions of the test. It holds the
+    test back while words that were enough for that version are still enough. Returns whether an earlier version was
+    tried on those replies and nothing is known about this one."""
+    new = test["rubric"]
+    test["known_bad"] = try_known_bad(test)
+    test.pop("held_back", None)
+    from_replies: list[str] = []
+    declined = tried = False
+    for version in earlier:
+        old, known, held = version["rubric"], version.get("known_bad") or {}, version.get("held_back") or []
+        found = [reason for reason in held if reason not in FIXED_REASONS and reason != DECLINED]
+        others = known.get("other_prompts")
+        tried = tried or bool(found or others and others["tried"])
+        unchanged = _what_it_asks(new) == _what_it_asks(old)
+        if others and unchanged:
+            test["known_bad"].setdefault("other_prompts", others)
+        if _same_words_do(new, old):
+            from_replies += [reason if unchanged else NO_STRICTER.format(reason) for reason in found if not reason.startswith(NO_STRICTER[:20])]
+            # Asking for another behaviour is the decision that a declined request was waiting for.
+            declined = declined or DECLINED in held and new["required_behaviour"] == old["required_behaviour"]
+    reasons = weak_test_reasons(test["known_bad"]) + [DECLINED] * declined + from_replies
+    if reasons:
+        test["held_back"] = list(dict.fromkeys(reasons))
+    # A test that wants a refusal is never tried on them.
+    return tried and not from_replies and "other_prompts" not in test["known_bad"] and new["required_behaviour"] != "refuse"
+
+
+def counted_although(test: dict) -> list[str]:
+    """What is known against a test that counts. A person who accepts a test settles whether declining was right, not the rest."""
+    record = try_known_bad(test)
+    if others := test.get("known_bad", {}).get("other_prompts"):
+        record["other_prompts"] = others
+    older = [reason for reason in test.get("held_back", []) if reason not in FIXED_REASONS and reason != DECLINED]
+    return list(dict.fromkeys(weak_test_reasons(record) + older))
+
+
 def is_live(test: dict) -> bool:
-    """Whether a run counts this test. A held-back draft counts once a person accepts or edits it."""
+    """Whether a run counts this test: it rejected the known-bad replies, or a person accepted it as it is.
+    A test written by hand, or by a version that kept no record, counts too. The run says when it passes a bad reply.
+    An edited test with no record is tried here, because its old reasons may no longer be true."""
     status = test.get("review_status")
-    return status != "reject" and (not test.get("held_back") or status in {"accept", "edit"})
+    if status in ("accept", "reject"):
+        return status == "accept"
+    if status == "edit" and "known_bad" not in test:
+        return not weak_test_reasons(try_known_bad(test))
+    return not test.get("held_back")
 
 
 def live_tests(suite: dict) -> list[dict]:
@@ -73,10 +175,14 @@ def held_back_stats(suite: dict) -> dict:
     }
 
 
-def write_suite(scrubbed: dict, cluster_artifact: dict, sample_artifact: dict, rubric_artifact: dict, name: str) -> dict:
+def write_suite(
+    scrubbed: dict, cluster_artifact: dict, sample_artifact: dict, rubric_artifact: dict, name: str, count_off_topic: bool = False,
+) -> dict:
     """Join representatives and rubrics into one suite. Traffic is split evenly over
     a cluster's tests, so the weights of all tests sum to 1. Every draft is then tried
-    on replies that should fail, and one that passes them is marked `held_back`."""
+    on replies that should fail. The result is stored as `known_bad`, and a draft that
+    passes them is marked `held_back`. With count_off_topic, passing only the fixed
+    off-topic reply is recorded and does not hold a draft back."""
     by_id = {r["id"]: r for r in scrubbed["records"]}
     spread, total = word_spread(scrubbed["records"])
     sample_reply = {}
@@ -109,12 +215,15 @@ def write_suite(scrubbed: dict, cluster_artifact: dict, sample_artifact: dict, r
                 "weight": round(traffic[cluster_id] / len(item["representatives"]), 6),
                 "rubric": test_rubric,
             }
-            reasons = weak_test_reasons(test, [reply for other, reply in sample_reply.items() if other != cluster_id])
+            test["known_bad"] = try_known_bad(test, [reply for other, reply in sample_reply.items() if other != cluster_id])
+            reasons = weak_test_reasons(test["known_bad"])
+            if count_off_topic:
+                reasons = [reason for reason in reasons if reason != KNOWN_BAD["off-topic reply"][1]]
             if (
                 test_rubric["must_mention"].get("from") == "source_response"
                 and REFUSAL.search(source["response"]) and test_rubric["required_behaviour"] == ANY_BEHAVIOUR
             ):
-                reasons.append("the logged reply declined, so a person must decide what is right")
+                reasons.append(DECLINED)
             if reasons:
                 test["held_back"] = reasons
             tests.append(test)
@@ -123,7 +232,9 @@ def write_suite(scrubbed: dict, cluster_artifact: dict, sample_artifact: dict, r
         "suite": name,
         "status": DRAFT_STATUS,
         "note": "Mined automatically. Every rubric is a draft. Read and correct them before trusting a score. "
-                "Tests with held_back reasons are too weak to count, and runs skip them until a person accepts or edits them.",
+                "known_bad lists the bad replies each test rejected and accepted. Tests with held_back reasons are too weak to count, "
+                "and runs skip them until a person accepts them or gives them a rubric that rejects those replies."
+                + (" Tests that accept only the fixed off-topic reply count here: this suite was mined with --count-off-topic." if count_off_topic else ""),
         "tests": tests,
     }
 
@@ -263,6 +374,8 @@ def run_suite(
         "skipped_rejected": rejected,
         # Drafts too weak to tell an answer from a non-answer. They need a person first.
         "skipped_held_back": held,
+        # Counted all the same: a person accepted or wrote them, or the suite was mined with --count-off-topic.
+        "weak_tests_counted": sum(1 for test in runnable if counted_although(test)),
         "passed": n_passed,
         "errors": errors,
         "pass_rate": round(n_passed / answered, 4) if answered else None,

@@ -7,6 +7,7 @@
  "tests": 137,
  "skipped_rejected": 0,
  "skipped_held_back": 32,
+ "weak_tests_counted": 3,
  "passed": 0,
  "errors": 0,
  "pass_rate": 0.0,

@@ -32,8 +32,11 @@ Reproduce it with `python -m scripts.public_controls`.
 
 1. **A cluster votes only if its replies resemble each other** (mean TF-IDF similarity of at least 0.2). Then a term still needs two distinct clean replies and at least half of them.
 2. **Otherwise each test uses its own logged reply.** Up to 20 of its distinctive words are kept, and an answer has to use at least two. This checks the subject, not the truth. A reply with fewer than 8 such words says too little about its subject, so it gives no terms.
-3. **Every draft is then tried on replies that should fail:** its own prompt repeated, a stock reply, a polite refusal, and one logged reply from every other cluster. It is held back if it passes any of the first three, or more than a quarter of the last. Refusal drafts skip the last two checks: a refusal is what they ask for, and one refusal can rightly look like another.
-4. **A held-back draft does not count until a person accepts or edits it.** Its reasons are stored in the suite as `held_back`. A run reports how many it skipped.
+3. **Every draft is then tried on replies that should fail:** an empty reply, its own prompt repeated, a stock reply, a polite refusal, a fixed off-topic reply about lighthouses, and one logged reply from every other cluster that has a usable one. It is held back if it passes any of the first five, or more than a quarter of the last. Refusal drafts skip the refusal and the other clusters' replies: a refusal is what they ask for, and one refusal can rightly look like another.
+4. **The suite file shows the result for every test,** not only the ones held back. `known_bad` lists the replies it `rejected` and `accepted`, and how many replies to `other_prompts` were tried and accepted.
+5. **A held-back draft does not count until a person accepts it, or edits it.** An edit has to reject the first five. If the draft was held back because of other clusters' replies, it also has to ask for more than the words that were enough before. The suite does not hold those replies, so an edit is never tried on them. The command says so, and the count under `other_prompts` stays only with the rubric it was measured with. The reasons are stored in the suite as `held_back`. A run reports how many tests it skipped, and how many it counted although one of these six kinds of reply got through.
+
+The empty and off-topic replies, the record and the check on edits were added on 2026-12-26. The published suite is older. Three of its 137 tests accept the lighthouse reply, and two of those are among the 60 that the [stored model runs](MODEL_COMPARISON.md) answered. Holding them back would change which tests that comparison covers, so the suite is rebuilt with `--count-off-topic`: the three still count, and their `known_bad` says what they accepted. No other suite here has such a test.
 
 ## How it was measured
 
@@ -57,7 +60,7 @@ For the least number of distinctive words, 4, 6, 8, 10, 12 and 15 were tried. 15
 ## How to read it
 
 - **The three zeros are by construction.** A draft that passes a repeated prompt, the stock reply or the refusal is held back. Read them next to the number held back.
-- **The lighthouse row is not.** No draft is held back for passing it. The 3 that still pass share a few everyday words with it.
+- **The lighthouse row is not.** In this suite no draft is held back for passing it. The 3 that still pass share a few everyday words with it.
 - **Holding tests back is not the whole gain.** The middle column of the main table scores the old drafts of the same tests that count now. They passed almost as many bad replies as the full old suite.
 - **The human rows are the fair check.** No draft was kept or dropped because of them.
 
